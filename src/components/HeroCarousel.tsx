@@ -41,7 +41,7 @@ export function HeroCarousel() {
     return () => window.removeEventListener("keydown", onKey);
   }, [index, go]);
 
-  const slide = slides[index];
+  const slide = slides[index] ?? slides[0]!;
 
   return (
     <section className="relative px-5 pb-8 pt-6 sm:px-10 sm:pb-12 md:pt-10">
