@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Facebook, Instagram, Twitter, Chrome, Bookmark } from "lucide-react";
 
-import mustang from "@/assets/car-mustang.png";
-import coupe from "@/assets/car-coupe.png";
-import suv from "@/assets/car-suv.png";
+import tharRoxx from "@/assets/hero-thar-roxx.png";
+import scorpio from "@/assets/hero-scorpio.png";
+import dzire from "@/assets/hero-dzire.png";
 
 type Slide = {
   brand: string;
@@ -13,9 +13,9 @@ type Slide = {
 };
 
 const slides: Slide[] = [
-  { brand: "Ford", model: "Mustang", image: mustang, alt: "Blue-gray Ford Mustang sports car" },
-  { brand: "Porsche", model: "Carrera", image: coupe, alt: "Silver Porsche-style sports coupe" },
-  { brand: "Electric", model: "Voltis", image: suv, alt: "Matte dark gray electric SUV" },
+  { brand: "Mahindra", model: "Thar Roxx", image: tharRoxx, alt: "Black Mahindra Thar Roxx SUV" },
+  { brand: "Mahindra", model: "Scorpio S11", image: scorpio, alt: "Dark blue Mahindra Scorpio S11 SUV" },
+  { brand: "Maruti", model: "Dzire", image: dzire, alt: "White Maruti Suzuki Dzire sedan" },
 ];
 
 const socials = [
