@@ -14,11 +14,11 @@ export const Route = createFileRoute("/category/$key")({
   head: ({ loaderData }) => {
     if (!loaderData) {
       return {
-        meta: [{ title: "Category not found — Arcar" }, { name: "robots", content: "noindex" }],
+        meta: [{ title: "Category not found — Friends Car" }, { name: "robots", content: "noindex" }],
       };
     }
-    const title = `${loaderData.label} Cars for Rent — Arcar`;
-    const description = `Browse ${loaderData.count} ${loaderData.label.toLowerCase()} cars available for daily rental with Arcar.`;
+    const title = `${loaderData.label} Cars for Rent — Friends Car`;
+    const description = `Browse ${loaderData.count} ${loaderData.label.toLowerCase()} cars available for daily rental with Friends Car.`;
     return {
       meta: [
         { title },
@@ -39,8 +39,8 @@ function CategoryPage() {
   const list = vehiclesByIds(category.vehicleIds);
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-8 sm:px-8 sm:py-14">
-      <div className="site-card w-full max-w-5xl">
+    <main className="flex min-h-screen flex-col bg-background">
+      <div className="site-card w-full flex-1">
         <SiteHeader />
 
         <div className="flex items-center justify-between gap-3 px-5 pt-5 sm:px-10">
@@ -57,8 +57,6 @@ function CategoryPage() {
 
         <HeroCarousel vehicles={list} />
       </div>
-
-      <p className="mt-8 text-center text-sm font-bold tracking-tight text-foreground">@pratapdesignn</p>
     </main>
   );
 }

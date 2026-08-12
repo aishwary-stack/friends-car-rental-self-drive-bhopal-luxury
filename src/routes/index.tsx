@@ -8,16 +8,16 @@ import { categories, featuredVehicles, vehicleById } from "@/data/vehicles";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Arcar — Rent Petrol, Diesel, CNG & Sunroof Cars" },
+      { title: "Friends Car — Rent Petrol, Diesel, CNG & Sunroof Cars" },
       {
         name: "description",
         content:
-          "Arcar is a minimalist car rental service. Browse cars by petrol, diesel, manual, CNG, sunroof and automatic categories and book by the day.",
+          "Friends Car is a minimalist car rental service. Browse cars by petrol, diesel, manual, CNG, sunroof and automatic categories and book by the day.",
       },
-      { property: "og:title", content: "Arcar — Rent Petrol, Diesel, CNG & Sunroof Cars" },
+      { property: "og:title", content: "Friends Car — Rent Petrol, Diesel, CNG & Sunroof Cars" },
       {
         property: "og:description",
-        content: "Minimalist car rental. Browse by fuel, transmission and features with Arcar.",
+        content: "Minimalist car rental. Browse by fuel, transmission and features with Friends Car.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -28,8 +28,8 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   return (
-    <main className="flex min-h-screen flex-col items-center bg-background px-4 py-8 sm:px-8 sm:py-14">
-      <div className="site-card w-full max-w-5xl">
+    <main className="flex min-h-screen flex-col bg-background">
+      <div className="site-card w-full flex-1">
         <SiteHeader />
 
         <HeroCarousel vehicles={featuredVehicles} />
@@ -84,8 +84,6 @@ function Index() {
           </div>
         </section>
       </div>
-
-      <p className="mt-8 text-center text-sm font-bold tracking-tight text-foreground">@pratapdesignn</p>
     </main>
   );
 }

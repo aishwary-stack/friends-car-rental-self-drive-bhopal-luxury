@@ -172,17 +172,18 @@
 
 @utility site-card {
   background: linear-gradient(180deg, var(--card) 0%, oklch(0.982 0 0) 100%);
-  border-radius: calc(var(--radius) + 6px);
-  box-shadow: var(--shadow-card);
   overflow: hidden;
 }
 
 @utility hero-title {
-  font-size: clamp(3.25rem, 13vw, 9.5rem);
+  font-size: clamp(2.25rem, 9vw, 8.5rem);
   font-weight: 800;
-  line-height: 0.86;
+  line-height: 0.9;
   letter-spacing: -0.045em;
   color: var(--foreground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
 }
 
 @utility car-image {
