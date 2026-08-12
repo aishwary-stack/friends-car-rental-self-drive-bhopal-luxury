@@ -1,13 +1,16 @@
 import { Link } from "@tanstack/react-router";
-import { Menu } from "lucide-react";
+import { Menu, X } from "lucide-react";
+import { useState } from "react";
 
 import avatar from "@/assets/avatar.png";
 import logo from "@/assets/logo-friends-car.png";
 import { categories } from "@/data/vehicles";
 
 export function SiteHeader() {
+  const [open, setOpen] = useState(false);
+
   return (
-    <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border/70 px-5 py-4 sm:px-10 sm:py-6 md:grid-cols-[auto_1fr_auto]">
+    <header className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border/70 px-5 py-4 sm:px-10 sm:py-6 md:grid-cols-[auto_1fr_auto]">
       <Link to="/" className="flex min-w-0 items-center gap-2">
         <img
           src={logo}
@@ -51,10 +54,40 @@ export function SiteHeader() {
         <span className="hidden text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-foreground sm:inline">
           My Account
         </span>
-        <button type="button" aria-label="Open menu" className="md:hidden">
-          <Menu size={18} strokeWidth={1.5} />
+        <button
+          type="button"
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+          className="md:hidden"
+        >
+          {open ? <X size={18} strokeWidth={1.5} /> : <Menu size={18} strokeWidth={1.5} />}
         </button>
       </div>
+
+      {open ? (
+        <nav className="col-span-full border-t border-border/70 pt-3 md:hidden">
+          <ul className="flex flex-col gap-3">
+            <li>
+              <Link to="/" className="nav-link" onClick={() => setOpen(false)}>
+                Home
+              </Link>
+            </li>
+            {categories.map((c) => (
+              <li key={c.key}>
+                <Link
+                  to="/category/$key"
+                  params={{ key: c.key }}
+                  className="nav-link"
+                  onClick={() => setOpen(false)}
+                >
+                  {c.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
     </header>
   );
 }
