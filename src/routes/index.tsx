@@ -1,22 +1,23 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Menu } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowUpRight } from "lucide-react";
 
-import avatar from "@/assets/avatar.png";
 import { HeroCarousel } from "@/components/HeroCarousel";
+import { SiteHeader } from "@/components/SiteHeader";
+import { categories, featuredVehicles, vehicleById } from "@/data/vehicles";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Arcar — Rent Sports, Electric & SUV Cars" },
+      { title: "Arcar — Rent Petrol, Diesel, CNG & Sunroof Cars" },
       {
         name: "description",
         content:
-          "Arcar is a minimalist car rental service. Book the Ford Mustang, sports coupes, electric cars and SUVs in a few clicks.",
+          "Arcar is a minimalist car rental service. Browse cars by petrol, diesel, manual, CNG, sunroof and automatic categories and book by the day.",
       },
-      { property: "og:title", content: "Arcar — Rent Sports, Electric & SUV Cars" },
+      { property: "og:title", content: "Arcar — Rent Petrol, Diesel, CNG & Sunroof Cars" },
       {
         property: "og:description",
-        content: "Minimalist car rental. Book sports cars, electric cars and SUVs with Arcar.",
+        content: "Minimalist car rental. Browse by fuel, transmission and features with Arcar.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -25,48 +26,63 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const nav = ["Home", "Electric Cars", "Sports Cars", "SUV"];
-
 function Index() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-8 sm:px-8 sm:py-14">
+    <main className="flex min-h-screen flex-col items-center bg-background px-4 py-8 sm:px-8 sm:py-14">
       <div className="site-card w-full max-w-5xl">
-        <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border/70 px-5 py-4 sm:px-10 sm:py-6 md:grid-cols-3">
-          <a href="#" className="min-w-0 truncate text-lg font-extrabold tracking-tight sm:text-xl">
-            Arcar
-          </a>
+        <SiteHeader />
 
-          <nav className="hidden justify-center md:flex">
-            <ul className="flex items-center gap-7">
-              {nav.map((item) => (
-                <li key={item}>
-                  <a href="#" className="nav-link">
-                    {item}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
+        <HeroCarousel vehicles={featuredVehicles} />
 
-          <div className="flex shrink-0 items-center justify-end gap-2.5">
-            <img
-              src={avatar}
-              alt=""
-              width={512}
-              height={512}
-              loading="lazy"
-              className="h-7 w-7 rounded-full object-cover ring-1 ring-border"
-            />
-            <span className="hidden text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-foreground sm:inline">
-              My Account
-            </span>
-            <button type="button" aria-label="Open menu" className="md:hidden">
-              <Menu size={18} strokeWidth={1.5} />
-            </button>
+        <section className="border-t border-border/70 px-5 py-9 sm:px-10 sm:py-12">
+          <div className="mb-6 flex items-end justify-between gap-3">
+            <h2 className="text-[0.68rem] font-semibold uppercase tracking-[0.22em] text-foreground">
+              Browse by category
+            </h2>
+            <p className="text-[0.62rem] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+              {categories.length} categories
+            </p>
           </div>
-        </header>
 
-        <HeroCarousel />
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+            {categories.map((c) => {
+              const thumb = vehicleById(c.thumbnailId);
+              return (
+                <Link
+                  key={c.key}
+                  to="/category/$key"
+                  params={{ key: c.key }}
+                  className="category-card group"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="text-sm font-bold tracking-tight text-foreground">{c.label}</p>
+                      <p className="mt-0.5 text-[0.6rem] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                        {c.vehicleIds.length} cars
+                      </p>
+                    </div>
+                    <ArrowUpRight
+                      size={16}
+                      strokeWidth={1.75}
+                      className="text-muted-foreground transition-colors group-hover:text-foreground"
+                    />
+                  </div>
+
+                  {thumb ? (
+                    <img
+                      src={thumb.image}
+                      alt={`${c.label} rental cars — ${thumb.brand} ${thumb.name}`}
+                      width={1536}
+                      height={1024}
+                      loading="lazy"
+                      className="category-card-img mt-2 w-full"
+                    />
+                  ) : null}
+                </Link>
+              );
+            })}
+          </div>
+        </section>
       </div>
 
       <p className="mt-8 text-center text-sm font-bold tracking-tight text-foreground">@pratapdesignn</p>
