@@ -63,6 +63,7 @@
 
 :root {
   --radius: 0.625rem;
+  --card-grad-end: oklch(0.982 0 0);
   --background: oklch(1 0 0);
   --foreground: oklch(0.129 0.042 264.695);
   --card: oklch(1 0 0);
@@ -98,6 +99,7 @@
 }
 
 .dark {
+  --card-grad-end: oklch(0.18 0.035 265);
   --background: oklch(0.129 0.042 264.695);
   --foreground: oklch(0.984 0.003 247.858);
   --card: oklch(0.208 0.042 265.755);
@@ -171,7 +173,7 @@
 }
 
 @utility site-card {
-  background: linear-gradient(180deg, var(--card) 0%, oklch(0.982 0 0) 100%);
+  background: linear-gradient(180deg, var(--card) 0%, var(--card-grad-end) 100%);
   overflow: hidden;
 }
 
