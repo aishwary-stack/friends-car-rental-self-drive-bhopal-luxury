@@ -28,8 +28,8 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   return (
-    <main className="flex min-h-screen flex-col items-center bg-background px-4 py-8 sm:px-8 sm:py-14">
-      <div className="site-card w-full max-w-5xl">
+    <main className="flex min-h-screen flex-col bg-background">
+      <div className="site-card w-full flex-1">
         <SiteHeader />
 
         <HeroCarousel vehicles={featuredVehicles} />
