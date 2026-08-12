@@ -8,16 +8,16 @@ import { categories, featuredVehicles, vehicleById } from "@/data/vehicles";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Arcar — Rent Petrol, Diesel, CNG & Sunroof Cars" },
+      { title: "Friends Car — Rent Petrol, Diesel, CNG & Sunroof Cars" },
       {
         name: "description",
         content:
-          "Arcar is a minimalist car rental service. Browse cars by petrol, diesel, manual, CNG, sunroof and automatic categories and book by the day.",
+          "Friends Car is a minimalist car rental service. Browse cars by petrol, diesel, manual, CNG, sunroof and automatic categories and book by the day.",
       },
-      { property: "og:title", content: "Arcar — Rent Petrol, Diesel, CNG & Sunroof Cars" },
+      { property: "og:title", content: "Friends Car — Rent Petrol, Diesel, CNG & Sunroof Cars" },
       {
         property: "og:description",
-        content: "Minimalist car rental. Browse by fuel, transmission and features with Arcar.",
+        content: "Minimalist car rental. Browse by fuel, transmission and features with Friends Car.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

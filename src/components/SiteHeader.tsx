@@ -8,7 +8,7 @@ export function SiteHeader() {
   return (
     <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border/70 px-5 py-4 sm:px-10 sm:py-6 md:grid-cols-3">
       <Link to="/" className="min-w-0 truncate text-lg font-extrabold tracking-tight sm:text-xl">
-        Arcar
+        Friends Car
       </Link>
 
       <nav className="hidden justify-center md:flex">

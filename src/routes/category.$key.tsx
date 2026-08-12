@@ -14,11 +14,11 @@ export const Route = createFileRoute("/category/$key")({
   head: ({ loaderData }) => {
     if (!loaderData) {
       return {
-        meta: [{ title: "Category not found — Arcar" }, { name: "robots", content: "noindex" }],
+        meta: [{ title: "Category not found — Friends Car" }, { name: "robots", content: "noindex" }],
       };
     }
-    const title = `${loaderData.label} Cars for Rent — Arcar`;
-    const description = `Browse ${loaderData.count} ${loaderData.label.toLowerCase()} cars available for daily rental with Arcar.`;
+    const title = `${loaderData.label} Cars for Rent — Friends Car`;
+    const description = `Browse ${loaderData.count} ${loaderData.label.toLowerCase()} cars available for daily rental with Friends Car.`;
     return {
       meta: [
         { title },
