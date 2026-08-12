@@ -1,22 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Facebook, Instagram, Twitter, Chrome, Bookmark } from "lucide-react";
 
-import tharRoxx from "@/assets/hero-thar-roxx.png";
-import scorpio from "@/assets/hero-scorpio.png";
-import dzire from "@/assets/hero-dzire.png";
-
-type Slide = {
-  brand: string;
-  model: string;
-  image: string;
-  alt: string;
-};
-
-const slides: Slide[] = [
-  { brand: "Mahindra", model: "Thar Roxx", image: tharRoxx, alt: "Black Mahindra Thar Roxx SUV" },
-  { brand: "Mahindra", model: "Scorpio S11", image: scorpio, alt: "Dark blue Mahindra Scorpio S11 SUV" },
-  { brand: "Maruti", model: "Dzire", image: dzire, alt: "White Maruti Suzuki Dzire sedan" },
-];
+import { formatPrice, vehicleSpec, type Vehicle } from "@/data/vehicles";
 
 const socials = [
   { Icon: Facebook, label: "Facebook" },
@@ -26,11 +11,25 @@ const socials = [
   { Icon: Bookmark, label: "Pinterest" },
 ];
 
-export function HeroCarousel() {
+type Props = {
+  vehicles: Vehicle[];
+};
+
+export function HeroCarousel({ vehicles }: Props) {
   const [index, setIndex] = useState(0);
-  const go = useCallback((next: number) => {
-    setIndex((next + slides.length) % slides.length);
-  }, []);
+  const count = vehicles.length;
+
+  const go = useCallback(
+    (next: number) => {
+      if (count === 0) return;
+      setIndex(((next % count) + count) % count);
+    },
+    [count],
+  );
+
+  useEffect(() => {
+    setIndex(0);
+  }, [vehicles]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -41,7 +40,8 @@ export function HeroCarousel() {
     return () => window.removeEventListener("keydown", onKey);
   }, [index, go]);
 
-  const slide = slides[index] ?? slides[0]!;
+  const slide = vehicles[index] ?? vehicles[0];
+  if (!slide) return null;
 
   return (
     <section className="relative px-5 pb-8 pt-6 sm:px-10 sm:pb-12 md:pt-10">
@@ -60,41 +60,55 @@ export function HeroCarousel() {
         ))}
       </ul>
 
-      <button
-        type="button"
-        aria-label="Previous car"
-        onClick={() => go(index - 1)}
-        className="carousel-arrow left-1 sm:left-8"
-      >
-        <ChevronLeft size={18} strokeWidth={1.5} />
-      </button>
-      <button
-        type="button"
-        aria-label="Next car"
-        onClick={() => go(index + 1)}
-        className="carousel-arrow right-1 sm:right-8"
-      >
-        <ChevronRight size={18} strokeWidth={1.5} />
-      </button>
+      {count > 1 ? (
+        <>
+          <button
+            type="button"
+            aria-label="Previous car"
+            onClick={() => go(index - 1)}
+            className="carousel-arrow left-1 sm:left-8"
+          >
+            <ChevronLeft size={18} strokeWidth={1.5} />
+          </button>
+          <button
+            type="button"
+            aria-label="Next car"
+            onClick={() => go(index + 1)}
+            className="carousel-arrow right-1 sm:right-8"
+          >
+            <ChevronRight size={18} strokeWidth={1.5} />
+          </button>
+        </>
+      ) : null}
 
       <div className="mx-auto max-w-3xl text-center">
         <p className="text-[0.6rem] font-semibold uppercase tracking-[0.42em] text-muted-foreground sm:text-xs">
           {slide.brand}
         </p>
-        <h1 className="hero-title mt-2 uppercase">{slide.model}</h1>
+        <h1 className="hero-title mt-2 uppercase">{slide.name}</h1>
 
         <div className="relative -mt-[14%] sm:-mt-[11%]">
           <img
-            key={slide.image}
+            key={slide.id}
             src={slide.image}
-            alt={slide.alt}
+            alt={`${slide.brand} ${slide.name} ${slide.fuel} ${slide.transmission} rental car`}
             width={1536}
             height={1024}
             className="car-image mx-auto w-full max-w-[560px]"
           />
         </div>
 
-        <div className="-mt-2 flex flex-wrap items-center justify-center gap-3 sm:-mt-4">
+        <p className="-mt-2 text-[0.62rem] font-medium uppercase tracking-[0.16em] text-muted-foreground sm:-mt-4">
+          {vehicleSpec(slide)}
+        </p>
+        <p className="mt-1 text-sm font-bold tracking-tight text-foreground">
+          {formatPrice(slide.price)}
+          <span className="ml-1 text-[0.6rem] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+            / day
+          </span>
+        </p>
+
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
           <button type="button" className="btn-primary">
             Rent Now
           </button>
@@ -103,12 +117,12 @@ export function HeroCarousel() {
           </button>
         </div>
 
-        <div className="mt-7 flex items-center justify-center gap-2">
-          {slides.map((s, i) => (
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-2">
+          {vehicles.map((v, i) => (
             <button
-              key={s.model}
+              key={v.id}
               type="button"
-              aria-label={`Show ${s.model}`}
+              aria-label={`Show ${v.name}`}
               aria-current={i === index}
               onClick={() => go(i)}
               className={`h-1.5 rounded-full transition-all ${
