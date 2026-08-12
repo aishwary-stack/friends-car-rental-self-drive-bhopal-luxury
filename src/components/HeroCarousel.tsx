@@ -81,20 +81,20 @@ export function HeroCarousel({ vehicles }: Props) {
         </>
       ) : null}
 
-      <div className="mx-auto max-w-3xl text-center">
+      <div className="mx-auto max-w-6xl text-center">
         <p className="text-[0.6rem] font-semibold uppercase tracking-[0.42em] text-muted-foreground sm:text-xs">
           {slide.brand}
         </p>
         <h1 className="hero-title mt-2 uppercase">{slide.name}</h1>
 
-        <div className="relative -mt-[14%] sm:-mt-[11%]">
+        <div className="relative -mt-[10%] sm:-mt-[7%]">
           <img
             key={slide.id}
             src={slide.image}
             alt={`${slide.brand} ${slide.name} ${slide.fuel} ${slide.transmission} rental car`}
             width={1536}
             height={1024}
-            className="car-image mx-auto w-full max-w-[560px]"
+            className="car-image mx-auto w-full max-w-[720px]"
           />
         </div>
 
