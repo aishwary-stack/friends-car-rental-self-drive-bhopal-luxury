@@ -275,3 +275,69 @@
     background: var(--accent);
   }
 }
+
+@utility row-arrow {
+  display: grid;
+  height: 1.75rem;
+  width: 1.75rem;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--muted-foreground);
+  transition:
+    color 0.2s ease,
+    background 0.2s ease,
+    opacity 0.2s ease;
+
+  &:hover {
+    color: var(--foreground);
+    background: var(--accent);
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+}
+
+@utility scroll-row {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility vehicle-card {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  width: 208px;
+  padding: 0.6rem;
+  border-radius: calc(var(--radius) + 2px);
+  border: 1px solid var(--border);
+  background: var(--card);
+  box-shadow: 0 14px 28px -22px oklch(0 0 0 / 0.4);
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease,
+    box-shadow 0.25s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    border-color: oklch(0.78 0 0);
+    box-shadow: 0 22px 38px -24px oklch(0 0 0 / 0.45);
+  }
+
+  &.is-active {
+    border-color: var(--foreground);
+  }
+
+  & img {
+    user-select: none;
+  }
+}
+

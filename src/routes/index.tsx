@@ -3,6 +3,7 @@ import { Menu } from "lucide-react";
 
 import avatar from "@/assets/avatar.png";
 import { HeroCarousel } from "@/components/HeroCarousel";
+import { VehicleCatalog } from "@/components/VehicleCatalog";
 
 export const Route = createFileRoute("/")({
   head: () => ({
