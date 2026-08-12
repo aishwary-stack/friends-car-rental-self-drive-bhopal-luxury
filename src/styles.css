@@ -341,3 +341,31 @@
   }
 }
 
+
+@utility category-card {
+  display: block;
+  border-radius: calc(var(--radius) + 2px);
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 0.85rem 0.9rem 0.4rem;
+  overflow: hidden;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover {
+    border-color: var(--foreground);
+    transform: translateY(-2px);
+    box-shadow: 0 18px 34px -22px oklch(0 0 0 / 0.4);
+  }
+}
+
+@utility category-card-img {
+  filter: drop-shadow(0 22px 22px oklch(0 0 0 / 0.28));
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+
+  .group:hover & {
+    transform: scale(1.05);
+  }
+}
