@@ -84,8 +84,6 @@ function Index() {
           </div>
         </section>
       </div>
-
-      <p className="mt-8 text-center text-sm font-bold tracking-tight text-foreground">@pratapdesignn</p>
     </main>
   );
 }
