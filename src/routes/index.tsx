@@ -3,7 +3,6 @@ import { Menu } from "lucide-react";
 
 import avatar from "@/assets/avatar.png";
 import { HeroCarousel } from "@/components/HeroCarousel";
-import { VehicleCatalog } from "@/components/VehicleCatalog";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -68,7 +67,6 @@ function Index() {
         </header>
 
         <HeroCarousel />
-        <VehicleCatalog />
       </div>
 
       <p className="mt-8 text-center text-sm font-bold tracking-tight text-foreground">@pratapdesignn</p>
