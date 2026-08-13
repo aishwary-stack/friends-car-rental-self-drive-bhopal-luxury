@@ -4,10 +4,13 @@ import { useState } from "react";
 
 import avatar from "@/assets/avatar.png";
 import logo from "@/assets/logo-friends-car.png";
+import { BookingDialog } from "@/components/BookingDialog";
 import { categories } from "@/data/vehicles";
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
+
 
 
   return (
