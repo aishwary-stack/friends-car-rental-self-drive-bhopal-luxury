@@ -25,6 +25,7 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
   const [name, setName] = useState("");
   const [age, setAge] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   const art = vehicle?.image ?? vehicles[0]?.image;
   const carLabel = vehicle ? `${vehicle.brand} ${vehicle.name}${vehicle.year ? ` ${vehicle.year}` : ""}` : "";
