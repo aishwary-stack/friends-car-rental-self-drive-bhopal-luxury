@@ -40,7 +40,10 @@ function CategoryPage() {
 
   return (
     <main className="flex min-h-screen flex-col bg-background">
-      <div className="site-card w-full flex-1">
+      <div
+        className="site-card w-full flex-1"
+        style={{ ["--card-grad-end" as string]: "oklch(0.22 0.03 265)" }}
+      >
         <SiteHeader />
 
         <div className="flex items-center justify-between gap-3 px-5 pt-5 sm:px-10">
