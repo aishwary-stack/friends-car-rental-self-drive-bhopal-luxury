@@ -1,26 +1,14 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, Moon, Sun, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Menu, X } from "lucide-react";
+import { useState } from "react";
 
 import avatar from "@/assets/avatar.png";
 import logo from "@/assets/logo-friends-car.png";
 import { categories } from "@/data/vehicles";
-import { useTheme } from "@/hooks/useTheme";
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
-  const [accountOpen, setAccountOpen] = useState(false);
-  const accountRef = useRef<HTMLDivElement>(null);
-  const { theme, toggle } = useTheme();
 
-  useEffect(() => {
-    if (!accountOpen) return;
-    const onDown = (e: MouseEvent) => {
-      if (!accountRef.current?.contains(e.target as Node)) setAccountOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, [accountOpen]);
 
   return (
     <header className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border/70 px-5 py-4 sm:px-10 sm:py-6 md:grid-cols-[auto_1fr_auto]">
