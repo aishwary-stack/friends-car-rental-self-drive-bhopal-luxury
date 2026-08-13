@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { MessageCircle } from "lucide-react";
+import { Loader2, MessageCircle } from "lucide-react";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { vehicles, type Vehicle } from "@/data/vehicles";
+import { supabase } from "@/integrations/supabase/client";
 
 const BUSINESS_WHATSAPP = "919111555325";
 
@@ -24,6 +25,7 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
   const [name, setName] = useState("");
   const [age, setAge] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   const art = vehicle?.image ?? vehicles[0]?.image;
   const carLabel = vehicle ? `${vehicle.brand} ${vehicle.name}${vehicle.year ? ` ${vehicle.year}` : ""}` : "";
@@ -35,21 +37,42 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
     setError(null);
   }, [open]);
 
-  const sendOtp = () => {
+  const e164 = `+91${phone.trim()}`;
+
+  const sendOtp = async () => {
     if (!/^[6-9]\d{9}$/.test(phone.trim())) {
       setError("Enter a valid 10-digit mobile number.");
       return;
     }
     setError(null);
+    setBusy(true);
+    const { error: err } = await supabase.auth.signInWithOtp({ phone: e164 });
+    setBusy(false);
+    if (err) {
+      setError(err.message);
+      return;
+    }
+    setOtp("");
     setStep("otp");
   };
 
-  const verifyOtp = () => {
+  const verifyOtp = async () => {
     if (otp.length !== 6) {
       setError("Enter the 6-digit code.");
       return;
     }
     setError(null);
+    setBusy(true);
+    const { error: err } = await supabase.auth.verifyOtp({
+      phone: e164,
+      token: otp,
+      type: "sms",
+    });
+    setBusy(false);
+    if (err) {
+      setError(err.message);
+      return;
+    }
     setStep("details");
   };
 
@@ -120,8 +143,14 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
                       onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
                     />
                   </div>
-                  <button type="button" className="btn-primary w-full" onClick={sendOtp}>
-                    Get OTP
+                  <button
+                    type="button"
+                    className="btn-primary flex w-full items-center justify-center gap-2"
+                    onClick={sendOtp}
+                    disabled={busy}
+                  >
+                    {busy ? <Loader2 size={16} className="animate-spin" /> : null}
+                    {busy ? "Sending OTP…" : "Get OTP"}
                   </button>
                 </>
               ) : null}
@@ -138,16 +167,32 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
                       ))}
                     </InputOTPGroup>
                   </InputOTP>
-                  <button type="button" className="btn-primary w-full" onClick={verifyOtp}>
-                    Verify OTP
-                  </button>
                   <button
                     type="button"
-                    className="text-xs font-medium text-muted-foreground underline"
-                    onClick={() => setStep("phone")}
+                    className="btn-primary flex w-full items-center justify-center gap-2"
+                    onClick={verifyOtp}
+                    disabled={busy}
                   >
-                    Change number
+                    {busy ? <Loader2 size={16} className="animate-spin" /> : null}
+                    {busy ? "Verifying…" : "Verify OTP"}
                   </button>
+                  <div className="flex items-center justify-between">
+                    <button
+                      type="button"
+                      className="text-xs font-medium text-muted-foreground underline"
+                      onClick={() => setStep("phone")}
+                    >
+                      Change number
+                    </button>
+                    <button
+                      type="button"
+                      className="text-xs font-medium text-muted-foreground underline disabled:opacity-50"
+                      onClick={sendOtp}
+                      disabled={busy}
+                    >
+                      Resend OTP
+                    </button>
+                  </div>
                 </>
               ) : null}
 
