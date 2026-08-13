@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Facebook, Instagram, Twitter, Chrome, Bookmark } from "lucide-react";
 
+import { BookingDialog } from "@/components/BookingDialog";
 import { formatPrice, vehicleSpec, type Vehicle } from "@/data/vehicles";
 
 const socials = [
