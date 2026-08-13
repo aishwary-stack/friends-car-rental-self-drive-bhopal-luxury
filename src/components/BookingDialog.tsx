@@ -77,11 +77,14 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
     const message = carLabel
       ? `Hi, I'm ${trimmed}. I'm interested in booking the ${carLabel} and would like to proceed with the booking.\n\nPickup: ${format(pickupDate, "dd MMM yyyy")} at ${pickupTime}\nReturn: ${format(returnDate, "dd MMM yyyy")} at ${returnTime}`
       : `Hi, I'm ${trimmed}. I'm interested in booking a car and would like to proceed with the booking.\n\nPickup: ${format(pickupDate, "dd MMM yyyy")} at ${pickupTime}\nReturn: ${format(returnDate, "dd MMM yyyy")} at ${returnTime}`;
-    window.open(
-      `https://wa.me/${BUSINESS_WHATSAPP}?text=${encodeURIComponent(message)}`,
-      "_blank",
-      "noopener,noreferrer",
-    );
+    const url = `https://wa.me/${BUSINESS_WHATSAPP}?text=${encodeURIComponent(message)}`;
+    const a = document.createElement("a");
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
     onOpenChange(false);
   };
 
