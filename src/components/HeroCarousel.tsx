@@ -100,21 +100,33 @@ export function HeroCarousel({ vehicles, onDark = false }: Props) {
           />
         </div>
 
-        <p className="-mt-2 text-[0.62rem] font-medium uppercase tracking-[0.16em] text-muted-foreground sm:-mt-4">
+        <p
+          className={`-mt-2 text-[0.62rem] font-medium uppercase tracking-[0.16em] sm:-mt-4 ${
+            onDark ? "on-dark-muted" : "text-muted-foreground"
+          }`}
+        >
           {vehicleSpec(slide)}
         </p>
-        <p className="mt-1 text-sm font-bold tracking-tight text-foreground">
+        <p
+          className={`mt-1 text-sm font-bold tracking-tight ${
+            onDark ? "on-dark" : "text-foreground"
+          }`}
+        >
           {formatPrice(slide.price)}
-          <span className="ml-1 text-[0.6rem] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+          <span
+            className={`ml-1 text-[0.6rem] font-medium uppercase tracking-[0.14em] ${
+              onDark ? "on-dark-muted" : "text-muted-foreground"
+            }`}
+          >
             / day
           </span>
         </p>
 
         <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-          <button type="button" className="btn-primary">
+          <button type="button" className={`btn-primary ${onDark ? "btn-primary-on-dark" : ""}`}>
             Rent Now
           </button>
-          <button type="button" className="btn-ghost">
+          <button type="button" className={`btn-ghost ${onDark ? "btn-ghost-on-dark" : ""}`}>
             Details
           </button>
         </div>
@@ -128,7 +140,9 @@ export function HeroCarousel({ vehicles, onDark = false }: Props) {
               aria-current={i === index}
               onClick={() => go(i)}
               className={`h-1.5 rounded-full transition-all ${
-                i === index ? "w-5 bg-foreground" : "w-1.5 bg-border hover:bg-muted-foreground"
+                i === index
+                  ? `w-5 ${onDark ? "dot-on-dark-active" : "bg-foreground"}`
+                  : `w-1.5 ${onDark ? "dot-on-dark" : "bg-border hover:bg-muted-foreground"}`
               }`}
             />
           ))}
