@@ -372,3 +372,40 @@
     transform: scale(1.05);
   }
 }
+
+/* ── On-dark helpers (category page gradient bottom) ─────────────── */
+
+@utility on-dark {
+  color: oklch(0.99 0 0);
+}
+
+@utility on-dark-muted {
+  color: oklch(0.99 0 0 / 0.72);
+}
+
+@utility btn-primary-on-dark {
+  background: oklch(0.16 0 0);
+  color: oklch(0.99 0 0);
+}
+
+@utility btn-ghost-on-dark {
+  color: oklch(0.99 0 0);
+  border-color: oklch(0.99 0 0 / 0.4);
+
+  &:hover {
+    border-color: oklch(0.99 0 0);
+    background: oklch(0.99 0 0 / 0.1);
+  }
+}
+
+@utility dot-on-dark {
+  background: oklch(0.99 0 0 / 0.3);
+
+  &:hover {
+    background: oklch(0.99 0 0 / 0.6);
+  }
+}
+
+@utility dot-on-dark-active {
+  background: oklch(0.99 0 0);
+}
