@@ -1,11 +1,14 @@
-import { useEffect, useState } from "react";
-import { Loader2, MessageCircle } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { MessageCircle } from "lucide-react";
+import { format } from "date-fns";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { vehicles, type Vehicle } from "@/data/vehicles";
-import { supabase } from "@/integrations/supabase/client";
 
 const BUSINESS_WHATSAPP = "919111555325";
 
@@ -16,81 +19,64 @@ type Props = {
   vehicle?: Vehicle | undefined;
 };
 
-type Step = "phone" | "otp" | "details";
+type Step = "name" | "dates";
+
+const TIMES = (() => {
+  const out: string[] = [];
+  for (let h = 0; h < 24; h++) {
+    for (const m of [0, 30]) {
+      const dt = new Date();
+      dt.setHours(h, m, 0, 0);
+      out.push(format(dt, "hh:mm a"));
+    }
+  }
+  return out;
+})();
 
 export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
-  const [step, setStep] = useState<Step>("phone");
-  const [phone, setPhone] = useState("");
-  const [otp, setOtp] = useState("");
+  const [step, setStep] = useState<Step>("name");
   const [name, setName] = useState("");
-  const [age, setAge] = useState("");
+  const [pickupDate, setPickupDate] = useState<Date | undefined>();
+  const [pickupTime, setPickupTime] = useState<string>("");
+  const [returnDate, setReturnDate] = useState<Date | undefined>();
+  const [returnTime, setReturnTime] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
 
   const art = vehicle?.image ?? vehicles[0]?.image;
   const carLabel = vehicle ? `${vehicle.brand} ${vehicle.name}${vehicle.year ? ` ${vehicle.year}` : ""}` : "";
 
   useEffect(() => {
     if (!open) return;
-    setStep("phone");
-    setOtp("");
+    setStep("name");
     setError(null);
   }, [open]);
 
-  const e164 = `+91${phone.trim()}`;
+  const today = useMemo(() => new Date(), []);
 
-  const sendOtp = async () => {
-    if (!/^[6-9]\d{9}$/.test(phone.trim())) {
-      setError("Enter a valid 10-digit mobile number.");
-      return;
-    }
-    setError(null);
-    setBusy(true);
-    const { error: err } = await supabase.auth.signInWithOtp({ phone: e164 });
-    setBusy(false);
-    if (err) {
-      setError(err.message);
-      return;
-    }
-    setOtp("");
-    setStep("otp");
-  };
-
-  const verifyOtp = async () => {
-    if (otp.length !== 6) {
-      setError("Enter the 6-digit code.");
-      return;
-    }
-    setError(null);
-    setBusy(true);
-    const { error: err } = await supabase.auth.verifyOtp({
-      phone: e164,
-      token: otp,
-      type: "sms",
-    });
-    setBusy(false);
-    if (err) {
-      setError(err.message);
-      return;
-    }
-    setStep("details");
-  };
-
-  const bookNow = () => {
+  const continueToDates = () => {
     const trimmed = name.trim();
-    const ageNum = Number(age);
     if (trimmed.length < 2) {
       setError("Please enter your name.");
       return;
     }
-    if (!Number.isFinite(ageNum) || ageNum < 18 || ageNum > 100) {
-      setError("Please enter a valid age (18+).");
+    setError(null);
+    setStep("dates");
+  };
+
+  const bookNow = () => {
+    if (!pickupDate || !pickupTime || !returnDate || !returnTime) {
+      setError("Please select pickup and return date & time.");
       return;
     }
+    if (returnDate.getTime() < pickupDate.getTime()) {
+      setError("Return date cannot be before pickup date.");
+      return;
+    }
+    const trimmed = name.trim();
     setError(null);
     const message = carLabel
-      ? `Hi, I'm ${trimmed}. I'm interested in booking the ${carLabel} and would like to proceed with the booking.`
-      : `Hi, I'm ${trimmed}. I'm interested in booking a car and would like to proceed with the booking.`;
+      ? `Hi, I'm ${trimmed}. I'm interested in booking the ${carLabel} and would like to proceed with the booking.\n\nPickup: ${format(pickupDate, "dd MMM yyyy")} at ${pickupTime}\nReturn: ${format(returnDate, "dd MMM yyyy")} at ${returnTime}`
+      : `Hi, I'm ${trimmed}. I'm interested in booking a car and would like to proceed with the booking.\n\nPickup: ${format(pickupDate, "dd MMM yyyy")} at ${pickupTime}\nReturn: ${format(returnDate, "dd MMM yyyy")} at ${returnTime}`;
     window.open(
       `https://wa.me/${BUSINESS_WHATSAPP}?text=${encodeURIComponent(message)}`,
       "_blank",
@@ -118,7 +104,7 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
           <div className="p-7">
             <DialogHeader>
               <DialogTitle className="text-2xl font-extrabold tracking-tight">
-                {step === "details" ? "Almost there" : "Login / Sign Up"}
+                {step === "dates" ? "Select dates" : "Book this car"}
               </DialogTitle>
             </DialogHeader>
 
@@ -129,87 +115,105 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
             ) : null}
 
             <div className="mt-6 space-y-4">
-              {step === "phone" ? (
-                <>
-                  <div className="flex gap-2">
-                    <span className="inline-flex items-center rounded-md border border-input px-3 text-sm font-semibold">
-                      +91
-                    </span>
-                    <Input
-                      inputMode="numeric"
-                      maxLength={10}
-                      placeholder="Enter your mobile number"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    className="btn-primary flex w-full items-center justify-center gap-2"
-                    onClick={sendOtp}
-                    disabled={busy}
-                  >
-                    {busy ? <Loader2 size={16} className="animate-spin" /> : null}
-                    {busy ? "Sending OTP…" : "Get OTP"}
-                  </button>
-                </>
-              ) : null}
-
-              {step === "otp" ? (
-                <>
-                  <p className="text-sm text-muted-foreground">
-                    Enter the 6-digit code sent to +91 {phone}.
-                  </p>
-                  <InputOTP maxLength={6} value={otp} onChange={setOtp}>
-                    <InputOTPGroup>
-                      {[0, 1, 2, 3, 4, 5].map((i) => (
-                        <InputOTPSlot key={i} index={i} />
-                      ))}
-                    </InputOTPGroup>
-                  </InputOTP>
-                  <button
-                    type="button"
-                    className="btn-primary flex w-full items-center justify-center gap-2"
-                    onClick={verifyOtp}
-                    disabled={busy}
-                  >
-                    {busy ? <Loader2 size={16} className="animate-spin" /> : null}
-                    {busy ? "Verifying…" : "Verify OTP"}
-                  </button>
-                  <div className="flex items-center justify-between">
-                    <button
-                      type="button"
-                      className="text-xs font-medium text-muted-foreground underline"
-                      onClick={() => setStep("phone")}
-                    >
-                      Change number
-                    </button>
-                    <button
-                      type="button"
-                      className="text-xs font-medium text-muted-foreground underline disabled:opacity-50"
-                      onClick={sendOtp}
-                      disabled={busy}
-                    >
-                      Resend OTP
-                    </button>
-                  </div>
-                </>
-              ) : null}
-
-              {step === "details" ? (
+              {step === "name" ? (
                 <>
                   <Input
                     placeholder="Your name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     maxLength={60}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") continueToDates();
+                    }}
                   />
-                  <Input
-                    placeholder="Your age"
-                    inputMode="numeric"
-                    value={age}
-                    onChange={(e) => setAge(e.target.value.replace(/\D/g, "").slice(0, 3))}
-                  />
+                  <Button type="button" className="btn-primary w-full" onClick={continueToDates}>
+                    Continue
+                  </Button>
+                </>
+              ) : null}
+
+              {step === "dates" ? (
+                <>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="mb-1 block text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                        Pickup date
+                      </label>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button variant="outline" className="w-full justify-start font-normal">
+                            {pickupDate ? format(pickupDate, "dd MMM yyyy") : "Pick a date"}
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={pickupDate}
+                            onSelect={setPickupDate}
+                            disabled={{ before: today }}
+                          />
+                        </PopoverContent>
+                      </Popover>
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                        Pickup time
+                      </label>
+                      <Select value={pickupTime} onValueChange={setPickupTime}>
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Pick time" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {TIMES.map((t) => (
+                            <SelectItem key={t} value={t}>
+                              {t}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="mb-1 block text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                        Return date
+                      </label>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button variant="outline" className="w-full justify-start font-normal">
+                            {returnDate ? format(returnDate, "dd MMM yyyy") : "Pick a date"}
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={returnDate}
+                            onSelect={setReturnDate}
+                            disabled={{ before: pickupDate ?? today }}
+                          />
+                        </PopoverContent>
+                      </Popover>
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                        Return time
+                      </label>
+                      <Select value={returnTime} onValueChange={setReturnTime}>
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Pick time" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {TIMES.map((t) => (
+                            <SelectItem key={t} value={t}>
+                              {t}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
                   <button
                     type="button"
                     className="btn-primary flex w-full items-center justify-center gap-2"
@@ -218,13 +222,20 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
                     <MessageCircle size={16} strokeWidth={2} />
                     Book Now on WhatsApp
                   </button>
+                  <button
+                    type="button"
+                    className="text-xs font-medium text-muted-foreground underline"
+                    onClick={() => setStep("name")}
+                  >
+                    Back
+                  </button>
                 </>
               ) : null}
 
               {error ? <p className="text-xs font-medium text-destructive">{error}</p> : null}
 
               <p className="pt-2 text-[0.65rem] leading-relaxed text-muted-foreground">
-                By continuing, you agree to Friends Car's Privacy Policy &amp; Terms of Use.
+                By continuing, you agree to Friends Car's Privacy Policy & Terms of Use.
               </p>
             </div>
           </div>
