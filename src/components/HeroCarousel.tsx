@@ -154,6 +154,8 @@ export function HeroCarousel({ vehicles, onDark = false }: Props) {
           ))}
         </div>
       </div>
+
+      <BookingDialog open={bookingOpen} onOpenChange={setBookingOpen} vehicle={slide} />
     </section>
   );
 }
