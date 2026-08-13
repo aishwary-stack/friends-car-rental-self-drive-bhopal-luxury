@@ -13,9 +13,11 @@ const socials = [
 
 type Props = {
   vehicles: Vehicle[];
+  /** Bottom of the section sits on a dark gradient — lighten the lower text. */
+  onDark?: boolean;
 };
 
-export function HeroCarousel({ vehicles }: Props) {
+export function HeroCarousel({ vehicles, onDark = false }: Props) {
   const [index, setIndex] = useState(0);
   const count = vehicles.length;
 
