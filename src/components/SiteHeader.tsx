@@ -54,7 +54,7 @@ export function SiteHeader() {
             className="h-7 w-7 rounded-full object-cover ring-1 ring-border"
           />
           <span className="hidden text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-foreground sm:inline">
-            My Account
+            LOGIN
           </span>
         </div>
         <button
