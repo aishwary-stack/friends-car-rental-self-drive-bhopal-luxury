@@ -37,21 +37,42 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
     setError(null);
   }, [open]);
 
-  const sendOtp = () => {
+  const e164 = `+91${phone.trim()}`;
+
+  const sendOtp = async () => {
     if (!/^[6-9]\d{9}$/.test(phone.trim())) {
       setError("Enter a valid 10-digit mobile number.");
       return;
     }
     setError(null);
+    setBusy(true);
+    const { error: err } = await supabase.auth.signInWithOtp({ phone: e164 });
+    setBusy(false);
+    if (err) {
+      setError(err.message);
+      return;
+    }
+    setOtp("");
     setStep("otp");
   };
 
-  const verifyOtp = () => {
+  const verifyOtp = async () => {
     if (otp.length !== 6) {
       setError("Enter the 6-digit code.");
       return;
     }
     setError(null);
+    setBusy(true);
+    const { error: err } = await supabase.auth.verifyOtp({
+      phone: e164,
+      token: otp,
+      type: "sms",
+    });
+    setBusy(false);
+    if (err) {
+      setError(err.message);
+      return;
+    }
     setStep("details");
   };
 
