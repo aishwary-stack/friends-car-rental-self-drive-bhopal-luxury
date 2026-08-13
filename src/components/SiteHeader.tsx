@@ -78,8 +78,6 @@ export function SiteHeader() {
           </ul>
         </nav>
       ) : null}
-
-      <BookingDialog open={loginOpen} onOpenChange={setLoginOpen} />
     </header>
   );
 }
