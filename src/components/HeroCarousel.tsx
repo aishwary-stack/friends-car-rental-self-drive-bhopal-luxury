@@ -20,6 +20,7 @@ type Props = {
 
 export function HeroCarousel({ vehicles, onDark = false }: Props) {
   const [index, setIndex] = useState(0);
+  const [bookingOpen, setBookingOpen] = useState(false);
   const count = vehicles.length;
 
   const go = useCallback(
