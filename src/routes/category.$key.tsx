@@ -58,7 +58,7 @@ function CategoryPage() {
           </p>
         </div>
 
-        <HeroCarousel vehicles={list} />
+        <HeroCarousel vehicles={list} onDark />
       </div>
     </main>
   );
