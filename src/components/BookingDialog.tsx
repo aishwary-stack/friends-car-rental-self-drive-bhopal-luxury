@@ -167,16 +167,32 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
                       ))}
                     </InputOTPGroup>
                   </InputOTP>
-                  <button type="button" className="btn-primary w-full" onClick={verifyOtp}>
-                    Verify OTP
-                  </button>
                   <button
                     type="button"
-                    className="text-xs font-medium text-muted-foreground underline"
-                    onClick={() => setStep("phone")}
+                    className="btn-primary flex w-full items-center justify-center gap-2"
+                    onClick={verifyOtp}
+                    disabled={busy}
                   >
-                    Change number
+                    {busy ? <Loader2 size={16} className="animate-spin" /> : null}
+                    {busy ? "Verifying…" : "Verify OTP"}
                   </button>
+                  <div className="flex items-center justify-between">
+                    <button
+                      type="button"
+                      className="text-xs font-medium text-muted-foreground underline"
+                      onClick={() => setStep("phone")}
+                    >
+                      Change number
+                    </button>
+                    <button
+                      type="button"
+                      className="text-xs font-medium text-muted-foreground underline disabled:opacity-50"
+                      onClick={sendOtp}
+                      disabled={busy}
+                    >
+                      Resend OTP
+                    </button>
+                  </div>
                 </>
               ) : null}
 
