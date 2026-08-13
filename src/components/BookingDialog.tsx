@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { MessageCircle } from "lucide-react";
+import { Loader2, MessageCircle } from "lucide-react";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { vehicles, type Vehicle } from "@/data/vehicles";
+import { supabase } from "@/integrations/supabase/client";
 
 const BUSINESS_WHATSAPP = "919111555325";
 
