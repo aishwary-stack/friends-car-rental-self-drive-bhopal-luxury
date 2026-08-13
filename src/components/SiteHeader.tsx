@@ -2,14 +2,11 @@ import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 
-import avatar from "@/assets/avatar.png";
 import logo from "@/assets/logo-friends-car.png";
-import { BookingDialog } from "@/components/BookingDialog";
 import { categories } from "@/data/vehicles";
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
-  const [loginOpen, setLoginOpen] = useState(false);
 
 
 
@@ -49,23 +46,6 @@ export function SiteHeader() {
       <div className="flex shrink-0 items-center justify-end gap-2.5">
         <button
           type="button"
-          onClick={() => setLoginOpen(true)}
-          className="flex items-center gap-2.5 rounded-full border border-border/70 py-1 pl-1 pr-3 transition-colors hover:bg-accent"
-        >
-          <img
-            src={avatar}
-            alt=""
-            width={512}
-            height={512}
-            loading="lazy"
-            className="h-7 w-7 rounded-full object-cover ring-1 ring-border"
-          />
-          <span className="text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-foreground">
-            LOGIN
-          </span>
-        </button>
-        <button
-          type="button"
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
@@ -98,8 +78,6 @@ export function SiteHeader() {
           </ul>
         </nav>
       ) : null}
-
-      <BookingDialog open={loginOpen} onOpenChange={setLoginOpen} />
     </header>
   );
 }
