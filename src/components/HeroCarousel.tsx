@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Facebook, Instagram, Twitter, Chrome, Bookmark } from "lucide-react";
 
+import { BookingDialog } from "@/components/BookingDialog";
 import { formatPrice, vehicleSpec, type Vehicle } from "@/data/vehicles";
 
 const socials = [
@@ -19,6 +20,7 @@ type Props = {
 
 export function HeroCarousel({ vehicles, onDark = false }: Props) {
   const [index, setIndex] = useState(0);
+  const [bookingOpen, setBookingOpen] = useState(false);
   const count = vehicles.length;
 
   const go = useCallback(
@@ -123,7 +125,11 @@ export function HeroCarousel({ vehicles, onDark = false }: Props) {
         </p>
 
         <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-          <button type="button" className={`btn-primary ${onDark ? "btn-primary-on-dark" : ""}`}>
+          <button
+            type="button"
+            onClick={() => setBookingOpen(true)}
+            className={`btn-primary ${onDark ? "btn-primary-on-dark" : ""}`}
+          >
             Rent Now
           </button>
           <button type="button" className={`btn-ghost ${onDark ? "btn-ghost-on-dark" : ""}`}>
@@ -148,6 +154,8 @@ export function HeroCarousel({ vehicles, onDark = false }: Props) {
           ))}
         </div>
       </div>
+
+      <BookingDialog open={bookingOpen} onOpenChange={setBookingOpen} vehicle={slide} />
     </section>
   );
 }
