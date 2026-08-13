@@ -143,8 +143,14 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
                       onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
                     />
                   </div>
-                  <button type="button" className="btn-primary w-full" onClick={sendOtp}>
-                    Get OTP
+                  <button
+                    type="button"
+                    className="btn-primary flex w-full items-center justify-center gap-2"
+                    onClick={sendOtp}
+                    disabled={busy}
+                  >
+                    {busy ? <Loader2 size={16} className="animate-spin" /> : null}
+                    {busy ? "Sending OTP…" : "Get OTP"}
                   </button>
                 </>
               ) : null}
