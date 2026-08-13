@@ -72,13 +72,13 @@ export function DetailsDialog({ open, onOpenChange, vehicle }: Props) {
 
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{blurb(v)}</p>
 
-            <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-2 border-t pt-4">
+            <dl className="mt-5 grid grid-cols-1 gap-y-2.5 border-t pt-4 sm:grid-cols-2 sm:gap-x-6">
               {rows.map((r) => (
-                <div key={r.label} className="flex items-center justify-between gap-2 text-sm">
-                  <dt className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                <div key={r.label} className="flex flex-col gap-0.5">
+                  <dt className="text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                     {r.label}
                   </dt>
-                  <dd className="font-medium text-foreground">{r.value}</dd>
+                  <dd className="text-sm font-semibold leading-snug text-foreground">{r.value}</dd>
                 </div>
               ))}
             </dl>

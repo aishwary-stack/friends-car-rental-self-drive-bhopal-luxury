@@ -49,23 +49,6 @@ export function SiteHeader() {
       <div className="flex shrink-0 items-center justify-end gap-2.5">
         <button
           type="button"
-          onClick={() => setLoginOpen(true)}
-          className="flex items-center gap-2.5 rounded-full border border-border/70 py-1 pl-1 pr-3 transition-colors hover:bg-accent"
-        >
-          <img
-            src={avatar}
-            alt=""
-            width={512}
-            height={512}
-            loading="lazy"
-            className="h-7 w-7 rounded-full object-cover ring-1 ring-border"
-          />
-          <span className="text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-foreground">
-            LOGIN
-          </span>
-        </button>
-        <button
-          type="button"
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
