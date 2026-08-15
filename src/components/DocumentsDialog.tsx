@@ -30,7 +30,7 @@ const SELF_ROWS: RowDef[] = [
   {
     key: "id",
     title: "Verification ID",
-    detail: "Aadhaar Card, PAN Card, Voter ID or Indian Passport (any one)",
+    detail: "Aadhaar Card, Voter ID or Indian Passport (any one)",
   },
   { key: "licence", title: "Driving Licence", detail: "Clear photo or scan of a valid driving licence" },
   {
