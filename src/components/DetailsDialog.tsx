@@ -29,8 +29,10 @@ function blurb(v: Vehicle): string {
 }
 
 export function DetailsDialog({ open, onOpenChange, vehicle }: Props) {
+  const priceMap = useCarPrices();
   if (!vehicle) return null;
   const v = vehicle;
+  const price = priceMap[v.id] ?? v.price;
   const rows: { label: string; value: string }[] = [
     { label: "Brand", value: v.brand },
     { label: "Model", value: v.name },
