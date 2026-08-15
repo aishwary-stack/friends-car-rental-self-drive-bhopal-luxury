@@ -131,14 +131,14 @@ export function HeroCarousel({ vehicles, onDark = false, titleLight = false }: P
           {slide.name}
         </h1>
 
-        <div className={`relative ${titleLight ? "-mt-[18%] sm:-mt-[15%]" : "-mt-[10%] sm:-mt-[7%]"}`}>
+        <div className={`relative ${titleLight ? "-mt-[9%] sm:-mt-[8%]" : "-mt-[10%] sm:-mt-[7%]"}`}>
           <img
             key={slide.id}
             src={slide.image}
             alt={`${slide.brand} ${slide.name} ${slide.fuel} ${slide.transmission} rental car`}
             width={1536}
             height={1024}
-            className={`car-image mx-auto w-full ${titleLight ? "max-w-[min(78vw,980px)]" : "max-w-[720px]"}`}
+            className={`car-image mx-auto w-full ${titleLight ? "max-w-[min(54vw,760px)]" : "max-w-[720px]"}`}
           />
         </div>
 
