@@ -34,6 +34,7 @@ const TIMES = (() => {
 })();
 
 export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
+  const user = useLocalUser();
   const [step, setStep] = useState<Step>("name");
   const [name, setName] = useState("");
   const [pickupDate, setPickupDate] = useState<Date | undefined>();
@@ -47,9 +48,15 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
 
   useEffect(() => {
     if (!open) return;
-    setStep("name");
+    if (user) {
+      setName(user.name);
+      setStep("dates");
+    } else {
+      setStep("name");
+    }
     setError(null);
-  }, [open]);
+  }, [open, user]);
+
 
   const today = useMemo(() => new Date(), []);
 
