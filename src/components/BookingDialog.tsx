@@ -9,6 +9,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { vehicles, type Vehicle } from "@/data/vehicles";
+import { useLocalUser } from "@/lib/auth-store";
+
 
 const BUSINESS_WHATSAPP = "919111555325";
 
