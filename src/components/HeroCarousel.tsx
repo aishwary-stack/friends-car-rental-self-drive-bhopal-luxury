@@ -138,7 +138,8 @@ export function HeroCarousel({ vehicles, onDark = false, titleLight = false }: P
             alt={`${slide.brand} ${slide.name} ${slide.fuel} ${slide.transmission} rental car`}
             width={1536}
             height={1024}
-            className={`car-image mx-auto w-full ${titleLight ? "max-w-[min(54vw,760px)]" : "max-w-[720px]"}`}
+            style={titleLight ? { maxWidth: "min(54vw, 760px)" } : undefined}
+            className={`car-image mx-auto w-full ${titleLight ? "" : "max-w-[720px]"}`}
           />
         </div>
 
