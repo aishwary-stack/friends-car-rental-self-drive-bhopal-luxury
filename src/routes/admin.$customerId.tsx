@@ -33,10 +33,17 @@ type CustomerDetail = {
   people: PersonDto[];
 };
 
-const ROWS: { key: "id" | "licence" | "live"; title: string; detail: string }[] = [
+type RowDef = { key: "id" | "licence" | "live" | "occupation"; title: string; detail: string };
+
+const SELF_ROWS: RowDef[] = [
   { key: "id", title: "Verification ID", detail: "Aadhaar / PAN / Voter ID / Passport" },
   { key: "licence", title: "Driving Licence", detail: "Valid driving licence" },
   { key: "live", title: "Live Picture", detail: "Live photo on a white background" },
+  { key: "occupation", title: "Occupation proof", detail: "Student ID / Work ID card" },
+];
+
+const PASSENGER_ROWS: RowDef[] = [
+  { key: "id", title: "Aadhaar card", detail: "Co-passenger Aadhaar card" },
 ];
 
 function StatusPill({ status }: { status: StatusDto }) {
@@ -116,6 +123,11 @@ function AdminCustomerPage() {
                         {person.isSelf ? "Primary driver" : `Passenger ${i}`}
                       </span>
                       <span className="text-sm font-semibold">{person.name || "Unnamed"}</span>
+                      {person.phone ? (
+                        <span className="text-xs text-muted-foreground">
+                          +91 {person.phone} {person.phoneVerified ? "· verified" : "· unverified"}
+                        </span>
+                      ) : null}
                       <StatusPill status={person.status} />
                       <div className="ml-auto flex gap-2">
                         <Button
@@ -155,7 +167,7 @@ function AdminCustomerPage() {
                           </tr>
                         </thead>
                         <tbody>
-                          {ROWS.map((row) => {
+                          {(person.isSelf ? SELF_ROWS : PASSENGER_ROWS).map((row) => {
                             const entry = person.docs[row.key];
                             return (
                               <tr key={row.key} className="border-b border-border/70 last:border-0 align-top">

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-export type DocKey = "id" | "licence" | "live";
+export type DocKey = "id" | "licence" | "live" | "occupation";
 export type DocStatus = "pending" | "approved" | "rejected";
 
 export type DocEntry = { file?: string; status: DocStatus };
@@ -9,6 +9,9 @@ export type Person = {
   id: string;
   name: string;
   isSelf: boolean;
+  phone: string;
+  phoneVerified: boolean;
+  status: DocStatus;
   docs: Record<DocKey, DocEntry>;
 };
 
@@ -23,6 +26,7 @@ export function emptyDocs(): Record<DocKey, DocEntry> {
     id: { status: "pending" },
     licence: { status: "pending" },
     live: { status: "pending" },
+    occupation: { status: "pending" },
   };
 }
 
@@ -31,6 +35,9 @@ export function newPerson(name: string, isSelf = false): Person {
     id: Math.random().toString(36).slice(2),
     name,
     isSelf,
+    phone: "",
+    phoneVerified: false,
+    status: "pending",
     docs: emptyDocs(),
   };
 }
