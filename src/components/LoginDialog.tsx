@@ -1,3 +1,4 @@
+import { TERMS_PDF_URL } from "@/lib/links";
 import { useEffect, useState } from "react";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -148,7 +149,11 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
               {error ? <p className="text-xs font-medium text-destructive">{error}</p> : null}
 
               <p className="pt-2 text-[0.65rem] leading-relaxed text-muted-foreground">
-                By continuing, you agree to Friends Car's Privacy Policy & Terms of Use.
+                By continuing, you agree to Friends Car's{" "}
+                <a href={TERMS_PDF_URL} target="_blank" rel="noreferrer" className="link-blue">
+                  Privacy Policy &amp; Terms of Use
+                </a>
+                .
               </p>
             </div>
           </div>

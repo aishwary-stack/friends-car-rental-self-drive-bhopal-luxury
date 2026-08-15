@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 
 import { HeroCarousel } from "@/components/HeroCarousel";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { categories, featuredVehicles, vehicleById } from "@/data/vehicles";
 
@@ -84,6 +85,8 @@ function Index() {
           </div>
         </section>
       </div>
+
+      <SiteFooter />
     </main>
   );
 }
