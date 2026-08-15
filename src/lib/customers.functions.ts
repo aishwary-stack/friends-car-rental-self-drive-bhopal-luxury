@@ -33,7 +33,7 @@ export const getCustomerPeople = createServerFn({ method: "POST" })
 
     const { data: people, error } = await supabaseAdmin
       .from("people")
-      .select("id, name, is_self, status, position, documents(doc_key, file, status)")
+      .select("id, name, is_self, phone, phone_verified, status, position, documents(doc_key, file, status)")
       .eq("customer_id", customer.id)
       .order("position", { ascending: true });
     if (error) throw new Error(error.message);
@@ -58,16 +58,29 @@ export const saveCustomerPeople = createServerFn({ method: "POST" })
       .single();
     if (cErr) throw new Error(cErr.message);
 
-    const { data: existing } = await supabaseAdmin.from("people").select("id").eq("customer_id", customer.id);
+    const { data: existing } = await supabaseAdmin
+      .from("people")
+      .select("id, status")
+      .eq("customer_id", customer.id);
     const existingIds = new Set((existing ?? []).map((p) => p.id as string));
+    // Approved people are locked: the customer can no longer edit or remove them.
+    const lockedIds = new Set(
+      (existing ?? []).filter((p) => p.status === "approved").map((p) => p.id as string),
+    );
     const keptIds: string[] = [];
 
     for (let i = 0; i < people.length; i++) {
       const p = people[i]!;
+      if (lockedIds.has(p.id)) {
+        keptIds.push(p.id);
+        continue;
+      }
       const payload = {
         customer_id: customer.id,
         name: String(p.name ?? "").trim().slice(0, 80),
         is_self: Boolean(p.isSelf),
+        phone: String(p.phone ?? "").replace(/\D/g, "").slice(-10),
+        phone_verified: Boolean(p.phoneVerified),
         position: i,
       };
 
@@ -96,7 +109,7 @@ export const saveCustomerPeople = createServerFn({ method: "POST" })
       }
     }
 
-    const removed = [...existingIds].filter((id) => !keptIds.includes(id));
+    const removed = [...existingIds].filter((id) => !keptIds.includes(id) && !lockedIds.has(id));
     if (removed.length) await supabaseAdmin.from("people").delete().in("id", removed);
 
     return { ok: true };
