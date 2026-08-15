@@ -441,13 +441,13 @@
 }
 
 @utility hero-scrim {
-  & p,
-  & h1 {
-    text-shadow: 0 1px 14px oklch(0.99 0 0 / 0.55);
+  & p {
+    text-shadow: 0 1px 3px oklch(0.99 0 0 / 0.8);
   }
 
-  & .text-muted-foreground {
-    color: oklch(0.34 0 0);
+  & p.text-muted-foreground,
+  & span.text-muted-foreground {
+    color: oklch(0.28 0 0);
   }
 }
 
