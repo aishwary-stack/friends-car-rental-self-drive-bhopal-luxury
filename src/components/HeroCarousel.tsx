@@ -22,9 +22,11 @@ type Props = {
   vehicles: Vehicle[];
   /** Bottom of the section sits on a dark gradient — lighten the lower text. */
   onDark?: boolean;
+  /** Hero sits on the Bhopal skyline image — lighten the big title. */
+  titleLight?: boolean;
 };
 
-export function HeroCarousel({ vehicles, onDark = false }: Props) {
+export function HeroCarousel({ vehicles, onDark = false, titleLight = false }: Props) {
   const [index, setIndex] = useState(0);
   const [bookingOpen, setBookingOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
