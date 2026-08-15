@@ -112,3 +112,21 @@ export const adminSetPersonStatus = createServerFn({ method: "POST" })
 
     return { ok: true };
   });
+
+export const adminSetDocStatus = createServerFn({ method: "POST" })
+  .inputValidator((data: { adminPhone: string; personId: string; docKey: string; status: StatusDto }) => data)
+  .handler(async ({ data }) => {
+    assertAdmin(data.adminPhone);
+    if (!["pending", "approved", "rejected"].includes(data.status)) throw new Error("Invalid status");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { error } = await supabaseAdmin
+      .from("documents")
+      .update({ status: data.status })
+      .eq("person_id", data.personId)
+      .eq("doc_key", data.docKey);
+    if (error) throw new Error(error.message);
+
+    return { ok: true };
+  });
+

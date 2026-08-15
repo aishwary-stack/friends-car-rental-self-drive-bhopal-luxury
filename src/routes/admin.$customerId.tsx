@@ -7,7 +7,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { Button } from "@/components/ui/button";
 import { useLocalUser } from "@/lib/auth-store";
 import { isAdminPhone } from "@/lib/admin-phones";
-import { adminGetCustomer, adminSetPersonStatus } from "@/lib/admin.functions";
+import { adminGetCustomer, adminSetPersonStatus, adminSetDocStatus } from "@/lib/admin.functions";
 import type { PersonDto, StatusDto } from "@/lib/people-shared";
 
 export const Route = createFileRoute("/admin/$customerId")({
@@ -92,6 +92,20 @@ function AdminCustomerPage() {
     }
   };
 
+  const setDocStatus = async (personId: string, docKey: string, status: StatusDto) => {
+    if (!user) return;
+    setBusy(true);
+    try {
+      await adminSetDocStatus({ data: { adminPhone: user.phone, personId, docKey, status } });
+      load();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+
   return (
     <main className="flex min-h-screen flex-col bg-background">
       <div className="site-card w-full flex-1">
@@ -137,7 +151,7 @@ function AdminCustomerPage() {
                           disabled={busy}
                           onClick={() => setStatus(person.id, "approved")}
                         >
-                          <Check size={14} strokeWidth={2} /> Approve
+                          <Check size={14} strokeWidth={2} /> {person.isSelf ? "Approve Driver" : "Approve Passenger"}
                         </Button>
                         <Button
                           type="button"
@@ -200,8 +214,30 @@ function AdminCustomerPage() {
                                   )}
                                 </td>
                                 <td className="px-4 py-3">
-                                  <StatusPill status={entry?.status ?? "pending"} />
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <StatusPill status={entry?.status ?? "pending"} />
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      className="btn-primary h-7 gap-1 px-2 text-[0.7rem]"
+                                      disabled={busy || !entry?.file}
+                                      onClick={() => setDocStatus(person.id, row.key, "approved")}
+                                    >
+                                      <Check size={12} strokeWidth={2} /> Approve
+                                    </Button>
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      variant="outline"
+                                      className="h-7 gap-1 px-2 text-[0.7rem]"
+                                      disabled={busy || !entry?.file}
+                                      onClick={() => setDocStatus(person.id, row.key, "rejected")}
+                                    >
+                                      <X size={12} strokeWidth={2} /> Deny
+                                    </Button>
+                                  </div>
                                 </td>
+
                               </tr>
                             );
                           })}
