@@ -1,0 +1,159 @@
+import { useEffect, useState } from "react";
+
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { vehicles } from "@/data/vehicles";
+import { signInLocal } from "@/lib/auth-store";
+
+type Props = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSignedIn?: () => void;
+};
+
+type Step = "phone" | "otp" | "name";
+
+export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
+  const [step, setStep] = useState<Step>("phone");
+  const [phone, setPhone] = useState("");
+  const [otp, setOtp] = useState("");
+  const [name, setName] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  const art = vehicles[0]?.image;
+
+  useEffect(() => {
+    if (!open) return;
+    setStep("phone");
+    setOtp("");
+    setError(null);
+  }, [open]);
+
+  const sendOtp = () => {
+    const digits = phone.replace(/\D/g, "");
+    if (digits.length !== 10) {
+      setError("Enter a valid 10-digit mobile number.");
+      return;
+    }
+    setError(null);
+    setStep("otp");
+  };
+
+  const verifyOtp = () => {
+    if (otp.trim().length < 4) {
+      setError("Enter the OTP sent to your number.");
+      return;
+    }
+    setError(null);
+    setStep("name");
+  };
+
+  const finish = () => {
+    const trimmed = name.trim();
+    if (trimmed.length < 2) {
+      setError("Please enter your full name.");
+      return;
+    }
+    setError(null);
+    signInLocal({ name: trimmed, phone: `+91 ${phone.replace(/\D/g, "")}` });
+    onOpenChange(false);
+    onSignedIn?.();
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-3xl overflow-hidden p-0 sm:max-w-3xl">
+        <div className="grid md:grid-cols-2">
+          <div className="hidden items-center justify-center bg-muted p-8 md:flex">
+            {art ? (
+              <img src={art} alt="Friends Car rental" width={1536} height={1024} className="car-image w-full" />
+            ) : null}
+          </div>
+
+          <div className="p-7">
+            <DialogHeader>
+              <DialogTitle className="text-2xl font-extrabold tracking-tight">
+                {step === "phone" ? "Sign in" : step === "otp" ? "Verify OTP" : "Your details"}
+              </DialogTitle>
+            </DialogHeader>
+
+            <div className="mt-6 space-y-4">
+              {step === "phone" ? (
+                <>
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-md border border-input px-3 py-2 text-sm font-semibold">+91</span>
+                    <Input
+                      inputMode="numeric"
+                      placeholder="Mobile number"
+                      value={phone}
+                      maxLength={10}
+                      onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") sendOtp();
+                      }}
+                    />
+                  </div>
+                  <Button type="button" className="btn-primary w-full" onClick={sendOtp}>
+                    Get OTP
+                  </Button>
+                </>
+              ) : null}
+
+              {step === "otp" ? (
+                <>
+                  <Input
+                    inputMode="numeric"
+                    placeholder="Enter OTP"
+                    value={otp}
+                    maxLength={6}
+                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") verifyOtp();
+                    }}
+                  />
+                  <Button type="button" className="btn-primary w-full" onClick={verifyOtp}>
+                    Verify
+                  </Button>
+                  <button
+                    type="button"
+                    className="text-xs font-medium text-muted-foreground underline"
+                    onClick={() => setStep("phone")}
+                  >
+                    Change number
+                  </button>
+                </>
+              ) : null}
+
+              {step === "name" ? (
+                <>
+                  <Input
+                    placeholder="Full name"
+                    value={name}
+                    maxLength={60}
+                    onChange={(e) => setName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") finish();
+                    }}
+                  />
+                  <p className="text-[0.65rem] leading-relaxed text-muted-foreground">
+                    Please enter your name exactly as mentioned on your Government ID.
+                  </p>
+                  <Button type="button" className="btn-primary w-full" onClick={finish}>
+                    Continue
+                  </Button>
+                </>
+              ) : null}
+
+              {error ? <p className="text-xs font-medium text-destructive">{error}</p> : null}
+
+              <p className="pt-2 text-[0.65rem] leading-relaxed text-muted-foreground">
+                By continuing, you agree to Friends Car's Privacy Policy & Terms of Use.
+              </p>
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
