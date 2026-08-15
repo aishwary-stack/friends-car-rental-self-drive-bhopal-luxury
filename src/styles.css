@@ -440,6 +440,17 @@
   background-repeat: no-repeat, no-repeat;
 }
 
+@utility hero-scrim {
+  & p,
+  & h1 {
+    text-shadow: 0 1px 14px oklch(0.99 0 0 / 0.55);
+  }
+
+  & .text-muted-foreground {
+    color: oklch(0.34 0 0);
+  }
+}
+
 @utility hero-title-light {
   color: oklch(0.99 0 0 / 0.82);
   text-shadow: 0 6px 40px oklch(0 0 0 / 0.35);
