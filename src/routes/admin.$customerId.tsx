@@ -200,8 +200,30 @@ function AdminCustomerPage() {
                                   )}
                                 </td>
                                 <td className="px-4 py-3">
-                                  <StatusPill status={entry?.status ?? "pending"} />
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <StatusPill status={entry?.status ?? "pending"} />
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      className="btn-primary h-7 gap-1 px-2 text-[0.7rem]"
+                                      disabled={busy || !entry?.file}
+                                      onClick={() => setDocStatus(person.id, row.key, "approved")}
+                                    >
+                                      <Check size={12} strokeWidth={2} /> Approve
+                                    </Button>
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      variant="outline"
+                                      className="h-7 gap-1 px-2 text-[0.7rem]"
+                                      disabled={busy || !entry?.file}
+                                      onClick={() => setDocStatus(person.id, row.key, "rejected")}
+                                    >
+                                      <X size={12} strokeWidth={2} /> Deny
+                                    </Button>
+                                  </div>
                                 </td>
+
                               </tr>
                             );
                           })}
