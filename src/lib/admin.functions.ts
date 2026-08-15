@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 
-import type { PersonDto, StatusDto } from "@/lib/customers.functions";
-import { ADMIN_PHONES } from "@/lib/admin-phones";
+import { DOC_KEYS, assertAdmin, toPerson, type PersonRow, type StatusDto } from "@/lib/people-shared";
 
 export type AdminFilter = "all" | "registered" | "uploaded" | "verified";
 
@@ -16,40 +15,6 @@ export type AdminCustomerRow = {
   state: "registered" | "uploaded" | "verified";
 };
 
-const DOC_KEYS = ["id", "licence", "live"] as const;
-
-function normalizePhone(input: unknown): string {
-  return String(input ?? "").replace(/\D/g, "").slice(-10);
-}
-
-function assertAdmin(phone: unknown) {
-  if (!ADMIN_PHONES.includes(normalizePhone(phone))) throw new Error("Not authorised");
-}
-
-type PersonRow = {
-  id: string;
-  name: string | null;
-  is_self: boolean;
-  status: string;
-  position: number;
-  documents: { doc_key: string; file: string | null; status: string }[] | null;
-};
-
-function toPerson(p: PersonRow): PersonDto {
-  const docs = {} as PersonDto["docs"];
-  for (const key of DOC_KEYS) {
-    const found = p.documents?.find((d) => d.doc_key === key);
-    docs[key] = { file: found?.file ?? undefined, status: (found?.status as StatusDto) ?? "pending" };
-  }
-  return {
-    id: p.id,
-    name: p.name ?? "",
-    isSelf: Boolean(p.is_self),
-    status: (p.status as StatusDto) ?? "pending",
-    docs,
-  };
-}
-
 export const adminListCustomers = createServerFn({ method: "POST" })
   .inputValidator((data: { adminPhone: string; filter?: AdminFilter; from?: string; to?: string }) => data)
   .handler(async ({ data }): Promise<AdminCustomerRow[]> => {
@@ -58,7 +23,7 @@ export const adminListCustomers = createServerFn({ method: "POST" })
 
     let query = supabaseAdmin
       .from("customers")
-      .select("id, name, phone, created_at, people(id, is_self, status, documents(doc_key, file, status))")
+      .select("id, name, phone, created_at, people(id, name, is_self, status, position, documents(doc_key, file, status))")
       .order("created_at", { ascending: false });
 
     if (data.from) query = query.gte("created_at", data.from);
@@ -71,11 +36,9 @@ export const adminListCustomers = createServerFn({ method: "POST" })
       const people = (c.people ?? []) as PersonRow[];
       let uploaded = 0;
       let approved = 0;
-      const total = people.length * DOC_KEYS.length;
       for (const p of people) {
         for (const key of DOC_KEYS) {
-          const d = p.documents?.find((x) => x.doc_key === key);
-          if (d?.file) uploaded++;
+          if (p.documents?.find((x) => x.doc_key === key)?.file) uploaded++;
         }
         if (p.status === "approved") approved++;
       }
@@ -92,7 +55,7 @@ export const adminListCustomers = createServerFn({ method: "POST" })
         createdAt: c.created_at as string,
         people: people.length,
         docsUploaded: uploaded,
-        docsTotal: total,
+        docsTotal: people.length * DOC_KEYS.length,
         state,
       };
     });
@@ -109,7 +72,9 @@ export const adminGetCustomer = createServerFn({ method: "POST" })
 
     const { data: customer, error } = await supabaseAdmin
       .from("customers")
-      .select("id, name, phone, created_at, people(id, name, is_self, status, position, documents(doc_key, file, status))")
+      .select(
+        "id, name, phone, created_at, people(id, name, is_self, status, position, documents(doc_key, file, status))",
+      )
       .eq("id", data.customerId)
       .maybeSingle();
     if (error) throw new Error(error.message);
@@ -136,10 +101,7 @@ export const adminSetPersonStatus = createServerFn({ method: "POST" })
     if (!["pending", "approved", "rejected"].includes(data.status)) throw new Error("Invalid status");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    const { error } = await supabaseAdmin
-      .from("people")
-      .update({ status: data.status })
-      .eq("id", data.personId);
+    const { error } = await supabaseAdmin.from("people").update({ status: data.status }).eq("id", data.personId);
     if (error) throw new Error(error.message);
 
     const { error: docErr } = await supabaseAdmin
