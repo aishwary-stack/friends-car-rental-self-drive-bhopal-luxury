@@ -1,0 +1,211 @@
+import { createFileRoute, Link, useParams } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { ArrowLeft, Check, X } from "lucide-react";
+import { format } from "date-fns";
+
+import { SiteHeader } from "@/components/SiteHeader";
+import { Button } from "@/components/ui/button";
+import { useLocalUser } from "@/lib/auth-store";
+import { isAdminPhone } from "@/lib/admin-phones";
+import { adminGetCustomer, adminSetPersonStatus } from "@/lib/admin.functions";
+import type { PersonDto, StatusDto } from "@/lib/people-shared";
+
+export const Route = createFileRoute("/admin/$customerId")({
+  head: () => ({
+    meta: [
+      { title: "Customer documents — Friends Car Admin" },
+      { name: "description", content: "Review uploaded verification documents and approve or deny a Friends Car booking." },
+      { property: "og:title", content: "Customer documents — Friends Car Admin" },
+      { property: "og:description", content: "Review and verify customer documents." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: AdminCustomerPage,
+});
+
+type CustomerDetail = {
+  id: string;
+  name: string;
+  phone: string;
+  createdAt: string;
+  people: PersonDto[];
+};
+
+const ROWS: { key: "id" | "licence" | "live"; title: string; detail: string }[] = [
+  { key: "id", title: "Verification ID", detail: "Aadhaar / PAN / Voter ID / Passport" },
+  { key: "licence", title: "Driving Licence", detail: "Valid driving licence" },
+  { key: "live", title: "Live Picture", detail: "Live photo on a white background" },
+];
+
+function StatusPill({ status }: { status: StatusDto }) {
+  const map: Record<StatusDto, string> = {
+    pending: "bg-muted text-muted-foreground",
+    approved: "bg-primary text-primary-foreground",
+    rejected: "bg-destructive text-destructive-foreground",
+  };
+  return (
+    <span className={`rounded-full px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.12em] ${map[status]}`}>
+      {status}
+    </span>
+  );
+}
+
+function AdminCustomerPage() {
+  const { customerId } = useParams({ from: "/admin/$customerId" });
+  const user = useLocalUser();
+  const isAdmin = isAdminPhone(user?.phone);
+  const [data, setData] = useState<CustomerDetail | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = () => {
+    if (!isAdmin || !user) return;
+    adminGetCustomer({ data: { adminPhone: user.phone, customerId } })
+      .then((d) => setData(d as CustomerDetail | null))
+      .catch((e: Error) => setError(e.message));
+  };
+
+  useEffect(() => {
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAdmin, user?.phone, customerId]);
+
+  const setStatus = async (personId: string, status: StatusDto) => {
+    if (!user) return;
+    setBusy(true);
+    try {
+      await adminSetPersonStatus({ data: { adminPhone: user.phone, personId, status } });
+      load();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <main className="flex min-h-screen flex-col bg-background">
+      <div className="site-card w-full flex-1">
+        <SiteHeader />
+
+        <section className="px-5 py-9 sm:px-10 sm:py-12">
+          <Link to="/admin" className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground">
+            <ArrowLeft size={14} strokeWidth={1.75} /> Back to all users
+          </Link>
+
+          {!isAdmin ? (
+            <p className="mt-6 text-sm text-muted-foreground">Sign in with an admin number to view this page.</p>
+          ) : !data ? (
+            <p className="mt-6 text-sm text-muted-foreground">{error ?? "Loading…"}</p>
+          ) : (
+            <>
+              <h1 className="mt-4 text-3xl font-extrabold tracking-tight">{data.name}</h1>
+              <p className="text-sm text-muted-foreground">
+                +91 {data.phone} · registered {format(new Date(data.createdAt), "dd MMM yyyy, HH:mm")}
+              </p>
+
+              {error ? <p className="mt-4 text-xs font-semibold text-destructive">{error}</p> : null}
+
+              <div className="mt-8 space-y-6">
+                {data.people.map((person, i) => (
+                  <div key={person.id} className="rounded-xl border border-border">
+                    <div className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3">
+                      <span className="text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                        {person.isSelf ? "Primary driver" : `Passenger ${i}`}
+                      </span>
+                      <span className="text-sm font-semibold">{person.name || "Unnamed"}</span>
+                      <StatusPill status={person.status} />
+                      <div className="ml-auto flex gap-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          className="btn-primary gap-1"
+                          disabled={busy}
+                          onClick={() => setStatus(person.id, "approved")}
+                        >
+                          <Check size={14} strokeWidth={2} /> Approve
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="gap-1"
+                          disabled={busy}
+                          onClick={() => setStatus(person.id, "rejected")}
+                        >
+                          <X size={14} strokeWidth={2} /> Deny
+                        </Button>
+                      </div>
+                    </div>
+
+                    <div className="overflow-x-auto">
+                      <table className="w-full min-w-[640px] text-left">
+                        <thead>
+                          <tr className="border-b border-border">
+                            {["Details", "Uploaded document", "Approval status"].map((h) => (
+                              <th
+                                key={h}
+                                className="px-4 py-2 text-[0.58rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground"
+                              >
+                                {h}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {ROWS.map((row) => {
+                            const entry = person.docs[row.key];
+                            return (
+                              <tr key={row.key} className="border-b border-border/70 last:border-0 align-top">
+                                <td className="px-4 py-3">
+                                  <p className="text-sm font-semibold">{row.title}</p>
+                                  <p className="mt-0.5 text-[0.68rem] text-muted-foreground">{row.detail}</p>
+                                </td>
+                                <td className="px-4 py-3">
+                                  {entry?.file ? (
+                                    entry.file.startsWith("data:image") ? (
+                                      <a href={entry.file} target="_blank" rel="noreferrer">
+                                        <img
+                                          src={entry.file}
+                                          alt={`${row.title} uploaded by ${person.name}`}
+                                          className="h-24 w-36 rounded-md border border-border object-cover"
+                                        />
+                                      </a>
+                                    ) : (
+                                      <a
+                                        href={entry.file}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="rounded-md border border-border px-3 py-2 text-xs font-semibold"
+                                      >
+                                        Open file
+                                      </a>
+                                    )
+                                  ) : (
+                                    <span className="text-xs text-muted-foreground">Not uploaded</span>
+                                  )}
+                                </td>
+                                <td className="px-4 py-3">
+                                  <StatusPill status={entry?.status ?? "pending"} />
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                ))}
+                {!data.people.length ? (
+                  <p className="text-sm text-muted-foreground">This user has not uploaded any documents yet.</p>
+                ) : null}
+              </div>
+            </>
+          )}
+        </section>
+      </div>
+    </main>
+  );
+}
