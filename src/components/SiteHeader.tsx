@@ -1,12 +1,20 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, X } from "lucide-react";
-import { useState } from "react";
+import { Menu, X, User, Upload, LogOut } from "lucide-react";
+import { useRef, useState } from "react";
 
 import logo from "@/assets/logo-friends-car.png";
 import { categories } from "@/data/vehicles";
+import { LoginDialog } from "@/components/LoginDialog";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useLocalUser, signOutLocal } from "@/lib/auth-store";
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [docs, setDocs] = useState<string[]>([]);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const user = useLocalUser();
+
 
 
 
@@ -44,6 +52,73 @@ export function SiteHeader() {
 
 
       <div className="flex shrink-0 items-center justify-end gap-2.5">
+        {user ? (
+          <Popover>
+            <PopoverTrigger asChild>
+              <button
+                type="button"
+                className="flex items-center gap-2 rounded-full border border-border px-3 py-1.5 text-left"
+              >
+                <User size={16} strokeWidth={1.75} />
+                <span className="hidden min-w-0 flex-col leading-tight sm:flex">
+                  <span className="truncate text-xs font-semibold">{user.name}</span>
+                  <span className="truncate text-[0.6rem] text-muted-foreground">{user.phone}</span>
+                </span>
+              </button>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-64 p-3">
+              <p className="text-sm font-semibold">{user.name}</p>
+              <p className="text-xs text-muted-foreground">{user.phone}</p>
+              <input
+                ref={fileRef}
+                type="file"
+                multiple
+                accept="image/*,application/pdf"
+                className="hidden"
+                onChange={(e) =>
+                  setDocs(Array.from(e.target.files ?? []).map((f) => f.name))
+                }
+              />
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                className="mt-3 flex w-full items-center gap-2 rounded-md border border-border px-3 py-2 text-xs font-semibold"
+              >
+                <Upload size={14} strokeWidth={1.75} />
+                Upload documents
+              </button>
+              {docs.length ? (
+                <ul className="mt-2 space-y-1">
+                  {docs.map((d) => (
+                    <li key={d} className="truncate text-[0.65rem] text-muted-foreground">
+                      {d}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              <button
+                type="button"
+                onClick={() => {
+                  setDocs([]);
+                  signOutLocal();
+                }}
+                className="mt-2 flex w-full items-center gap-2 rounded-md px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground"
+              >
+                <LogOut size={14} strokeWidth={1.75} />
+                Sign out
+              </button>
+            </PopoverContent>
+          </Popover>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setLoginOpen(true)}
+            className="flex items-center gap-2 rounded-full border border-border px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em]"
+          >
+            <User size={16} strokeWidth={1.75} />
+            Login
+          </button>
+        )}
         <button
           type="button"
           aria-label={open ? "Close menu" : "Open menu"}
@@ -54,6 +129,9 @@ export function SiteHeader() {
           {open ? <X size={18} strokeWidth={1.5} /> : <Menu size={18} strokeWidth={1.5} />}
         </button>
       </div>
+
+      <LoginDialog open={loginOpen} onOpenChange={setLoginOpen} />
+
 
       {open ? (
         <nav className="col-span-full border-t border-border/70 pt-3 md:hidden">

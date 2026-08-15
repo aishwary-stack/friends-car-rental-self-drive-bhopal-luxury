@@ -9,6 +9,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { vehicles, type Vehicle } from "@/data/vehicles";
+import { useLocalUser } from "@/lib/auth-store";
+
 
 const BUSINESS_WHATSAPP = "919111555325";
 
@@ -34,6 +36,7 @@ const TIMES = (() => {
 })();
 
 export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
+  const user = useLocalUser();
   const [step, setStep] = useState<Step>("name");
   const [name, setName] = useState("");
   const [pickupDate, setPickupDate] = useState<Date | undefined>();
@@ -47,9 +50,15 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
 
   useEffect(() => {
     if (!open) return;
-    setStep("name");
+    if (user) {
+      setName(user.name);
+      setStep("dates");
+    } else {
+      setStep("name");
+    }
     setError(null);
-  }, [open]);
+  }, [open, user]);
+
 
   const today = useMemo(() => new Date(), []);
 
@@ -225,13 +234,16 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
                     <MessageCircle size={16} strokeWidth={2} />
                     Book Now on WhatsApp
                   </button>
-                  <button
-                    type="button"
-                    className="text-xs font-medium text-muted-foreground underline"
-                    onClick={() => setStep("name")}
-                  >
-                    Back
-                  </button>
+                  {user ? null : (
+                    <button
+                      type="button"
+                      className="text-xs font-medium text-muted-foreground underline"
+                      onClick={() => setStep("name")}
+                    >
+                      Back
+                    </button>
+                  )}
+
                 </>
               ) : null}
 
