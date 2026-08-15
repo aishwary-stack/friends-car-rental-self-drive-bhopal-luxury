@@ -1,12 +1,20 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, X } from "lucide-react";
-import { useState } from "react";
+import { Menu, X, User, Upload, LogOut } from "lucide-react";
+import { useRef, useState } from "react";
 
 import logo from "@/assets/logo-friends-car.png";
 import { categories } from "@/data/vehicles";
+import { LoginDialog } from "@/components/LoginDialog";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useLocalUser, signOutLocal } from "@/lib/auth-store";
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [docs, setDocs] = useState<string[]>([]);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const user = useLocalUser();
+
 
 
 
