@@ -33,7 +33,7 @@ function Index() {
       <div className="site-card w-full flex-1">
         <SiteHeader />
 
-        <div className="hero-bhopal">
+        <div className="hero-bhopal hero-scrim">
           <HeroCarousel vehicles={featuredVehicles} titleLight />
         </div>
 
