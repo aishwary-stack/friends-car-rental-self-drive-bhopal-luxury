@@ -127,7 +127,9 @@ export function HeroCarousel({ vehicles, onDark = false, titleLight = false }: P
         <p className="text-[0.6rem] font-semibold uppercase tracking-[0.42em] text-muted-foreground sm:text-xs">
           {slide.brand}
         </p>
-        <h1 className="hero-title mt-2 uppercase">{slide.name}</h1>
+        <h1 className={`hero-title mt-2 uppercase ${titleLight ? "hero-title-light" : ""}`}>
+          {slide.name}
+        </h1>
 
         <div className="relative -mt-[10%] sm:-mt-[7%]">
           <img
