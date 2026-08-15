@@ -8,7 +8,7 @@ export type PersonDto = {
   name: string;
   isSelf: boolean;
   status: StatusDto;
-  docs: Record<DocKeyDto, { file?: string; status: StatusDto }>;
+  docs: Record<DocKeyDto, { file?: string | undefined; status: StatusDto }>;
 };
 
 const DOC_KEYS: DocKeyDto[] = ["id", "licence", "live"];
