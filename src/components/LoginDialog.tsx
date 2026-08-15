@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { vehicles } from "@/data/vehicles";
+import logo from "@/assets/logo-friends-car.png";
 import { signInLocal } from "@/lib/auth-store";
 
 type Props = {
@@ -20,8 +20,6 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
   const [otp, setOtp] = useState("");
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
-
-  const art = vehicles[0]?.image;
 
   useEffect(() => {
     if (!open) return;
