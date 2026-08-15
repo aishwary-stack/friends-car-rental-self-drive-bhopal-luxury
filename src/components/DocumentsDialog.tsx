@@ -305,8 +305,8 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
             >
               <Plus size={14} strokeWidth={1.75} /> Add passenger
             </Button>
-            <Button type="button" className="btn-primary ml-auto" onClick={save}>
-              Save and Upload Details
+            <Button type="button" className="btn-primary ml-auto" disabled={busy} onClick={save}>
+              {busy ? "Saving…" : "Save and Upload Details"}
             </Button>
           </div>
           {saved ? (
