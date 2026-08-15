@@ -83,6 +83,8 @@ export type Database = {
           id: string
           is_self: boolean
           name: string
+          phone: string
+          phone_verified: boolean
           position: number
           status: string
           updated_at: string
@@ -93,6 +95,8 @@ export type Database = {
           id?: string
           is_self?: boolean
           name?: string
+          phone?: string
+          phone_verified?: boolean
           position?: number
           status?: string
           updated_at?: string
@@ -103,6 +107,8 @@ export type Database = {
           id?: string
           is_self?: boolean
           name?: string
+          phone?: string
+          phone_verified?: boolean
           position?: number
           status?: string
           updated_at?: string
