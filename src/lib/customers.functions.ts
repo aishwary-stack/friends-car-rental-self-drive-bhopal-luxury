@@ -1,29 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 
-export type DocKeyDto = "id" | "licence" | "live";
-export type StatusDto = "pending" | "approved" | "rejected";
-
-export type PersonDto = {
-  id: string;
-  name: string;
-  isSelf: boolean;
-  status: StatusDto;
-  docs: Record<DocKeyDto, { file?: string | undefined; status: StatusDto }>;
-};
-
-const DOC_KEYS: DocKeyDto[] = ["id", "licence", "live"];
-
-function normalizePhone(input: unknown): string {
-  const digits = String(input ?? "").replace(/\D/g, "");
-  const last10 = digits.slice(-10);
-  if (last10.length !== 10) throw new Error("Invalid phone number");
-  return last10;
-}
+import { DOC_KEYS, requirePhone, toPerson, type PersonDto, type PersonRow } from "@/lib/people-shared";
 
 export const registerCustomer = createServerFn({ method: "POST" })
   .inputValidator((data: { phone: string; name: string }) => data)
   .handler(async ({ data }) => {
-    const phone = normalizePhone(data.phone);
+    const phone = requirePhone(data.phone);
     const name = String(data.name ?? "").trim().slice(0, 80);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
@@ -39,7 +21,7 @@ export const registerCustomer = createServerFn({ method: "POST" })
 export const getCustomerPeople = createServerFn({ method: "POST" })
   .inputValidator((data: { phone: string }) => data)
   .handler(async ({ data }): Promise<PersonDto[]> => {
-    const phone = normalizePhone(data.phone);
+    const phone = requirePhone(data.phone);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: customer } = await supabaseAdmin
@@ -56,28 +38,13 @@ export const getCustomerPeople = createServerFn({ method: "POST" })
       .order("position", { ascending: true });
     if (error) throw new Error(error.message);
 
-    return (people ?? []).map((p) => {
-      const docs = {} as PersonDto["docs"];
-      for (const key of DOC_KEYS) {
-        const found = (p.documents as { doc_key: string; file: string | null; status: string }[] | null)?.find(
-          (d) => d.doc_key === key,
-        );
-        docs[key] = { file: found?.file ?? undefined, status: (found?.status as StatusDto) ?? "pending" };
-      }
-      return {
-        id: p.id as string,
-        name: (p.name as string) ?? "",
-        isSelf: Boolean(p.is_self),
-        status: (p.status as StatusDto) ?? "pending",
-        docs,
-      };
-    });
+    return ((people ?? []) as PersonRow[]).map(toPerson);
   });
 
 export const saveCustomerPeople = createServerFn({ method: "POST" })
   .inputValidator((data: { phone: string; customerName?: string; people: PersonDto[] }) => data)
   .handler(async ({ data }) => {
-    const phone = normalizePhone(data.phone);
+    const phone = requirePhone(data.phone);
     const people = Array.isArray(data.people) ? data.people.slice(0, 12) : [];
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
@@ -91,10 +58,7 @@ export const saveCustomerPeople = createServerFn({ method: "POST" })
       .single();
     if (cErr) throw new Error(cErr.message);
 
-    const { data: existing } = await supabaseAdmin
-      .from("people")
-      .select("id")
-      .eq("customer_id", customer.id);
+    const { data: existing } = await supabaseAdmin.from("people").select("id").eq("customer_id", customer.id);
     const existingIds = new Set((existing ?? []).map((p) => p.id as string));
     const keptIds: string[] = [];
 
@@ -124,12 +88,10 @@ export const saveCustomerPeople = createServerFn({ method: "POST" })
       keptIds.push(personId);
 
       for (const key of DOC_KEYS) {
-        const entry = p.docs?.[key];
-        const file = entry?.file ?? null;
-        const { error } = await supabaseAdmin.from("documents").upsert(
-          { person_id: personId, doc_key: key, file, ...(file ? {} : { status: "pending" }) },
-          { onConflict: "person_id,doc_key" },
-        );
+        const file = p.docs?.[key]?.file ?? null;
+        const { error } = await supabaseAdmin
+          .from("documents")
+          .upsert({ person_id: personId, doc_key: key, file }, { onConflict: "person_id,doc_key" });
         if (error) throw new Error(error.message);
       }
     }
