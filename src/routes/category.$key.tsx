@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 
 import { HeroCarousel } from "@/components/HeroCarousel";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { categoryByKey, vehiclesByIds } from "@/data/vehicles";
 
@@ -60,6 +61,8 @@ function CategoryPage() {
 
         <HeroCarousel vehicles={list} onDark />
       </div>
+
+      <SiteFooter />
     </main>
   );
 }

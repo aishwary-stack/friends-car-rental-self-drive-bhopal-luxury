@@ -1,3 +1,4 @@
+import { useCarPrices } from "@/lib/price-store";
 import { formatPrice, vehicleSpec, type Fuel, type Transmission, type Vehicle } from "@/data/vehicles";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
@@ -28,8 +29,10 @@ function blurb(v: Vehicle): string {
 }
 
 export function DetailsDialog({ open, onOpenChange, vehicle }: Props) {
+  const priceMap = useCarPrices();
   if (!vehicle) return null;
   const v = vehicle;
+  const price = priceMap[v.id] ?? v.price;
   const rows: { label: string; value: string }[] = [
     { label: "Brand", value: v.brand },
     { label: "Model", value: v.name },
@@ -37,7 +40,7 @@ export function DetailsDialog({ open, onOpenChange, vehicle }: Props) {
     { label: "Fuel", value: v.fuel },
     { label: "Transmission", value: v.transmission },
     { label: "Sunroof", value: v.sunroof ? "Yes" : "No" },
-    { label: "Daily rate", value: `${formatPrice(v.price)} / day` },
+    { label: "Daily rate", value: `${formatPrice(price)} / day` },
   ];
 
   return (

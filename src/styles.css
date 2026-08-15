@@ -409,3 +409,14 @@
 @utility dot-on-dark-active {
   background: oklch(0.99 0 0);
 }
+
+@utility link-blue {
+  color: oklch(0.55 0.19 255);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-weight: 600;
+
+  &:hover {
+    color: oklch(0.45 0.2 255);
+  }
+}

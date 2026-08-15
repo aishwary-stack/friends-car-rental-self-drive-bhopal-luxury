@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { vehicles, type Vehicle } from "@/data/vehicles";
 import { useLocalUser } from "@/lib/auth-store";
+import { TERMS_PDF_URL } from "@/lib/links";
 
 
 const BUSINESS_WHATSAPP = "919111555325";
@@ -250,7 +251,11 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
               {error ? <p className="text-xs font-medium text-destructive">{error}</p> : null}
 
               <p className="pt-2 text-[0.65rem] leading-relaxed text-muted-foreground">
-                By continuing, you agree to Friends Car's Privacy Policy & Terms of Use.
+                By continuing, you agree to Friends Car's{" "}
+                <a href={TERMS_PDF_URL} target="_blank" rel="noreferrer" className="link-blue">
+                  Privacy Policy &amp; Terms of Use
+                </a>
+                .
               </p>
             </div>
           </div>

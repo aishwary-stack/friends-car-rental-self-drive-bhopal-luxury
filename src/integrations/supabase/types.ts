@@ -14,6 +14,27 @@ export type Database = {
   }
   public: {
     Tables: {
+      car_prices: {
+        Row: {
+          created_at: string
+          price: number
+          updated_at: string
+          vehicle_id: string
+        }
+        Insert: {
+          created_at?: string
+          price: number
+          updated_at?: string
+          vehicle_id: string
+        }
+        Update: {
+          created_at?: string
+          price?: number
+          updated_at?: string
+          vehicle_id?: string
+        }
+        Relationships: []
+      }
       customers: {
         Row: {
           created_at: string

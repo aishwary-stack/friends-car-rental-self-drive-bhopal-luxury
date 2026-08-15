@@ -1,16 +1,21 @@
 import { useCallback, useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, Facebook, Instagram, Twitter, Chrome, Bookmark } from "lucide-react";
+import { ChevronLeft, ChevronRight, Instagram, MapPin, MessageCircle, Pencil } from "lucide-react";
 
 import { BookingDialog } from "@/components/BookingDialog";
 import { DetailsDialog } from "@/components/DetailsDialog";
 import { formatPrice, vehicleSpec, type Vehicle } from "@/data/vehicles";
+import { INSTAGRAM_URL, MAPS_URL, WHATSAPP_URL } from "@/lib/links";
+import { useLocalUser } from "@/lib/auth-store";
+import { isAdminPhone } from "@/lib/admin-phones";
+import { setLocalPrice, useCarPrices } from "@/lib/price-store";
+import { adminSetCarPrice } from "@/lib/prices.functions";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 const socials = [
-  { Icon: Facebook, label: "Facebook" },
-  { Icon: Twitter, label: "X" },
-  { Icon: Chrome, label: "Google Plus" },
-  { Icon: Instagram, label: "Instagram" },
-  { Icon: Bookmark, label: "Pinterest" },
+  { Icon: Instagram, label: "Instagram", href: INSTAGRAM_URL },
+  { Icon: MessageCircle, label: "WhatsApp", href: WHATSAPP_URL },
+  { Icon: MapPin, label: "Find us on Google Maps", href: MAPS_URL },
 ];
 
 type Props = {
@@ -23,7 +28,13 @@ export function HeroCarousel({ vehicles, onDark = false }: Props) {
   const [index, setIndex] = useState(0);
   const [bookingOpen, setBookingOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [savingPrice, setSavingPrice] = useState(false);
   const count = vehicles.length;
+  const user = useLocalUser();
+  const isAdmin = !!user && isAdminPhone(user.phone);
+  const priceMap = useCarPrices();
 
   const go = useCallback(
     (next: number) => {
@@ -38,6 +49,10 @@ export function HeroCarousel({ vehicles, onDark = false }: Props) {
   }, [vehicles]);
 
   useEffect(() => {
+    setEditing(false);
+  }, [index]);
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "ArrowLeft") go(index - 1);
       if (e.key === "ArrowRight") go(index + 1);
@@ -49,18 +64,37 @@ export function HeroCarousel({ vehicles, onDark = false }: Props) {
   const slide = vehicles[index] ?? vehicles[0];
   if (!slide) return null;
 
+  const price = priceMap[slide.id] ?? slide.price;
+
+  const savePrice = async () => {
+    const value = Math.round(Number(draft));
+    if (!user || !Number.isFinite(value) || value < 0) return;
+    setSavingPrice(true);
+    try {
+      await adminSetCarPrice({ data: { adminPhone: user.phone, vehicleId: slide.id, price: value } });
+      setLocalPrice(slide.id, value);
+      setEditing(false);
+    } catch {
+      /* keep the editor open so the admin can retry */
+    } finally {
+      setSavingPrice(false);
+    }
+  };
+
   return (
     <section className="relative px-5 pb-8 pt-6 sm:px-10 sm:pb-12 md:pt-10">
       {/* social rail */}
       <ul className="absolute left-2 top-1/2 hidden -translate-y-1/2 flex-col items-center gap-5 sm:flex">
-        {socials.map(({ Icon, label }) => (
+        {socials.map(({ Icon, label, href }) => (
           <li key={label}>
             <a
-              href="#"
+              href={href}
+              target="_blank"
+              rel="noreferrer"
               aria-label={label}
               className="block text-muted-foreground transition-colors hover:text-foreground"
             >
-              <Icon size={14} strokeWidth={1.75} />
+              <Icon size={15} strokeWidth={1.75} />
             </a>
           </li>
         ))}
@@ -111,20 +145,59 @@ export function HeroCarousel({ vehicles, onDark = false }: Props) {
         >
           {vehicleSpec(slide)}
         </p>
-        <p
-          className={`mt-1 text-sm font-bold tracking-tight ${
-            onDark ? "on-dark" : "text-foreground"
-          }`}
-        >
-          {formatPrice(slide.price)}
-          <span
-            className={`ml-1 text-[0.6rem] font-medium uppercase tracking-[0.14em] ${
-              onDark ? "on-dark-muted" : "text-muted-foreground"
+
+        {editing ? (
+          <div className="mt-2 flex items-center justify-center gap-2">
+            <Input
+              value={draft}
+              inputMode="numeric"
+              autoFocus
+              className="h-9 w-32 text-center"
+              onChange={(e) => setDraft(e.target.value.replace(/\D/g, "").slice(0, 7))}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") void savePrice();
+                if (e.key === "Escape") setEditing(false);
+              }}
+            />
+            <Button type="button" size="sm" disabled={savingPrice} onClick={() => void savePrice()}>
+              {savingPrice ? "Saving…" : "Save"}
+            </Button>
+            <Button type="button" size="sm" variant="outline" onClick={() => setEditing(false)}>
+              Cancel
+            </Button>
+          </div>
+        ) : (
+          <p
+            className={`mt-1 flex items-center justify-center gap-1.5 text-sm font-bold tracking-tight ${
+              onDark ? "on-dark" : "text-foreground"
             }`}
           >
-            / day
-          </span>
-        </p>
+            {formatPrice(price)}
+            <span
+              className={`text-[0.6rem] font-medium uppercase tracking-[0.14em] ${
+                onDark ? "on-dark-muted" : "text-muted-foreground"
+              }`}
+            >
+              / day
+            </span>
+            {isAdmin ? (
+              <button
+                type="button"
+                aria-label="Edit price"
+                title="Edit price"
+                onClick={() => {
+                  setDraft(String(price));
+                  setEditing(true);
+                }}
+                className={`ml-1 rounded-full border p-1 transition-opacity hover:opacity-100 ${
+                  onDark ? "border-white/40 on-dark opacity-80" : "border-border text-muted-foreground"
+                }`}
+              >
+                <Pencil size={12} strokeWidth={1.75} />
+              </button>
+            ) : null}
+          </p>
+        )}
 
         <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
           <button
@@ -141,6 +214,21 @@ export function HeroCarousel({ vehicles, onDark = false }: Props) {
           >
             Details
           </button>
+        </div>
+
+        <div className="mt-6 flex items-center justify-center gap-4 sm:hidden">
+          {socials.map(({ Icon, label, href }) => (
+            <a
+              key={label}
+              href={href}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={label}
+              className={onDark ? "on-dark-muted" : "text-muted-foreground"}
+            >
+              <Icon size={16} strokeWidth={1.75} />
+            </a>
+          ))}
         </div>
 
         <div className="mt-7 flex flex-wrap items-center justify-center gap-2">

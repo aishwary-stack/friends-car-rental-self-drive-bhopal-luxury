@@ -299,7 +299,7 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
           </DialogHeader>
           <p className="text-xs text-muted-foreground">
             {mode === "status"
-              ? "Review, edit and re-submit your documents. Approved entries are locked and can no longer be edited."
+              ? "Review, edit and re-submit your documents. Approved documents are locked; rejected ones can be replaced and re-submitted."
               : "Upload the documents below for yourself and any additional passengers."}
           </p>
 
@@ -371,7 +371,7 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
                               <DocCell
                                 person={person}
                                 row={row}
-                                locked={locked}
+                                locked={locked || person.docs[row.key].status === "approved"}
                                 onFile={async (file) => setDoc(person.id, row.key, await fileToDataUrl(file))}
                                 onLive={() => setLiveFor(person.id)}
                                 onClear={() => setDoc(person.id, row.key, undefined)}

@@ -100,11 +100,24 @@ export const saveCustomerPeople = createServerFn({ method: "POST" })
       }
       keptIds.push(personId);
 
+      // Approved documents are locked — only pending/rejected ones can be changed.
+      const { data: existingDocs } = await supabaseAdmin
+        .from("documents")
+        .select("doc_key, status")
+        .eq("person_id", personId);
+      const approvedDocs = new Set(
+        (existingDocs ?? []).filter((d) => d.status === "approved").map((d) => d.doc_key as string),
+      );
+
       for (const key of DOC_KEYS) {
+        if (approvedDocs.has(key)) continue;
         const file = p.docs?.[key]?.file ?? null;
         const { error } = await supabaseAdmin
           .from("documents")
-          .upsert({ person_id: personId, doc_key: key, file }, { onConflict: "person_id,doc_key" });
+          .upsert(
+            { person_id: personId, doc_key: key, file, status: "pending" },
+            { onConflict: "person_id,doc_key" },
+          );
         if (error) throw new Error(error.message);
       }
     }
