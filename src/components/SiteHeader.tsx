@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, X, User, Upload, LogOut, ClipboardList } from "lucide-react";
+import { Menu, X, User, Upload, LogOut, ClipboardList, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 
 import logo from "@/assets/logo-friends-car.png";
@@ -8,6 +8,7 @@ import { LoginDialog } from "@/components/LoginDialog";
 import { DocumentsDialog } from "@/components/DocumentsDialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useLocalUser, signOutLocal } from "@/lib/auth-store";
+import { isAdminPhone } from "@/lib/admin-phones";
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
@@ -86,6 +87,15 @@ export function SiteHeader() {
                 <ClipboardList size={14} strokeWidth={1.75} />
                 See status
               </button>
+              {isAdminPhone(user.phone) ? (
+                <Link
+                  to="/admin"
+                  className="mt-2 flex w-full items-center gap-2 rounded-md border border-border px-3 py-2 text-xs font-semibold"
+                >
+                  <ShieldCheck size={14} strokeWidth={1.75} />
+                  Admin
+                </Link>
+              ) : null}
               <button
                 type="button"
                 onClick={signOutLocal}

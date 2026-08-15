@@ -10,11 +10,23 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminCustomerIdRouteImport } from './routes/admin.$customerId'
 import { Route as CategoryKeyRouteImport } from './routes/category.$key'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminCustomerIdRoute = AdminCustomerIdRouteImport.update({
+  id: '/admin/$customerId',
+  path: '/admin/$customerId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CategoryKeyRoute = CategoryKeyRouteImport.update({
@@ -25,28 +37,36 @@ const CategoryKeyRoute = CategoryKeyRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin/$customerId': typeof AdminCustomerIdRoute
   '/category/$key': typeof CategoryKeyRoute
+  '/admin/': typeof AdminIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin/$customerId': typeof AdminCustomerIdRoute
   '/category/$key': typeof CategoryKeyRoute
+  '/admin': typeof AdminIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin/$customerId': typeof AdminCustomerIdRoute
   '/category/$key': typeof CategoryKeyRoute
+  '/admin/': typeof AdminIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/category/$key'
+  fullPaths: '/' | '/admin/$customerId' | '/category/$key' | '/admin/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/category/$key'
-  id: '__root__' | '/' | '/category/$key'
+  to: '/' | '/admin/$customerId' | '/category/$key' | '/admin'
+  id: '__root__' | '/' | '/admin/$customerId' | '/category/$key' | '/admin/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminCustomerIdRoute: typeof AdminCustomerIdRoute
   CategoryKeyRoute: typeof CategoryKeyRoute
+  AdminIndexRoute: typeof AdminIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -56,6 +76,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/$customerId': {
+      id: '/admin/$customerId'
+      path: '/admin/$customerId'
+      fullPath: '/admin/$customerId'
+      preLoaderRoute: typeof AdminCustomerIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/category/$key': {
@@ -70,7 +104,9 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminCustomerIdRoute: AdminCustomerIdRoute,
   CategoryKeyRoute: CategoryKeyRoute,
+  AdminIndexRoute: AdminIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

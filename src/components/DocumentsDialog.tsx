@@ -15,6 +15,8 @@ import {
   type DocStatus,
   type Person,
 } from "@/lib/docs-store";
+import { getCustomerPeople, saveCustomerPeople } from "@/lib/customers.functions";
+import type { PersonDto } from "@/lib/people-shared";
 
 type Props = {
   open: boolean;
@@ -149,13 +151,30 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
   const [people, setPeople] = useState<Person[]>([]);
   const [liveFor, setLiveFor] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (!open) return;
     setSaved(false);
-    setPeople(
-      stored.length ? structuredClone(stored) : [newPerson(user?.name ?? "", true)],
-    );
+    setPeople(stored.length ? structuredClone(stored) : [newPerson(user?.name ?? "", true)]);
+
+    if (!user?.phone) return;
+    let cancelled = false;
+    setBusy(true);
+    getCustomerPeople({ data: { phone: user.phone } })
+      .then((remote) => {
+        if (cancelled) return;
+        if (remote.length) {
+          const mapped = remote as unknown as Person[];
+          setPeople(mapped);
+          savePeople(mapped);
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => !cancelled && setBusy(false));
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
@@ -168,8 +187,29 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
       docs: { ...p.docs, [key]: { file, status: "pending" } },
     }));
 
-  const save = () => {
+  const save = async () => {
     savePeople(people);
+    if (user?.phone) {
+      setBusy(true);
+      try {
+        await saveCustomerPeople({
+          data: {
+            phone: user.phone,
+            customerName: user.name,
+            people: people as unknown as PersonDto[],
+          },
+        });
+        const remote = await getCustomerPeople({ data: { phone: user.phone } });
+        if (remote.length) {
+          setPeople(remote as unknown as Person[]);
+          savePeople(remote as unknown as Person[]);
+        }
+      } catch {
+        /* keep local copy */
+      } finally {
+        setBusy(false);
+      }
+    }
     setSaved(true);
   };
 
@@ -265,8 +305,8 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
             >
               <Plus size={14} strokeWidth={1.75} /> Add passenger
             </Button>
-            <Button type="button" className="btn-primary ml-auto" onClick={save}>
-              Save and Upload Details
+            <Button type="button" className="btn-primary ml-auto" disabled={busy} onClick={save}>
+              {busy ? "Saving…" : "Save and Upload Details"}
             </Button>
           </div>
           {saved ? (
