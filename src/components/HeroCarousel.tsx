@@ -22,11 +22,9 @@ type Props = {
   vehicles: Vehicle[];
   /** Bottom of the section sits on a dark gradient — lighten the lower text. */
   onDark?: boolean;
-  /** Hero sits on the Bhopal skyline image — lighten the big title. */
-  titleLight?: boolean;
 };
 
-export function HeroCarousel({ vehicles, onDark = false, titleLight = false }: Props) {
+export function HeroCarousel({ vehicles, onDark = false }: Props) {
   const [index, setIndex] = useState(0);
   const [bookingOpen, setBookingOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -84,7 +82,7 @@ export function HeroCarousel({ vehicles, onDark = false, titleLight = false }: P
   };
 
   return (
-    <section className={`relative px-5 sm:px-10 ${titleLight ? "flex w-full flex-col justify-center py-8 md:py-10" : "pb-8 pt-6 sm:pb-12 md:pt-10"}`}>
+    <section className="relative px-5 pb-8 pt-6 sm:px-10 sm:pb-12 md:pt-10">
       {/* social rail */}
       <ul className="absolute left-2 top-1/2 hidden -translate-y-1/2 flex-col items-center gap-5 sm:flex">
         {socials.map(({ Icon, label, href }) => (
@@ -94,7 +92,7 @@ export function HeroCarousel({ vehicles, onDark = false, titleLight = false }: P
               target="_blank"
               rel="noreferrer"
               aria-label={label}
-              className={`block transition-colors ${onDark ? "on-dark-muted hover:opacity-100" : "text-muted-foreground hover:text-foreground"}`}
+              className="block text-muted-foreground transition-colors hover:text-foreground"
             >
               <Icon size={15} strokeWidth={1.75} />
             </a>
@@ -123,23 +121,20 @@ export function HeroCarousel({ vehicles, onDark = false, titleLight = false }: P
         </>
       ) : null}
 
-      <div className={`mx-auto w-full text-center ${titleLight ? "max-w-none" : "max-w-6xl"}`}>
+      <div className="mx-auto max-w-6xl text-center">
         <p className="text-[0.6rem] font-semibold uppercase tracking-[0.42em] text-muted-foreground sm:text-xs">
           {slide.brand}
         </p>
-        <h1 className={`hero-title mt-2 uppercase ${titleLight ? "hero-title-light" : ""}`}>
-          {slide.name}
-        </h1>
+        <h1 className="hero-title mt-2 uppercase">{slide.name}</h1>
 
-        <div className={`relative ${titleLight ? "-mt-[7%] translate-y-[6%] sm:-mt-[6%] sm:translate-y-[8%]" : "-mt-[10%] sm:-mt-[7%]"}`}>
+        <div className="relative -mt-[10%] sm:-mt-[7%]">
           <img
             key={slide.id}
             src={slide.image}
             alt={`${slide.brand} ${slide.name} ${slide.fuel} ${slide.transmission} rental car`}
             width={1536}
             height={1024}
-            style={titleLight ? { maxWidth: "min(45vw, 660px)" } : undefined}
-            className={`car-image mx-auto w-full ${titleLight ? "" : "max-w-[720px]"}`}
+            className="car-image mx-auto w-full max-w-[720px]"
           />
         </div>
 
@@ -215,7 +210,7 @@ export function HeroCarousel({ vehicles, onDark = false, titleLight = false }: P
           <button
             type="button"
             onClick={() => setDetailsOpen(true)}
-            className={`btn-ghost ${titleLight ? "btn-ghost-on-photo" : onDark ? "btn-ghost-on-dark" : ""}`}
+            className={`btn-ghost ${onDark ? "btn-ghost-on-dark" : ""}`}
           >
             Details
           </button>

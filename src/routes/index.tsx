@@ -30,14 +30,12 @@ export const Route = createFileRoute("/")({
 function Index() {
   return (
     <main className="flex min-h-screen flex-col bg-background">
-      <div className="w-full flex-1">
+      <div className="site-card w-full flex-1">
         <SiteHeader />
 
-        <div className="hero-bhopal hero-scrim w-full">
-          <HeroCarousel vehicles={featuredVehicles} titleLight onDark />
-        </div>
+        <HeroCarousel vehicles={featuredVehicles} />
 
-        <section className="catalogue-band border-t border-border/70 px-5 py-9 sm:px-10 sm:py-12">
+        <section className="border-t border-border/70 px-5 py-9 sm:px-10 sm:py-12">
           <div className="mb-6 flex items-end justify-between gap-3">
             <h2 className="text-[0.68rem] font-semibold uppercase tracking-[0.22em] text-foreground">
               Browse by category
