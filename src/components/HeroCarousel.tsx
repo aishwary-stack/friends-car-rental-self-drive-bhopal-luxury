@@ -22,9 +22,11 @@ type Props = {
   vehicles: Vehicle[];
   /** Bottom of the section sits on a dark gradient — lighten the lower text. */
   onDark?: boolean;
+  /** Hero sits on the Bhopal skyline image — lighten the big title. */
+  titleLight?: boolean;
 };
 
-export function HeroCarousel({ vehicles, onDark = false }: Props) {
+export function HeroCarousel({ vehicles, onDark = false, titleLight = false }: Props) {
   const [index, setIndex] = useState(0);
   const [bookingOpen, setBookingOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -125,7 +127,9 @@ export function HeroCarousel({ vehicles, onDark = false }: Props) {
         <p className="text-[0.6rem] font-semibold uppercase tracking-[0.42em] text-muted-foreground sm:text-xs">
           {slide.brand}
         </p>
-        <h1 className="hero-title mt-2 uppercase">{slide.name}</h1>
+        <h1 className={`hero-title mt-2 uppercase ${titleLight ? "hero-title-light" : ""}`}>
+          {slide.name}
+        </h1>
 
         <div className="relative -mt-[10%] sm:-mt-[7%]">
           <img
