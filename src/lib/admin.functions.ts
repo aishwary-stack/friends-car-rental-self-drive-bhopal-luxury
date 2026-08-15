@@ -1,8 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import type { PersonDto, StatusDto } from "@/lib/customers.functions";
-
-export const ADMIN_PHONES = ["8770051100", "9111555325"];
+import { ADMIN_PHONES } from "@/lib/admin-phones";
 
 export type AdminFilter = "all" | "registered" | "uploaded" | "verified";
 
