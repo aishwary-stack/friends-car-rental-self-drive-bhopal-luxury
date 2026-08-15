@@ -65,10 +65,9 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl overflow-hidden p-0 sm:max-w-3xl">
         <div className="grid md:grid-cols-2">
-          <div className="hidden items-center justify-center bg-muted p-8 md:flex">
-            {art ? (
-              <img src={art} alt="Friends Car rental" width={1536} height={1024} className="car-image w-full" />
-            ) : null}
+          <div className="hidden flex-col items-center justify-center gap-3 bg-muted p-8 md:flex">
+            <img src={logo} alt="Friends Car logo" width={512} height={512} className="w-40 object-contain" />
+            <span className="text-lg font-extrabold tracking-tight">Friends Car</span>
           </div>
 
           <div className="p-7">
