@@ -84,7 +84,7 @@ export function HeroCarousel({ vehicles, onDark = false, titleLight = false }: P
   };
 
   return (
-    <section className="relative px-5 pb-8 pt-6 sm:px-10 sm:pb-12 md:pt-10">
+    <section className={`relative px-5 sm:px-10 ${titleLight ? "flex w-full flex-col justify-center py-8 md:py-10" : "pb-8 pt-6 sm:pb-12 md:pt-10"}`}>
       {/* social rail */}
       <ul className="absolute left-2 top-1/2 hidden -translate-y-1/2 flex-col items-center gap-5 sm:flex">
         {socials.map(({ Icon, label, href }) => (
@@ -94,7 +94,7 @@ export function HeroCarousel({ vehicles, onDark = false, titleLight = false }: P
               target="_blank"
               rel="noreferrer"
               aria-label={label}
-              className="block text-muted-foreground transition-colors hover:text-foreground"
+              className={`block transition-colors ${onDark ? "on-dark-muted hover:opacity-100" : "text-muted-foreground hover:text-foreground"}`}
             >
               <Icon size={15} strokeWidth={1.75} />
             </a>
@@ -123,7 +123,7 @@ export function HeroCarousel({ vehicles, onDark = false, titleLight = false }: P
         </>
       ) : null}
 
-      <div className="mx-auto max-w-6xl text-center">
+      <div className={`mx-auto w-full text-center ${titleLight ? "max-w-none" : "max-w-6xl"}`}>
         <p className="text-[0.6rem] font-semibold uppercase tracking-[0.42em] text-muted-foreground sm:text-xs">
           {slide.brand}
         </p>
@@ -131,14 +131,14 @@ export function HeroCarousel({ vehicles, onDark = false, titleLight = false }: P
           {slide.name}
         </h1>
 
-        <div className="relative -mt-[10%] sm:-mt-[7%]">
+        <div className={`relative ${titleLight ? "-mt-[18%] sm:-mt-[15%]" : "-mt-[10%] sm:-mt-[7%]"}`}>
           <img
             key={slide.id}
             src={slide.image}
             alt={`${slide.brand} ${slide.name} ${slide.fuel} ${slide.transmission} rental car`}
             width={1536}
             height={1024}
-            className="car-image mx-auto w-full max-w-[720px]"
+            className={`car-image mx-auto w-full ${titleLight ? "max-w-[min(78vw,980px)]" : "max-w-[720px]"}`}
           />
         </div>
 
@@ -214,7 +214,7 @@ export function HeroCarousel({ vehicles, onDark = false, titleLight = false }: P
           <button
             type="button"
             onClick={() => setDetailsOpen(true)}
-            className={`btn-ghost ${onDark ? "btn-ghost-on-dark" : ""}`}
+            className={`btn-ghost ${titleLight ? "btn-ghost-on-photo" : onDark ? "btn-ghost-on-dark" : ""}`}
           >
             Details
           </button>
