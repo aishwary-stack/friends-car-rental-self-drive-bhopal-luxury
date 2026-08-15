@@ -1,3 +1,4 @@
+import { useCarPrices } from "@/lib/price-store";
 import { formatPrice, vehicleSpec, type Fuel, type Transmission, type Vehicle } from "@/data/vehicles";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
@@ -37,7 +38,7 @@ export function DetailsDialog({ open, onOpenChange, vehicle }: Props) {
     { label: "Fuel", value: v.fuel },
     { label: "Transmission", value: v.transmission },
     { label: "Sunroof", value: v.sunroof ? "Yes" : "No" },
-    { label: "Daily rate", value: `${formatPrice(v.price)} / day` },
+    { label: "Daily rate", value: `${formatPrice(price)} / day` },
   ];
 
   return (
