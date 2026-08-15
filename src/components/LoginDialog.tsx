@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { vehicles } from "@/data/vehicles";
+import logo from "@/assets/logo-friends-car.png";
 import { signInLocal } from "@/lib/auth-store";
 
 type Props = {
@@ -20,8 +20,6 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
   const [otp, setOtp] = useState("");
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
-
-  const art = vehicles[0]?.image;
 
   useEffect(() => {
     if (!open) return;
@@ -65,10 +63,9 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl overflow-hidden p-0 sm:max-w-3xl">
         <div className="grid md:grid-cols-2">
-          <div className="hidden items-center justify-center bg-muted p-8 md:flex">
-            {art ? (
-              <img src={art} alt="Friends Car rental" width={1536} height={1024} className="car-image w-full" />
-            ) : null}
+          <div className="hidden flex-col items-center justify-center gap-3 bg-muted p-8 md:flex">
+            <img src={logo} alt="Friends Car logo" width={512} height={512} className="w-40 object-contain" />
+            <span className="text-lg font-extrabold tracking-tight">Friends Car</span>
           </div>
 
           <div className="p-7">

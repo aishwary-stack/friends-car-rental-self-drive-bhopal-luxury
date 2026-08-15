@@ -1,18 +1,19 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, X, User, Upload, LogOut } from "lucide-react";
-import { useRef, useState } from "react";
+import { Menu, X, User, Upload, LogOut, ClipboardList } from "lucide-react";
+import { useState } from "react";
 
 import logo from "@/assets/logo-friends-car.png";
 import { categories } from "@/data/vehicles";
 import { LoginDialog } from "@/components/LoginDialog";
+import { DocumentsDialog } from "@/components/DocumentsDialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useLocalUser, signOutLocal } from "@/lib/auth-store";
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
-  const [docs, setDocs] = useState<string[]>([]);
-  const fileRef = useRef<HTMLInputElement>(null);
+  const [docsOpen, setDocsOpen] = useState(false);
+  const [statusOpen, setStatusOpen] = useState(false);
   const user = useLocalUser();
 
 
@@ -69,39 +70,25 @@ export function SiteHeader() {
             <PopoverContent align="end" className="w-64 p-3">
               <p className="text-sm font-semibold">{user.name}</p>
               <p className="text-xs text-muted-foreground">{user.phone}</p>
-              <input
-                ref={fileRef}
-                type="file"
-                multiple
-                accept="image/*,application/pdf"
-                className="hidden"
-                onChange={(e) =>
-                  setDocs(Array.from(e.target.files ?? []).map((f) => f.name))
-                }
-              />
               <button
                 type="button"
-                onClick={() => fileRef.current?.click()}
+                onClick={() => setDocsOpen(true)}
                 className="mt-3 flex w-full items-center gap-2 rounded-md border border-border px-3 py-2 text-xs font-semibold"
               >
                 <Upload size={14} strokeWidth={1.75} />
                 Upload documents
               </button>
-              {docs.length ? (
-                <ul className="mt-2 space-y-1">
-                  {docs.map((d) => (
-                    <li key={d} className="truncate text-[0.65rem] text-muted-foreground">
-                      {d}
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
               <button
                 type="button"
-                onClick={() => {
-                  setDocs([]);
-                  signOutLocal();
-                }}
+                onClick={() => setStatusOpen(true)}
+                className="mt-2 flex w-full items-center gap-2 rounded-md border border-border px-3 py-2 text-xs font-semibold"
+              >
+                <ClipboardList size={14} strokeWidth={1.75} />
+                See status
+              </button>
+              <button
+                type="button"
+                onClick={signOutLocal}
                 className="mt-2 flex w-full items-center gap-2 rounded-md px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground"
               >
                 <LogOut size={14} strokeWidth={1.75} />
@@ -131,6 +118,8 @@ export function SiteHeader() {
       </div>
 
       <LoginDialog open={loginOpen} onOpenChange={setLoginOpen} />
+      <DocumentsDialog open={docsOpen} onOpenChange={setDocsOpen} />
+      <DocumentsDialog open={statusOpen} onOpenChange={setStatusOpen} mode="status" />
 
 
       {open ? (
