@@ -234,13 +234,16 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
                     <MessageCircle size={16} strokeWidth={2} />
                     Book Now on WhatsApp
                   </button>
-                  <button
-                    type="button"
-                    className="text-xs font-medium text-muted-foreground underline"
-                    onClick={() => setStep("name")}
-                  >
-                    Back
-                  </button>
+                  {user ? null : (
+                    <button
+                      type="button"
+                      className="text-xs font-medium text-muted-foreground underline"
+                      onClick={() => setStep("name")}
+                    >
+                      Back
+                    </button>
+                  )}
+
                 </>
               ) : null}
 
