@@ -15,6 +15,8 @@ import {
   type DocStatus,
   type Person,
 } from "@/lib/docs-store";
+import { getCustomerPeople, saveCustomerPeople } from "@/lib/customers.functions";
+import type { PersonDto } from "@/lib/people-shared";
 
 type Props = {
   open: boolean;
