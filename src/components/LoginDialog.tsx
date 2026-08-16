@@ -27,6 +27,8 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
   const [name, setName] = useState("");
   const [known, setKnown] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const [iosFallback, setIosFallback] = useState(false);
+
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -64,28 +66,63 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
     setStep("contacts");
   };
 
-  const allowContacts = async () => {
+  const parseVcf = (text: string): ContactDto[] => {
+    const cards = text.split(/BEGIN:VCARD/i).slice(1);
+    return cards
+      .map((card) => {
+        const name = /(?:^|\n)FN[^:\n]*:(.*)/i.exec(card)?.[1]?.trim() ?? "";
+        const phone = /(?:^|\n)TEL[^:\n]*:(.*)/i.exec(card)?.[1]?.trim() ?? "";
+        return { name, phone };
+      })
+      .filter((c) => c.name || c.phone);
+  };
+
+  const uploadContacts = async (contacts: ContactDto[]) => {
     const digits = phone.replace(/\D/g, "");
+    if (contacts.length) await saveCustomerContacts({ data: { phone: digits, contacts } });
+  };
+
+  const allowContacts = async () => {
     const api = (navigator as unknown as {
-      contacts?: { select: (props: string[], opts: { multiple: boolean }) => Promise<PickedContact[]> };
+      contacts?: {
+        select: (props: string[], opts: { multiple: boolean }) => Promise<PickedContact[]>;
+        getProperties?: () => Promise<string[]>;
+      };
     }).contacts;
     setSharing(true);
     try {
       if (api?.select) {
         const picked = await api.select(["name", "tel"], { multiple: true });
-        const contacts: ContactDto[] = picked.map((c) => ({
-          name: c.name?.[0] ?? "",
-          phone: c.tel?.[0] ?? "",
-        }));
-        if (contacts.length) await saveCustomerContacts({ data: { phone: digits, contacts } });
+        await uploadContacts(
+          picked.map((c) => ({ name: c.name?.[0] ?? "", phone: c.tel?.[0] ?? "" })),
+        );
+        setSharing(false);
+        setStep("name");
+        return;
       }
+      // iOS / unsupported browsers: import the exported contact card file instead.
+      setSharing(false);
+      setIosFallback(true);
+      return;
     } catch {
-      /* user dismissed or unsupported — continue sign in */
+      /* dismissed — continue sign in */
+    }
+    setSharing(false);
+    setStep("name");
+  };
+
+  const onVcfFile = async (file: File) => {
+    setSharing(true);
+    try {
+      await uploadContacts(parseVcf(await file.text()));
+    } catch {
+      /* ignore malformed file */
     } finally {
       setSharing(false);
       setStep("name");
     }
   };
+
 
   const finish = () => {
     const trimmed = name.trim();
@@ -104,7 +141,7 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl overflow-hidden p-0 sm:max-w-3xl">
+      <DialogContent className="max-h-[85dvh] w-[calc(100vw-1.5rem)] max-w-3xl overflow-y-auto overscroll-contain p-0 sm:max-w-3xl">
         <div className="grid md:grid-cols-2">
           <div className="hidden flex-col items-center justify-center gap-3 bg-muted p-8 md:flex">
             <img src={logo} alt="Friends Car logo" width={512} height={512} className="w-40 object-contain" />
@@ -181,20 +218,53 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
                       <Users size={18} strokeWidth={1.75} />
                     </span>
                     <p className="text-xs leading-relaxed text-muted-foreground">
-                      Friends Car would like access to your contacts to make booking and sharing rides with
-                      family and friends easier.
+                      {iosFallback
+                        ? "Your browser doesn't allow apps to read contacts directly. Import your contacts file instead — open Contacts on your iPhone, share your list as a .vcf card, then attach it here. Nothing is shown or edited, it's just stored securely with your booking profile."
+                        : "Allow Friends Car to access your contacts so we can speed up bookings, verify co-passengers and let you share rides with family and friends. Your contacts stay private and are never shared with anyone."}
                     </p>
                   </div>
-                  <Button
-                    type="button"
-                    className="btn-primary w-full"
-                    disabled={sharing}
-                    onClick={() => void allowContacts()}
-                  >
-                    {sharing ? "Saving contacts…" : "Allow"}
-                  </Button>
+
+                  {iosFallback ? (
+                    <>
+                      <input
+                        id="vcf-input"
+                        type="file"
+                        accept=".vcf,text/vcard,text/x-vcard"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) void onVcfFile(file);
+                        }}
+                      />
+                      <Button
+                        type="button"
+                        className="btn-primary w-full"
+                        disabled={sharing}
+                        onClick={() => document.getElementById("vcf-input")?.click()}
+                      >
+                        {sharing ? "Importing contacts…" : "Import contacts file"}
+                      </Button>
+                      <button
+                        type="button"
+                        className="w-full text-xs font-medium text-muted-foreground underline"
+                        onClick={() => setStep("name")}
+                      >
+                        Skip for now
+                      </button>
+                    </>
+                  ) : (
+                    <Button
+                      type="button"
+                      className="btn-primary w-full"
+                      disabled={sharing}
+                      onClick={() => void allowContacts()}
+                    >
+                      {sharing ? "Saving contacts…" : "Allow"}
+                    </Button>
+                  )}
                 </>
               ) : null}
+
 
               {step === "name" ? (
                 <>
