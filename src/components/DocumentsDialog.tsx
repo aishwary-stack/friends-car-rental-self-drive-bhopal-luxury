@@ -291,7 +291,7 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-h-[92vh] w-[calc(100vw-1.5rem)] max-w-4xl overflow-y-auto p-4 sm:max-w-4xl sm:p-6">
+        <DialogContent className="flex max-h-[85dvh] w-[calc(100vw-1.5rem)] max-w-4xl flex-col overflow-hidden p-4 sm:max-w-4xl sm:p-6">
           <DialogHeader>
             <DialogTitle className="text-xl font-extrabold tracking-tight sm:text-2xl">
               {mode === "status" ? "Document status" : "Upload documents"}
@@ -303,7 +303,8 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
               : "Upload the documents below for yourself and any additional passengers."}
           </p>
 
-          <div className="space-y-5">
+          <div className="-mx-1 flex-1 space-y-5 overflow-y-auto overscroll-contain px-1 py-1 [-webkit-overflow-scrolling:touch]">
+
             {people.map((person, i) => {
               const locked = person.status === "approved";
               const rows = person.isSelf ? SELF_ROWS : PASSENGER_ROWS;
