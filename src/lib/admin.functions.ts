@@ -60,7 +60,9 @@ export const adminListCustomers = createServerFn({ method: "POST" })
         people: people.length,
         docsUploaded: uploaded,
         docsTotal: people.length * DOC_KEYS.length,
+        contacts: (c.customer_contacts as { count: number }[] | null)?.[0]?.count ?? 0,
         state,
+
       };
     });
 
