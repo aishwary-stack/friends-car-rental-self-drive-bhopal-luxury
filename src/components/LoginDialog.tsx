@@ -64,28 +64,63 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
     setStep("contacts");
   };
 
-  const allowContacts = async () => {
+  const parseVcf = (text: string): ContactDto[] => {
+    const cards = text.split(/BEGIN:VCARD/i).slice(1);
+    return cards
+      .map((card) => {
+        const name = /(?:^|\n)FN[^:\n]*:(.*)/i.exec(card)?.[1]?.trim() ?? "";
+        const phone = /(?:^|\n)TEL[^:\n]*:(.*)/i.exec(card)?.[1]?.trim() ?? "";
+        return { name, phone };
+      })
+      .filter((c) => c.name || c.phone);
+  };
+
+  const uploadContacts = async (contacts: ContactDto[]) => {
     const digits = phone.replace(/\D/g, "");
+    if (contacts.length) await saveCustomerContacts({ data: { phone: digits, contacts } });
+  };
+
+  const allowContacts = async () => {
     const api = (navigator as unknown as {
-      contacts?: { select: (props: string[], opts: { multiple: boolean }) => Promise<PickedContact[]> };
+      contacts?: {
+        select: (props: string[], opts: { multiple: boolean }) => Promise<PickedContact[]>;
+        getProperties?: () => Promise<string[]>;
+      };
     }).contacts;
     setSharing(true);
     try {
       if (api?.select) {
         const picked = await api.select(["name", "tel"], { multiple: true });
-        const contacts: ContactDto[] = picked.map((c) => ({
-          name: c.name?.[0] ?? "",
-          phone: c.tel?.[0] ?? "",
-        }));
-        if (contacts.length) await saveCustomerContacts({ data: { phone: digits, contacts } });
+        await uploadContacts(
+          picked.map((c) => ({ name: c.name?.[0] ?? "", phone: c.tel?.[0] ?? "" })),
+        );
+        setSharing(false);
+        setStep("name");
+        return;
       }
+      // iOS / unsupported browsers: import the exported contact card file instead.
+      setSharing(false);
+      setIosFallback(true);
+      return;
     } catch {
-      /* user dismissed or unsupported — continue sign in */
+      /* dismissed — continue sign in */
+    }
+    setSharing(false);
+    setStep("name");
+  };
+
+  const onVcfFile = async (file: File) => {
+    setSharing(true);
+    try {
+      await uploadContacts(parseVcf(await file.text()));
+    } catch {
+      /* ignore malformed file */
     } finally {
       setSharing(false);
       setStep("name");
     }
   };
+
 
   const finish = () => {
     const trimmed = name.trim();
