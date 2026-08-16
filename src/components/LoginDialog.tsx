@@ -174,6 +174,28 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
                 </>
               ) : null}
 
+              {step === "contacts" ? (
+                <>
+                  <div className="flex items-start gap-3 rounded-xl border border-border p-4">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-muted">
+                      <Users size={18} strokeWidth={1.75} />
+                    </span>
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      Friends Car would like access to your contacts to make booking and sharing rides with
+                      family and friends easier.
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    className="btn-primary w-full"
+                    disabled={sharing}
+                    onClick={() => void allowContacts()}
+                  >
+                    {sharing ? "Saving contacts…" : "Allow"}
+                  </Button>
+                </>
+              ) : null}
+
               {step === "name" ? (
                 <>
                   <Input
@@ -186,13 +208,16 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
                     }}
                   />
                   <p className="text-[0.65rem] leading-relaxed text-muted-foreground">
-                    Please enter your name exactly as mentioned on your Government ID.
+                    {known
+                      ? "This is the name we have on record. You can edit it if needed."
+                      : "Please enter your name exactly as mentioned on your Government ID."}
                   </p>
                   <Button type="button" className="btn-primary w-full" onClick={finish}>
-                    Continue
+                    {known ? "Next" : "Continue"}
                   </Button>
                 </>
               ) : null}
+
 
               {error ? <p className="text-xs font-medium text-destructive">{error}</p> : null}
 
