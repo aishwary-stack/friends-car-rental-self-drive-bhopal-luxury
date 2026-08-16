@@ -406,24 +406,27 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
           </div>
 
 
-          <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
-            <Button
-              type="button"
-              variant="outline"
-              className="gap-2"
-              onClick={() => setPeople((list) => [...list, newPerson("")])}
-            >
-              <Plus size={14} strokeWidth={1.75} /> Add passenger
-            </Button>
-            <Button type="button" className="btn-primary sm:ml-auto" disabled={busy || allLocked} onClick={save}>
-              {busy ? "Saving…" : allLocked ? "Approved · locked" : "Save and Upload Details"}
-            </Button>
+          <div className="shrink-0 border-t border-border bg-background pt-3 pb-[env(safe-area-inset-bottom)]">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+              <Button
+                type="button"
+                variant="outline"
+                className="gap-2"
+                onClick={() => setPeople((list) => [...list, newPerson("")])}
+              >
+                <Plus size={14} strokeWidth={1.75} /> Add passenger
+              </Button>
+              <Button type="button" className="btn-primary sm:ml-auto" disabled={busy || allLocked} onClick={save}>
+                {busy ? "Saving…" : allLocked ? "Approved · locked" : "Save and Upload Details"}
+              </Button>
+            </div>
+            {saved ? (
+              <p className="pt-2 text-xs font-semibold text-muted-foreground">
+                Details saved. Our team will review and approve your documents.
+              </p>
+            ) : null}
           </div>
-          {saved ? (
-            <p className="text-xs font-semibold text-muted-foreground">
-              Details saved. Our team will review and approve your documents.
-            </p>
-          ) : null}
+
         </DialogContent>
       </Dialog>
 
