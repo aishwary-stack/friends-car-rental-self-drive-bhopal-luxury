@@ -114,8 +114,17 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
           <div className="p-7">
             <DialogHeader>
               <DialogTitle className="text-2xl font-extrabold tracking-tight">
-                {step === "phone" ? "Sign in" : step === "otp" ? "Verify OTP" : "Your details"}
+                {step === "phone"
+                  ? "Sign in"
+                  : step === "otp"
+                    ? "Verify OTP"
+                    : step === "contacts"
+                      ? "Access to contacts"
+                      : known
+                        ? "Confirm your name"
+                        : "Your details"}
               </DialogTitle>
+
             </DialogHeader>
 
             <div className="mt-6 space-y-4">
