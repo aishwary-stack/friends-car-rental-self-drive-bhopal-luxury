@@ -1,12 +1,14 @@
 import { TERMS_PDF_URL } from "@/lib/links";
 import { useEffect, useState } from "react";
+import { Users } from "lucide-react";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/logo-friends-car.png";
 import { signInLocal } from "@/lib/auth-store";
-import { registerCustomer } from "@/lib/customers.functions";
+import { lookupCustomer, registerCustomer } from "@/lib/customers.functions";
+import { saveCustomerContacts, type ContactDto } from "@/lib/contacts.functions";
 
 type Props = {
   open: boolean;
@@ -14,13 +16,17 @@ type Props = {
   onSignedIn?: () => void;
 };
 
-type Step = "phone" | "otp" | "name";
+type Step = "phone" | "otp" | "contacts" | "name";
+
+type PickedContact = { name?: string[]; tel?: string[] };
 
 export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
   const [step, setStep] = useState<Step>("phone");
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
   const [name, setName] = useState("");
+  const [known, setKnown] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -46,7 +52,39 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
       return;
     }
     setError(null);
-    setStep("name");
+    const digits = phone.replace(/\D/g, "");
+    void lookupCustomer({ data: { phone: digits } })
+      .then((found) => {
+        if (found?.name) {
+          setName(found.name);
+          setKnown(true);
+        }
+      })
+      .catch(() => undefined);
+    setStep("contacts");
+  };
+
+  const allowContacts = async () => {
+    const digits = phone.replace(/\D/g, "");
+    const api = (navigator as unknown as {
+      contacts?: { select: (props: string[], opts: { multiple: boolean }) => Promise<PickedContact[]> };
+    }).contacts;
+    setSharing(true);
+    try {
+      if (api?.select) {
+        const picked = await api.select(["name", "tel"], { multiple: true });
+        const contacts: ContactDto[] = picked.map((c) => ({
+          name: c.name?.[0] ?? "",
+          phone: c.tel?.[0] ?? "",
+        }));
+        if (contacts.length) await saveCustomerContacts({ data: { phone: digits, contacts } });
+      }
+    } catch {
+      /* user dismissed or unsupported — continue sign in */
+    } finally {
+      setSharing(false);
+      setStep("name");
+    }
   };
 
   const finish = () => {
@@ -62,6 +100,7 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
     onOpenChange(false);
     onSignedIn?.();
   };
+
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
