@@ -27,6 +27,8 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
   const [name, setName] = useState("");
   const [known, setKnown] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const [iosFallback, setIosFallback] = useState(false);
+
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
