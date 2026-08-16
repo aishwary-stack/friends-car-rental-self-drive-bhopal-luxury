@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Instagram, MapPin, MessageCircle, Pencil } from "lucide-react";
 
 import { BookingDialog } from "@/components/BookingDialog";
@@ -26,6 +26,7 @@ type Props = {
 
 export function HeroCarousel({ vehicles, onDark = false }: Props) {
   const [index, setIndex] = useState(0);
+  const touchRef = useRef<{ x: number; y: number } | null>(null);
   const [bookingOpen, setBookingOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [editing, setEditing] = useState(false);
