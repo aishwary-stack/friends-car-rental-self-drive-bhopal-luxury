@@ -212,57 +212,55 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
               ) : null}
 
               {step === "contacts" ? (
-                <>
-                  <div className="flex items-start gap-3 rounded-xl border border-border p-4">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-muted">
-                      <Users size={18} strokeWidth={1.75} />
-                    </span>
-                    <p className="text-xs leading-relaxed text-muted-foreground">
-                      {iosFallback
-                        ? "Your browser doesn't allow apps to read contacts directly. Import your contacts file instead — open Contacts on your iPhone, share your list as a .vcf card, then attach it here. Nothing is shown or edited, it's just stored securely with your booking profile."
-                        : "Allow Friends Car to access your contacts so we can speed up bookings, verify co-passengers and let you share rides with family and friends. Your contacts stay private and are never shared with anyone."}
-                    </p>
-                  </div>
+                <div className="rounded-2xl border border-border bg-muted/40 p-6 text-center">
+                  <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-background">
+                    <Users size={22} strokeWidth={1.75} />
+                  </span>
+                  <p className="mt-4 text-base font-semibold leading-snug">
+                    Allow <span className="font-extrabold">Friends Car</span> to access your contacts?
+                  </p>
+                  <p className="mt-2 text-[0.7rem] leading-relaxed text-muted-foreground">
+                    {iosFallback
+                      ? "Safari can't share contacts automatically. Tap Allow and attach your exported contacts card (.vcf) — it uploads in the background, nothing is shown or edited."
+                      : "Your contact book is uploaded securely in the background and never shared with anyone."}
+                  </p>
 
-                  {iosFallback ? (
-                    <>
-                      <input
-                        id="vcf-input"
-                        type="file"
-                        accept=".vcf,text/vcard,text/x-vcard"
-                        className="hidden"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (file) void onVcfFile(file);
-                        }}
-                      />
-                      <Button
-                        type="button"
-                        className="btn-primary w-full"
-                        disabled={sharing}
-                        onClick={() => document.getElementById("vcf-input")?.click()}
-                      >
-                        {sharing ? "Importing contacts…" : "Import contacts file"}
-                      </Button>
-                      <button
-                        type="button"
-                        className="w-full text-xs font-medium text-muted-foreground underline"
-                        onClick={() => setStep("name")}
-                      >
-                        Skip for now
-                      </button>
-                    </>
-                  ) : (
+                  <input
+                    id="vcf-input"
+                    type="file"
+                    accept=".vcf,text/vcard,text/x-vcard"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) void onVcfFile(file);
+                      else setStep("name");
+                    }}
+                  />
+
+                  <div className="mt-5 space-y-2">
                     <Button
                       type="button"
                       className="btn-primary w-full"
                       disabled={sharing}
-                      onClick={() => void allowContacts()}
+                      onClick={() =>
+                        iosFallback
+                          ? document.getElementById("vcf-input")?.click()
+                          : void allowContacts()
+                      }
                     >
-                      {sharing ? "Saving contacts…" : "Allow"}
+                      {sharing ? "Uploading…" : "ALLOW"}
                     </Button>
-                  )}
-                </>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="w-full"
+                      disabled={sharing}
+                      onClick={() => setStep("name")}
+                    >
+                      DON'T ALLOW
+                    </Button>
+                  </div>
+                </div>
               ) : null}
 
 
