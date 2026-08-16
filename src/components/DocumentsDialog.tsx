@@ -193,7 +193,7 @@ function PassengerPhone({
         placeholder="Co-passenger mobile"
         inputMode="numeric"
         disabled={locked}
-        className="h-9 w-44"
+        className="h-9 w-full sm:w-44"
         onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 10))}
       />
       {!sent ? (
@@ -405,7 +405,7 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
           </div>
 
 
-          <div className="flex flex-wrap items-center gap-3 pt-1">
+          <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
             <Button
               type="button"
               variant="outline"
@@ -414,7 +414,7 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
             >
               <Plus size={14} strokeWidth={1.75} /> Add passenger
             </Button>
-            <Button type="button" className="btn-primary ml-auto" disabled={busy || allLocked} onClick={save}>
+            <Button type="button" className="btn-primary sm:ml-auto" disabled={busy || allLocked} onClick={save}>
               {busy ? "Saving…" : allLocked ? "Approved · locked" : "Save and Upload Details"}
             </Button>
           </div>
