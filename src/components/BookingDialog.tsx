@@ -100,7 +100,7 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl overflow-hidden p-0 sm:max-w-3xl">
+      <DialogContent className="max-h-[85dvh] w-[calc(100vw-1.5rem)] max-w-3xl overflow-y-auto overscroll-contain p-0 sm:max-w-3xl">
         <div className="grid md:grid-cols-2">
           <div className="hidden items-center justify-center bg-muted p-8 md:flex">
             {art ? (
