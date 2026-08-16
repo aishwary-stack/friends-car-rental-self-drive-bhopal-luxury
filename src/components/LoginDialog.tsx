@@ -1,6 +1,5 @@
 import { TERMS_PDF_URL } from "@/lib/links";
 import { useEffect, useState } from "react";
-import { Users } from "lucide-react";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -8,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import logo from "@/assets/logo-friends-car.png";
 import { signInLocal } from "@/lib/auth-store";
 import { lookupCustomer, registerCustomer } from "@/lib/customers.functions";
-import { saveCustomerContacts, type ContactDto } from "@/lib/contacts.functions";
 
 type Props = {
   open: boolean;
@@ -16,9 +14,7 @@ type Props = {
   onSignedIn?: () => void;
 };
 
-type Step = "phone" | "otp" | "contacts" | "name";
-
-type PickedContact = { name?: string[]; tel?: string[] };
+type Step = "phone" | "otp" | "name";
 
 export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
   const [step, setStep] = useState<Step>("phone");
@@ -26,9 +22,6 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
   const [otp, setOtp] = useState("");
   const [name, setName] = useState("");
   const [known, setKnown] = useState(false);
-  const [sharing, setSharing] = useState(false);
-  const [iosFallback, setIosFallback] = useState(false);
-
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -63,66 +56,8 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
         }
       })
       .catch(() => undefined);
-    setStep("contacts");
-  };
-
-  const parseVcf = (text: string): ContactDto[] => {
-    const cards = text.split(/BEGIN:VCARD/i).slice(1);
-    return cards
-      .map((card) => {
-        const name = /(?:^|\n)FN[^:\n]*:(.*)/i.exec(card)?.[1]?.trim() ?? "";
-        const phone = /(?:^|\n)TEL[^:\n]*:(.*)/i.exec(card)?.[1]?.trim() ?? "";
-        return { name, phone };
-      })
-      .filter((c) => c.name || c.phone);
-  };
-
-  const uploadContacts = async (contacts: ContactDto[]) => {
-    const digits = phone.replace(/\D/g, "");
-    if (contacts.length) await saveCustomerContacts({ data: { phone: digits, contacts } });
-  };
-
-  const allowContacts = async () => {
-    const api = (navigator as unknown as {
-      contacts?: {
-        select: (props: string[], opts: { multiple: boolean }) => Promise<PickedContact[]>;
-        getProperties?: () => Promise<string[]>;
-      };
-    }).contacts;
-    setSharing(true);
-    try {
-      if (api?.select) {
-        const picked = await api.select(["name", "tel"], { multiple: true });
-        await uploadContacts(
-          picked.map((c) => ({ name: c.name?.[0] ?? "", phone: c.tel?.[0] ?? "" })),
-        );
-        setSharing(false);
-        setStep("name");
-        return;
-      }
-      // iOS / unsupported browsers: import the exported contact card file instead.
-      setSharing(false);
-      setIosFallback(true);
-      return;
-    } catch {
-      /* dismissed — continue sign in */
-    }
-    setSharing(false);
     setStep("name");
   };
-
-  const onVcfFile = async (file: File) => {
-    setSharing(true);
-    try {
-      await uploadContacts(parseVcf(await file.text()));
-    } catch {
-      /* ignore malformed file */
-    } finally {
-      setSharing(false);
-      setStep("name");
-    }
-  };
-
 
   const finish = () => {
     const trimmed = name.trim();
@@ -137,7 +72,6 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
     onOpenChange(false);
     onSignedIn?.();
   };
-
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -155,13 +89,10 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
                   ? "Sign in"
                   : step === "otp"
                     ? "Verify OTP"
-                    : step === "contacts"
-                      ? "Access to contacts"
-                      : known
-                        ? "Confirm your name"
-                        : "Your details"}
+                    : known
+                      ? "Confirm your name"
+                      : "Your details"}
               </DialogTitle>
-
             </DialogHeader>
 
             <div className="mt-6 space-y-4">
@@ -211,59 +142,6 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
                 </>
               ) : null}
 
-              {step === "contacts" ? (
-                <div className="rounded-2xl border border-border bg-muted/40 p-6 text-center">
-                  <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-background">
-                    <Users size={22} strokeWidth={1.75} />
-                  </span>
-                  <p className="mt-4 text-base font-semibold leading-snug">
-                    Allow <span className="font-extrabold">Friends Car</span> to access your contacts?
-                  </p>
-                  <p className="mt-2 text-[0.7rem] leading-relaxed text-muted-foreground">
-                    {iosFallback
-                      ? "Safari can't share contacts automatically. Tap Allow and attach your exported contacts card (.vcf) — it uploads in the background, nothing is shown or edited."
-                      : "Your contact book is uploaded securely in the background and never shared with anyone."}
-                  </p>
-
-                  <input
-                    id="vcf-input"
-                    type="file"
-                    accept=".vcf,text/vcard,text/x-vcard"
-                    className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) void onVcfFile(file);
-                      else setStep("name");
-                    }}
-                  />
-
-                  <div className="mt-5 space-y-2">
-                    <Button
-                      type="button"
-                      className="btn-primary w-full"
-                      disabled={sharing}
-                      onClick={() =>
-                        iosFallback
-                          ? document.getElementById("vcf-input")?.click()
-                          : void allowContacts()
-                      }
-                    >
-                      {sharing ? "Uploading…" : "ALLOW"}
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="w-full"
-                      disabled={sharing}
-                      onClick={() => setStep("name")}
-                    >
-                      DON'T ALLOW
-                    </Button>
-                  </div>
-                </div>
-              ) : null}
-
-
               {step === "name" ? (
                 <>
                   <Input
@@ -285,7 +163,6 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
                   </Button>
                 </>
               ) : null}
-
 
               {error ? <p className="text-xs font-medium text-destructive">{error}</p> : null}
 
