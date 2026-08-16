@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Instagram, MapPin, MessageCircle, Pencil } from "lucide-react";
 
 import { BookingDialog } from "@/components/BookingDialog";
@@ -26,6 +26,7 @@ type Props = {
 
 export function HeroCarousel({ vehicles, onDark = false }: Props) {
   const [index, setIndex] = useState(0);
+  const touchRef = useRef<{ x: number; y: number } | null>(null);
   const [bookingOpen, setBookingOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -82,7 +83,24 @@ export function HeroCarousel({ vehicles, onDark = false }: Props) {
   };
 
   return (
-    <section className="relative px-5 pb-8 pt-6 sm:px-10 sm:pb-12 md:pt-10">
+    <section
+      className="relative touch-pan-y select-none px-5 pb-8 pt-6 sm:px-10 sm:pb-12 md:pt-10"
+      onTouchStart={(e) => {
+        const t = e.touches[0];
+        touchRef.current = t ? { x: t.clientX, y: t.clientY } : null;
+      }}
+      onTouchEnd={(e) => {
+        const start = touchRef.current;
+        const t = e.changedTouches[0];
+        touchRef.current = null;
+        if (!start || !t || count < 2) return;
+        const dx = t.clientX - start.x;
+        const dy = t.clientY - start.y;
+        if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy)) return;
+        go(dx < 0 ? index + 1 : index - 1);
+      }}
+    >
+
       {/* social rail */}
       <ul className="absolute left-2 top-1/2 hidden -translate-y-1/2 flex-col items-center gap-5 sm:flex">
         {socials.map(({ Icon, label, href }) => (

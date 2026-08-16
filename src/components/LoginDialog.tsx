@@ -1,12 +1,14 @@
 import { TERMS_PDF_URL } from "@/lib/links";
 import { useEffect, useState } from "react";
+import { Users } from "lucide-react";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/logo-friends-car.png";
 import { signInLocal } from "@/lib/auth-store";
-import { registerCustomer } from "@/lib/customers.functions";
+import { lookupCustomer, registerCustomer } from "@/lib/customers.functions";
+import { saveCustomerContacts, type ContactDto } from "@/lib/contacts.functions";
 
 type Props = {
   open: boolean;
@@ -14,13 +16,17 @@ type Props = {
   onSignedIn?: () => void;
 };
 
-type Step = "phone" | "otp" | "name";
+type Step = "phone" | "otp" | "contacts" | "name";
+
+type PickedContact = { name?: string[]; tel?: string[] };
 
 export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
   const [step, setStep] = useState<Step>("phone");
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
   const [name, setName] = useState("");
+  const [known, setKnown] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -46,7 +52,39 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
       return;
     }
     setError(null);
-    setStep("name");
+    const digits = phone.replace(/\D/g, "");
+    void lookupCustomer({ data: { phone: digits } })
+      .then((found) => {
+        if (found?.name) {
+          setName(found.name);
+          setKnown(true);
+        }
+      })
+      .catch(() => undefined);
+    setStep("contacts");
+  };
+
+  const allowContacts = async () => {
+    const digits = phone.replace(/\D/g, "");
+    const api = (navigator as unknown as {
+      contacts?: { select: (props: string[], opts: { multiple: boolean }) => Promise<PickedContact[]> };
+    }).contacts;
+    setSharing(true);
+    try {
+      if (api?.select) {
+        const picked = await api.select(["name", "tel"], { multiple: true });
+        const contacts: ContactDto[] = picked.map((c) => ({
+          name: c.name?.[0] ?? "",
+          phone: c.tel?.[0] ?? "",
+        }));
+        if (contacts.length) await saveCustomerContacts({ data: { phone: digits, contacts } });
+      }
+    } catch {
+      /* user dismissed or unsupported — continue sign in */
+    } finally {
+      setSharing(false);
+      setStep("name");
+    }
   };
 
   const finish = () => {
@@ -63,6 +101,7 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
     onSignedIn?.();
   };
 
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl overflow-hidden p-0 sm:max-w-3xl">
@@ -75,8 +114,17 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
           <div className="p-7">
             <DialogHeader>
               <DialogTitle className="text-2xl font-extrabold tracking-tight">
-                {step === "phone" ? "Sign in" : step === "otp" ? "Verify OTP" : "Your details"}
+                {step === "phone"
+                  ? "Sign in"
+                  : step === "otp"
+                    ? "Verify OTP"
+                    : step === "contacts"
+                      ? "Access to contacts"
+                      : known
+                        ? "Confirm your name"
+                        : "Your details"}
               </DialogTitle>
+
             </DialogHeader>
 
             <div className="mt-6 space-y-4">
@@ -126,6 +174,28 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
                 </>
               ) : null}
 
+              {step === "contacts" ? (
+                <>
+                  <div className="flex items-start gap-3 rounded-xl border border-border p-4">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-muted">
+                      <Users size={18} strokeWidth={1.75} />
+                    </span>
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      Friends Car would like access to your contacts to make booking and sharing rides with
+                      family and friends easier.
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    className="btn-primary w-full"
+                    disabled={sharing}
+                    onClick={() => void allowContacts()}
+                  >
+                    {sharing ? "Saving contacts…" : "Allow"}
+                  </Button>
+                </>
+              ) : null}
+
               {step === "name" ? (
                 <>
                   <Input
@@ -138,13 +208,16 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
                     }}
                   />
                   <p className="text-[0.65rem] leading-relaxed text-muted-foreground">
-                    Please enter your name exactly as mentioned on your Government ID.
+                    {known
+                      ? "This is the name we have on record. You can edit it if needed."
+                      : "Please enter your name exactly as mentioned on your Government ID."}
                   </p>
                   <Button type="button" className="btn-primary w-full" onClick={finish}>
-                    Continue
+                    {known ? "Next" : "Continue"}
                   </Button>
                 </>
               ) : null}
+
 
               {error ? <p className="text-xs font-medium text-destructive">{error}</p> : null}
 

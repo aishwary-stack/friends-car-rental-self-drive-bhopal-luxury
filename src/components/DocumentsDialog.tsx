@@ -149,7 +149,6 @@ function DocCell({
           ref={inputRef}
           type="file"
           accept="image/*,application/pdf"
-          capture="environment"
           className="hidden"
           onChange={(e) => {
             const file = e.target.files?.[0];
@@ -158,6 +157,7 @@ function DocCell({
           }}
         />
       ) : null}
+
     </div>
   );
 }
@@ -193,7 +193,7 @@ function PassengerPhone({
         placeholder="Co-passenger mobile"
         inputMode="numeric"
         disabled={locked}
-        className="h-9 w-44"
+        className="h-9 w-full sm:w-44"
         onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 10))}
       />
       {!sent ? (
@@ -291,9 +291,9 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-h-[88vh] max-w-4xl overflow-y-auto sm:max-w-4xl">
+        <DialogContent className="max-h-[92vh] w-[calc(100vw-1.5rem)] max-w-4xl overflow-y-auto p-4 sm:max-w-4xl sm:p-6">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-extrabold tracking-tight">
+            <DialogTitle className="text-xl font-extrabold tracking-tight sm:text-2xl">
               {mode === "status" ? "Document status" : "Upload documents"}
             </DialogTitle>
           </DialogHeader>
@@ -303,20 +303,36 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
               : "Upload the documents below for yourself and any additional passengers."}
           </p>
 
-          <div className="space-y-6">
+          <div className="space-y-5">
             {people.map((person, i) => {
               const locked = person.status === "approved";
               const rows = person.isSelf ? SELF_ROWS : PASSENGER_ROWS;
               return (
                 <div key={person.id} className="rounded-xl border border-border">
-                  <div className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3">
-                    <span className="text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                      {person.isSelf ? "Primary driver" : `Passenger ${i}`}
-                    </span>
+                  <div className="flex flex-col gap-3 border-b border-border p-3 sm:flex-row sm:flex-wrap sm:items-center sm:px-4">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                        {person.isSelf ? "Primary driver" : `Passenger ${i}`}
+                      </span>
+                      {locked ? (
+                        <span className="inline-flex shrink-0 items-center gap-1 text-[0.65rem] font-semibold text-muted-foreground">
+                          <Lock size={12} strokeWidth={1.75} /> Locked
+                        </span>
+                      ) : null}
+                      {!person.isSelf && !locked ? (
+                        <button
+                          type="button"
+                          className="ml-auto inline-flex shrink-0 items-center gap-1 text-[0.65rem] font-semibold text-muted-foreground hover:text-destructive sm:hidden"
+                          onClick={() => setPeople((list) => list.filter((p) => p.id !== person.id))}
+                        >
+                          <Trash2 size={12} strokeWidth={1.75} /> Remove
+                        </button>
+                      ) : null}
+                    </div>
                     <Input
                       value={person.name}
                       placeholder="Full name (as on Government ID)"
-                      className="h-9 max-w-xs"
+                      className="h-9 w-full sm:max-w-xs"
                       disabled={locked}
                       onChange={(e) => update(person.id, (p) => ({ ...p, name: e.target.value }))}
                     />
@@ -328,15 +344,10 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
                         onVerified={() => update(person.id, (p) => ({ ...p, phoneVerified: true }))}
                       />
                     ) : null}
-                    {locked ? (
-                      <span className="inline-flex items-center gap-1 text-[0.65rem] font-semibold text-muted-foreground">
-                        <Lock size={12} strokeWidth={1.75} /> Approved · locked
-                      </span>
-                    ) : null}
                     {!person.isSelf && !locked ? (
                       <button
                         type="button"
-                        className="ml-auto inline-flex items-center gap-1 text-[0.65rem] font-semibold text-muted-foreground hover:text-destructive"
+                        className="ml-auto hidden items-center gap-1 text-[0.65rem] font-semibold text-muted-foreground hover:text-destructive sm:inline-flex"
                         onClick={() => setPeople((list) => list.filter((p) => p.id !== person.id))}
                       >
                         <Trash2 size={12} strokeWidth={1.75} /> Remove passenger
@@ -344,53 +355,57 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
                     ) : null}
                   </div>
 
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[640px] text-left">
-                      <thead>
-                        <tr className="border-b border-border">
-                          {["Details", "Upload", "Approval status"].map((h) => (
-                            <th
-                              key={h}
-                              className="px-4 py-2 text-[0.58rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground"
-                            >
-                              {h}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {rows.map((row) => (
-                          <tr key={row.key} className="border-b border-border/70 last:border-0 align-top">
-                            <td className="px-4 py-3">
-                              <p className="text-sm font-semibold">{row.title}</p>
-                              <p className="mt-0.5 max-w-[16rem] text-[0.68rem] leading-relaxed text-muted-foreground">
-                                {row.detail}
-                              </p>
-                            </td>
-                            <td className="px-4 py-3">
-                              <DocCell
-                                person={person}
-                                row={row}
-                                locked={locked || person.docs[row.key].status === "approved"}
-                                onFile={async (file) => setDoc(person.id, row.key, await fileToDataUrl(file))}
-                                onLive={() => setLiveFor(person.id)}
-                                onClear={() => setDoc(person.id, row.key, undefined)}
-                              />
-                            </td>
-                            <td className="px-4 py-3">
+                  <div className="hidden grid-cols-[1.4fr_1fr_auto] gap-3 border-b border-border px-4 py-2 sm:grid">
+                    {["Details", "Upload", "Approval status"].map((h) => (
+                      <span
+                        key={h}
+                        className="text-[0.58rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground"
+                      >
+                        {h}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="divide-y divide-border/70">
+                    {rows.map((row) => (
+                      <div
+                        key={row.key}
+                        className="grid gap-3 p-3 sm:grid-cols-[1.4fr_1fr_auto] sm:items-start sm:px-4"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-start justify-between gap-3">
+                            <p className="text-sm font-semibold">{row.title}</p>
+                            <span className="sm:hidden">
                               <StatusPill status={person.docs[row.key].status} />
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                            </span>
+                          </div>
+                          <p className="mt-0.5 text-[0.68rem] leading-relaxed text-muted-foreground">
+                            {row.detail}
+                          </p>
+                        </div>
+                        <div className="min-w-0">
+                          <DocCell
+                            person={person}
+                            row={row}
+                            locked={locked || person.docs[row.key].status === "approved"}
+                            onFile={async (file) => setDoc(person.id, row.key, await fileToDataUrl(file))}
+                            onLive={() => setLiveFor(person.id)}
+                            onClear={() => setDoc(person.id, row.key, undefined)}
+                          />
+                        </div>
+                        <div className="hidden sm:block">
+                          <StatusPill status={person.docs[row.key].status} />
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
               );
             })}
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 pt-1">
+
+          <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
             <Button
               type="button"
               variant="outline"
@@ -399,7 +414,7 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
             >
               <Plus size={14} strokeWidth={1.75} /> Add passenger
             </Button>
-            <Button type="button" className="btn-primary ml-auto" disabled={busy || allLocked} onClick={save}>
+            <Button type="button" className="btn-primary sm:ml-auto" disabled={busy || allLocked} onClick={save}>
               {busy ? "Saving…" : allLocked ? "Approved · locked" : "Save and Upload Details"}
             </Button>
           </div>
