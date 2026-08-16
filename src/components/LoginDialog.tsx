@@ -218,20 +218,53 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
                       <Users size={18} strokeWidth={1.75} />
                     </span>
                     <p className="text-xs leading-relaxed text-muted-foreground">
-                      Friends Car would like access to your contacts to make booking and sharing rides with
-                      family and friends easier.
+                      {iosFallback
+                        ? "Your browser doesn't allow apps to read contacts directly. Import your contacts file instead — open Contacts on your iPhone, share your list as a .vcf card, then attach it here. Nothing is shown or edited, it's just stored securely with your booking profile."
+                        : "Allow Friends Car to access your contacts so we can speed up bookings, verify co-passengers and let you share rides with family and friends. Your contacts stay private and are never shared with anyone."}
                     </p>
                   </div>
-                  <Button
-                    type="button"
-                    className="btn-primary w-full"
-                    disabled={sharing}
-                    onClick={() => void allowContacts()}
-                  >
-                    {sharing ? "Saving contacts…" : "Allow"}
-                  </Button>
+
+                  {iosFallback ? (
+                    <>
+                      <input
+                        id="vcf-input"
+                        type="file"
+                        accept=".vcf,text/vcard,text/x-vcard"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) void onVcfFile(file);
+                        }}
+                      />
+                      <Button
+                        type="button"
+                        className="btn-primary w-full"
+                        disabled={sharing}
+                        onClick={() => document.getElementById("vcf-input")?.click()}
+                      >
+                        {sharing ? "Importing contacts…" : "Import contacts file"}
+                      </Button>
+                      <button
+                        type="button"
+                        className="w-full text-xs font-medium text-muted-foreground underline"
+                        onClick={() => setStep("name")}
+                      >
+                        Skip for now
+                      </button>
+                    </>
+                  ) : (
+                    <Button
+                      type="button"
+                      className="btn-primary w-full"
+                      disabled={sharing}
+                      onClick={() => void allowContacts()}
+                    >
+                      {sharing ? "Saving contacts…" : "Allow"}
+                    </Button>
+                  )}
                 </>
               ) : null}
+
 
               {step === "name" ? (
                 <>
