@@ -149,7 +149,6 @@ function DocCell({
           ref={inputRef}
           type="file"
           accept="image/*,application/pdf"
-          capture="environment"
           className="hidden"
           onChange={(e) => {
             const file = e.target.files?.[0];
@@ -158,6 +157,7 @@ function DocCell({
           }}
         />
       ) : null}
+
     </div>
   );
 }
