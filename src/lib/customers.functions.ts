@@ -18,6 +18,21 @@ export const registerCustomer = createServerFn({ method: "POST" })
     return { id: row.id as string };
   });
 
+export const lookupCustomer = createServerFn({ method: "POST" })
+  .inputValidator((data: { phone: string }) => data)
+  .handler(async ({ data }): Promise<{ name: string } | null> => {
+    const phone = requirePhone(data.phone);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: row } = await supabaseAdmin
+      .from("customers")
+      .select("name")
+      .eq("phone", phone)
+      .maybeSingle();
+    if (!row) return null;
+    return { name: (row.name as string) ?? "" };
+  });
+
+
 export const getCustomerPeople = createServerFn({ method: "POST" })
   .inputValidator((data: { phone: string }) => data)
   .handler(async ({ data }): Promise<PersonDto[]> => {

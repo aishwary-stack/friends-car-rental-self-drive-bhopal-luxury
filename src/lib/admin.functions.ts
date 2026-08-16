@@ -12,6 +12,7 @@ export type AdminCustomerRow = {
   people: number;
   docsUploaded: number;
   docsTotal: number;
+  contacts: number;
   state: "registered" | "uploaded" | "verified";
 };
 
@@ -23,8 +24,11 @@ export const adminListCustomers = createServerFn({ method: "POST" })
 
     let query = supabaseAdmin
       .from("customers")
-      .select("id, name, phone, created_at, people(id, name, is_self, status, position, documents(doc_key, file, status))")
+      .select(
+        "id, name, phone, created_at, customer_contacts(count), people(id, name, is_self, status, position, documents(doc_key, file, status))",
+      )
       .order("created_at", { ascending: false });
+
 
     if (data.from) query = query.gte("created_at", data.from);
     if (data.to) query = query.lte("created_at", data.to);
