@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import logo from "@/assets/logo-friends-car.png";
 import { signInLocal } from "@/lib/auth-store";
 import { lookupCustomer, registerCustomer } from "@/lib/customers.functions";
+import { sendOtp, verifyOtp } from "@/lib/otp.functions";
 
 type Props = {
   open: boolean;
@@ -23,41 +24,71 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
   const [name, setName] = useState("");
   const [known, setKnown] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [info, setInfo] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) return;
     setStep("phone");
     setOtp("");
     setError(null);
+    setInfo(null);
+    setBusy(false);
   }, [open]);
 
-  const sendOtp = () => {
+  const requestOtp = async (resend = false) => {
     const digits = phone.replace(/\D/g, "");
     if (digits.length !== 10) {
       setError("Enter a valid 10-digit mobile number.");
       return;
     }
     setError(null);
-    setStep("otp");
+    setInfo(null);
+    setBusy(true);
+    try {
+      const res = await sendOtp({ data: { phone: digits } });
+      if (!res.ok) {
+        setError(res.error ?? "Could not send OTP. Please try again.");
+        return;
+      }
+      setInfo(resend ? "A new OTP has been sent." : `OTP sent to +91 ${digits}.`);
+      setOtp("");
+      setStep("otp");
+    } catch {
+      setError("Could not send OTP. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   };
 
-  const verifyOtp = () => {
+  const submitOtp = async () => {
     if (otp.trim().length < 4) {
       setError("Enter the OTP sent to your number.");
       return;
     }
     setError(null);
+    setInfo(null);
+    setBusy(true);
     const digits = phone.replace(/\D/g, "");
-    void lookupCustomer({ data: { phone: digits } })
-      .then((found) => {
-        if (found?.name) {
-          setName(found.name);
-          setKnown(true);
-        }
-      })
-      .catch(() => undefined);
-    setStep("name");
+    try {
+      const res = await verifyOtp({ data: { phone: digits, code: otp.trim() } });
+      if (!res.ok) {
+        setError(res.error ?? "Incorrect OTP. Please try again.");
+        return;
+      }
+      const found = await lookupCustomer({ data: { phone: digits } }).catch(() => null);
+      if (found?.name) {
+        setName(found.name);
+        setKnown(true);
+      }
+      setStep("name");
+    } catch {
+      setError("Could not verify the OTP. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   };
+
 
   const finish = () => {
     const trimmed = name.trim();
@@ -107,12 +138,12 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
                       maxLength={10}
                       onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
                       onKeyDown={(e) => {
-                        if (e.key === "Enter") sendOtp();
+                        if (e.key === "Enter") void requestOtp();
                       }}
                     />
                   </div>
-                  <Button type="button" className="btn-primary w-full" onClick={sendOtp}>
-                    Get OTP
+                  <Button type="button" className="btn-primary w-full" disabled={busy} onClick={() => void requestOtp()}>
+                    {busy ? "Sending…" : "Get OTP"}
                   </Button>
                 </>
               ) : null}
@@ -126,21 +157,32 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
                     maxLength={6}
                     onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
                     onKeyDown={(e) => {
-                      if (e.key === "Enter") verifyOtp();
+                      if (e.key === "Enter") void submitOtp();
                     }}
                   />
-                  <Button type="button" className="btn-primary w-full" onClick={verifyOtp}>
-                    Verify
+                  <Button type="button" className="btn-primary w-full" disabled={busy} onClick={() => void submitOtp()}>
+                    {busy ? "Verifying…" : "Verify"}
                   </Button>
-                  <button
-                    type="button"
-                    className="text-xs font-medium text-muted-foreground underline"
-                    onClick={() => setStep("phone")}
-                  >
-                    Change number
-                  </button>
+                  <div className="flex items-center justify-between gap-3">
+                    <button
+                      type="button"
+                      className="text-xs font-medium text-muted-foreground underline"
+                      onClick={() => setStep("phone")}
+                    >
+                      Change number
+                    </button>
+                    <button
+                      type="button"
+                      className="text-xs font-medium text-muted-foreground underline disabled:opacity-50"
+                      disabled={busy}
+                      onClick={() => void requestOtp(true)}
+                    >
+                      Resend OTP
+                    </button>
+                  </div>
                 </>
               ) : null}
+
 
               {step === "name" ? (
                 <>
@@ -165,6 +207,8 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
               ) : null}
 
               {error ? <p className="text-xs font-medium text-destructive">{error}</p> : null}
+              {!error && info ? <p className="text-xs font-medium text-muted-foreground">{info}</p> : null}
+
 
               <p className="pt-2 text-[0.65rem] leading-relaxed text-muted-foreground">
                 By continuing, you agree to Friends Car's{" "}
