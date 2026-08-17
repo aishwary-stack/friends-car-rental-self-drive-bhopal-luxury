@@ -207,6 +207,8 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
               ) : null}
 
               {error ? <p className="text-xs font-medium text-destructive">{error}</p> : null}
+              {!error && info ? <p className="text-xs font-medium text-muted-foreground">{info}</p> : null}
+
 
               <p className="pt-2 text-[0.65rem] leading-relaxed text-muted-foreground">
                 By continuing, you agree to Friends Car's{" "}
