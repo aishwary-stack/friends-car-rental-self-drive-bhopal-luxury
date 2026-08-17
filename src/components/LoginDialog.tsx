@@ -138,12 +138,12 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
                       maxLength={10}
                       onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
                       onKeyDown={(e) => {
-                        if (e.key === "Enter") sendOtp();
+                        if (e.key === "Enter") void requestOtp();
                       }}
                     />
                   </div>
-                  <Button type="button" className="btn-primary w-full" onClick={sendOtp}>
-                    Get OTP
+                  <Button type="button" className="btn-primary w-full" disabled={busy} onClick={() => void requestOtp()}>
+                    {busy ? "Sending…" : "Get OTP"}
                   </Button>
                 </>
               ) : null}
@@ -157,21 +157,32 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
                     maxLength={6}
                     onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
                     onKeyDown={(e) => {
-                      if (e.key === "Enter") verifyOtp();
+                      if (e.key === "Enter") void submitOtp();
                     }}
                   />
-                  <Button type="button" className="btn-primary w-full" onClick={verifyOtp}>
-                    Verify
+                  <Button type="button" className="btn-primary w-full" disabled={busy} onClick={() => void submitOtp()}>
+                    {busy ? "Verifying…" : "Verify"}
                   </Button>
-                  <button
-                    type="button"
-                    className="text-xs font-medium text-muted-foreground underline"
-                    onClick={() => setStep("phone")}
-                  >
-                    Change number
-                  </button>
+                  <div className="flex items-center justify-between gap-3">
+                    <button
+                      type="button"
+                      className="text-xs font-medium text-muted-foreground underline"
+                      onClick={() => setStep("phone")}
+                    >
+                      Change number
+                    </button>
+                    <button
+                      type="button"
+                      className="text-xs font-medium text-muted-foreground underline disabled:opacity-50"
+                      disabled={busy}
+                      onClick={() => void requestOtp(true)}
+                    >
+                      Resend OTP
+                    </button>
+                  </div>
                 </>
               ) : null}
+
 
               {step === "name" ? (
                 <>
