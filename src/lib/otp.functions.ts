@@ -1,14 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-
-const SMS_ENDPOINT = "https://api.uniquedigitaloutreach.com/v1/sms";
-const SENDER = "UDOPVL";
-
-function normalizePhone(input: string): string {
-  const digits = String(input ?? "").replace(/\D/g, "");
-  const last10 = digits.slice(-10);
-  if (last10.length !== 10) throw new Error("Enter a valid 10-digit mobile number.");
-  return last10;
-}
+import { deliverOtp, normalizePhone } from "@/lib/otp.server";
 
 export const sendOtp = createServerFn({ method: "POST" })
   .inputValidator((data: { phone: string }) => data)
@@ -29,23 +20,11 @@ export const sendOtp = createServerFn({ method: "POST" })
     if ((count ?? 0) >= 5) return { ok: false, error: "Too many OTP requests. Please try again later." };
 
     const code = String(Math.floor(100000 + Math.random() * 900000));
-    const text = `Your OTP for mobile number verification on Velorent is ${code}. It is valid for 10 minutes. Do not share this OTP with anyone. - Velorent Private Limited`;
-
-    let res: Response;
     try {
-      res = await fetch(SMS_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", apikey: apiKey },
-        body: JSON.stringify({ sender: SENDER, to: `91${phone}`, text, type: "OTP" }),
-      });
+      const delivery = await deliverOtp(phone, code, apiKey);
+      if (!delivery.ok) return { ok: false, error: "The SMS provider did not accept this OTP. Please try again." };
     } catch {
       return { ok: false, error: "Could not reach the SMS service. Please try again." };
-    }
-
-    if (!res.ok) {
-      const body = await res.text().catch(() => "");
-      console.error("SMS send failed", res.status, body.slice(0, 300));
-      return { ok: false, error: "Could not send OTP. Please try again." };
     }
 
     const { error } = await supabaseAdmin.from("otp_codes").insert({
