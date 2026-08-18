@@ -194,7 +194,7 @@ function AdminPage() {
                 <table className="w-full min-w-[720px] text-left">
                   <thead>
                     <tr className="border-b border-border">
-                      {["Name", "Mobile", "Registered on", "People", "Documents", "Contacts", "Status"].map((h) => (
+                      {["Name", "Mobile", "Registered on", "People", "Documents", "Status"].map((h) => (
                         <th
                           key={h}
                           className="px-4 py-3 text-[0.58rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground"
@@ -223,15 +223,6 @@ function AdminPage() {
                           {r.docsUploaded}/{r.docsTotal || 3}
                         </td>
                         <td className="px-4 py-3">
-                          <button
-                            type="button"
-                            onClick={() => openContacts(r)}
-                            className="text-sm font-semibold underline-offset-4 hover:underline"
-                          >
-                            {r.contacts} saved
-                          </button>
-                        </td>
-                        <td className="px-4 py-3">
                           <span className="rounded-full bg-muted px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.12em]">
                             {STATE_LABEL[r.state]}
                           </span>
@@ -240,7 +231,8 @@ function AdminPage() {
                     ))}
                     {!rows.length && !loading ? (
                       <tr>
-                        <td colSpan={7} className="px-4 py-8 text-center text-sm text-muted-foreground">
+                        <td colSpan={6} className="px-4 py-8 text-center text-sm text-muted-foreground">
+
                           No users found for this filter.
                         </td>
                       </tr>
