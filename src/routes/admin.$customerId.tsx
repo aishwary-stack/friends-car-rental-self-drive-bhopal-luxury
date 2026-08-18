@@ -5,6 +5,7 @@ import { format } from "date-fns";
 
 import { SiteHeader } from "@/components/SiteHeader";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useLocalUser } from "@/lib/auth-store";
 import { isAdminPhone } from "@/lib/admin-phones";
 import { adminGetCustomer, adminSetPersonStatus, adminSetDocStatus } from "@/lib/admin.functions";
