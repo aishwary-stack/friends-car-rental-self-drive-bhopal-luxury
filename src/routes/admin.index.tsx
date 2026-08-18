@@ -79,20 +79,8 @@ function AdminPage() {
   const [rows, setRows] = useState<AdminCustomerRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [contactsFor, setContactsFor] = useState<AdminCustomerRow | null>(null);
-  const [contacts, setContacts] = useState<ContactDto[]>([]);
-  const [contactsLoading, setContactsLoading] = useState(false);
 
-  const openContacts = (row: AdminCustomerRow) => {
-    if (!user) return;
-    setContactsFor(row);
-    setContacts([]);
-    setContactsLoading(true);
-    adminListContacts({ data: { adminPhone: user.phone, customerId: row.id } })
-      .then(setContacts)
-      .catch(() => setContacts([]))
-      .finally(() => setContactsLoading(false));
-  };
+
 
   const range = useMemo(() => {
     const start = from ? new Date(from) : undefined;
