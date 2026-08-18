@@ -176,6 +176,8 @@ function PassengerPhone({
 }) {
   const [sent, setSent] = useState(false);
   const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const valid = person.phone.replace(/\D/g, "").length === 10;
 
   if (person.phoneVerified) {
@@ -186,19 +188,47 @@ function PassengerPhone({
     );
   }
 
+  const send = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await sendOtp({ data: { phone: person.phone } });
+      if (!res.ok) setError(res.error ?? "Could not send OTP.");
+      else setSent(true);
+    } catch {
+      setError("Could not send OTP. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const verify = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await verifyOtp({ data: { phone: person.phone, code } });
+      if (!res.ok) setError(res.error ?? "Incorrect OTP.");
+      else onVerified();
+    } catch {
+      setError("Could not verify OTP. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Input
         value={person.phone}
         placeholder="Co-passenger mobile"
         inputMode="numeric"
-        disabled={locked}
+        disabled={locked || sent}
         className="h-9 w-full sm:w-44"
         onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 10))}
       />
       {!sent ? (
-        <Button type="button" size="sm" variant="outline" disabled={!valid || locked} onClick={() => setSent(true)}>
-          Send OTP
+        <Button type="button" size="sm" variant="outline" disabled={!valid || locked || busy} onClick={send}>
+          {busy ? "Sending…" : "Send OTP"}
         </Button>
       ) : (
         <>
@@ -209,13 +239,23 @@ function PassengerPhone({
             className="h-9 w-28"
             onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
           />
-          <Button type="button" size="sm" disabled={code.length < 4} onClick={onVerified}>
-            Verify
+          <Button type="button" size="sm" disabled={code.length < 4 || busy} onClick={verify}>
+            {busy ? "Verifying…" : "Verify"}
           </Button>
+          <button
+            type="button"
+            className="text-[0.65rem] font-semibold text-muted-foreground hover:text-foreground"
+            disabled={busy}
+            onClick={send}
+          >
+            Resend
+          </button>
         </>
       )}
+      {error ? <p className="w-full text-[0.65rem] font-semibold text-destructive">{error}</p> : null}
     </div>
   );
+
 }
 
 export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) {
