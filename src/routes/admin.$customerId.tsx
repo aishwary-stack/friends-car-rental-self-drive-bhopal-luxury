@@ -66,6 +66,7 @@ function AdminCustomerPage() {
   const [data, setData] = useState<CustomerDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [viewer, setViewer] = useState<string | null>(null);
 
   const load = () => {
     if (!isAdmin || !user) return;
