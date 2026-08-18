@@ -17,11 +17,11 @@ export function normalizePhone(input: string): string {
 }
 
 export async function deliverOtp(phone: string, code: string, apiKey: string) {
-  const text = `Your OTP for mobile number verification on Velorent is ${code}. It is valid for 10 minutes. Do not share this OTP with anyone. - Velorent Private Limited`;
+  const text = `OTP for your web login is ${code}. Do not share this code with anyone.\n\nThank you,\nUDOPVL`;
   const response = await fetch(SMS_ENDPOINT, {
     method: "POST",
     headers: { "Content-Type": "application/json", apikey: apiKey.trim() },
-    body: JSON.stringify({ sender: SENDER, to: `91${phone}`, text, type: "OTP" }),
+    body: JSON.stringify({ sender: SENDER, to: phone, text, type: "OTP" }),
   });
   const raw = await response.text();
   let result: SmsResponse = {};
@@ -32,7 +32,8 @@ export async function deliverOtp(phone: string, code: string, apiKey: string) {
   }
 
   const messageId = result.data?.[0]?.messageId;
-  if (!response.ok || result.error || !messageId || result.totalCount !== 1) {
+  const accepted = Boolean(messageId || result.id);
+  if (!response.ok || result.error || !accepted) {
     console.error("SMS send failed", response.status, raw.slice(0, 300));
     return { ok: false as const };
   }
