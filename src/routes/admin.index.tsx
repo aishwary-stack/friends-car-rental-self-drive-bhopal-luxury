@@ -250,29 +250,6 @@ function AdminPage() {
               </div>
               {loading ? <p className="mt-3 text-xs text-muted-foreground">Loading…</p> : null}
 
-              <Dialog open={!!contactsFor} onOpenChange={(v) => !v && setContactsFor(null)}>
-                <DialogContent className="max-h-[85vh] w-[calc(100vw-1.5rem)] max-w-lg overflow-y-auto">
-                  <DialogHeader>
-                    <DialogTitle className="text-xl font-extrabold tracking-tight">
-                      {contactsFor?.name}'s contacts
-                    </DialogTitle>
-                  </DialogHeader>
-                  {contactsLoading ? (
-                    <p className="text-xs text-muted-foreground">Loading contacts…</p>
-                  ) : contacts.length ? (
-                    <ul className="divide-y divide-border/70">
-                      {contacts.map((c, i) => (
-                        <li key={`${c.phone}-${i}`} className="flex items-center justify-between gap-3 py-2">
-                          <span className="min-w-0 truncate text-sm font-semibold">{c.name || "Unnamed"}</span>
-                          <span className="shrink-0 text-xs text-muted-foreground">{c.phone}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-xs text-muted-foreground">No contacts shared by this user.</p>
-                  )}
-                </DialogContent>
-              </Dialog>
             </>
           )}
         </section>
