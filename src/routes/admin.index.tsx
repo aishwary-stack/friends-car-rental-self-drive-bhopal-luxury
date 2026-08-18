@@ -11,8 +11,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useLocalUser } from "@/lib/auth-store";
 import { isAdminPhone } from "@/lib/admin-phones";
 import { adminListCustomers, type AdminCustomerRow, type AdminFilter } from "@/lib/admin.functions";
-import { adminListContacts, type ContactDto } from "@/lib/contacts.functions";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+
 
 export const Route = createFileRoute("/admin/")({
   head: () => ({
