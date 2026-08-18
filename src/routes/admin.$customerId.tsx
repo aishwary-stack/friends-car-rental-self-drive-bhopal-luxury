@@ -254,7 +254,21 @@ function AdminCustomerPage() {
             </>
           )}
         </section>
+
+        <Dialog open={!!viewer} onOpenChange={(v) => !v && setViewer(null)}>
+          <DialogContent className="max-h-[95vh] w-[calc(100vw-1.5rem)] max-w-4xl overflow-auto p-3">
+            <DialogHeader className="sr-only">
+              <DialogTitle>Document preview</DialogTitle>
+            </DialogHeader>
+            {viewer?.startsWith("data:image") || viewer?.match(/\.(png|jpe?g|webp|gif)$/i) ? (
+              <img src={viewer} alt="Uploaded document full view" className="mx-auto max-h-[85vh] w-auto rounded-md" />
+            ) : viewer ? (
+              <iframe src={viewer} title="Uploaded document" className="h-[80vh] w-full rounded-md" />
+            ) : null}
+          </DialogContent>
+        </Dialog>
       </div>
     </main>
+
   );
 }
