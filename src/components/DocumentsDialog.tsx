@@ -16,6 +16,7 @@ import {
   type Person,
 } from "@/lib/docs-store";
 import { getCustomerPeople, saveCustomerPeople } from "@/lib/customers.functions";
+import { sendOtp, verifyOtp } from "@/lib/otp.functions";
 import type { PersonDto } from "@/lib/people-shared";
 
 type Props = {
