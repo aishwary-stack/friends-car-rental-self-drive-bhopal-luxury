@@ -192,27 +192,27 @@ function AdminCustomerPage() {
                                 <td className="px-4 py-3">
                                   {entry?.file ? (
                                     entry.file.startsWith("data:image") ? (
-                                      <a href={entry.file} target="_blank" rel="noreferrer">
+                                      <button type="button" onClick={() => setViewer(entry.file!)}>
                                         <img
                                           src={entry.file}
                                           alt={`${row.title} uploaded by ${person.name}`}
                                           className="h-24 w-36 rounded-md border border-border object-cover"
                                         />
-                                      </a>
+                                      </button>
                                     ) : (
-                                      <a
-                                        href={entry.file}
-                                        target="_blank"
-                                        rel="noreferrer"
+                                      <button
+                                        type="button"
+                                        onClick={() => setViewer(entry.file!)}
                                         className="rounded-md border border-border px-3 py-2 text-xs font-semibold"
                                       >
                                         Open file
-                                      </a>
+                                      </button>
                                     )
                                   ) : (
                                     <span className="text-xs text-muted-foreground">Not uploaded</span>
                                   )}
                                 </td>
+
                                 <td className="px-4 py-3">
                                   <div className="flex flex-wrap items-center gap-2">
                                     <StatusPill status={entry?.status ?? "pending"} />
