@@ -11,8 +11,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useLocalUser } from "@/lib/auth-store";
 import { isAdminPhone } from "@/lib/admin-phones";
 import { adminListCustomers, type AdminCustomerRow, type AdminFilter } from "@/lib/admin.functions";
-import { adminListContacts, type ContactDto } from "@/lib/contacts.functions";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+
 
 export const Route = createFileRoute("/admin/")({
   head: () => ({
@@ -79,20 +78,8 @@ function AdminPage() {
   const [rows, setRows] = useState<AdminCustomerRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [contactsFor, setContactsFor] = useState<AdminCustomerRow | null>(null);
-  const [contacts, setContacts] = useState<ContactDto[]>([]);
-  const [contactsLoading, setContactsLoading] = useState(false);
 
-  const openContacts = (row: AdminCustomerRow) => {
-    if (!user) return;
-    setContactsFor(row);
-    setContacts([]);
-    setContactsLoading(true);
-    adminListContacts({ data: { adminPhone: user.phone, customerId: row.id } })
-      .then(setContacts)
-      .catch(() => setContacts([]))
-      .finally(() => setContactsLoading(false));
-  };
+
 
   const range = useMemo(() => {
     const start = from ? new Date(from) : undefined;
@@ -194,7 +181,7 @@ function AdminPage() {
                 <table className="w-full min-w-[720px] text-left">
                   <thead>
                     <tr className="border-b border-border">
-                      {["Name", "Mobile", "Registered on", "People", "Documents", "Contacts", "Status"].map((h) => (
+                      {["Name", "Mobile", "Registered on", "People", "Documents", "Status"].map((h) => (
                         <th
                           key={h}
                           className="px-4 py-3 text-[0.58rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground"
@@ -223,15 +210,6 @@ function AdminPage() {
                           {r.docsUploaded}/{r.docsTotal || 3}
                         </td>
                         <td className="px-4 py-3">
-                          <button
-                            type="button"
-                            onClick={() => openContacts(r)}
-                            className="text-sm font-semibold underline-offset-4 hover:underline"
-                          >
-                            {r.contacts} saved
-                          </button>
-                        </td>
-                        <td className="px-4 py-3">
                           <span className="rounded-full bg-muted px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.12em]">
                             {STATE_LABEL[r.state]}
                           </span>
@@ -240,7 +218,8 @@ function AdminPage() {
                     ))}
                     {!rows.length && !loading ? (
                       <tr>
-                        <td colSpan={7} className="px-4 py-8 text-center text-sm text-muted-foreground">
+                        <td colSpan={6} className="px-4 py-8 text-center text-sm text-muted-foreground">
+
                           No users found for this filter.
                         </td>
                       </tr>
@@ -250,29 +229,6 @@ function AdminPage() {
               </div>
               {loading ? <p className="mt-3 text-xs text-muted-foreground">Loading…</p> : null}
 
-              <Dialog open={!!contactsFor} onOpenChange={(v) => !v && setContactsFor(null)}>
-                <DialogContent className="max-h-[85vh] w-[calc(100vw-1.5rem)] max-w-lg overflow-y-auto">
-                  <DialogHeader>
-                    <DialogTitle className="text-xl font-extrabold tracking-tight">
-                      {contactsFor?.name}'s contacts
-                    </DialogTitle>
-                  </DialogHeader>
-                  {contactsLoading ? (
-                    <p className="text-xs text-muted-foreground">Loading contacts…</p>
-                  ) : contacts.length ? (
-                    <ul className="divide-y divide-border/70">
-                      {contacts.map((c, i) => (
-                        <li key={`${c.phone}-${i}`} className="flex items-center justify-between gap-3 py-2">
-                          <span className="min-w-0 truncate text-sm font-semibold">{c.name || "Unnamed"}</span>
-                          <span className="shrink-0 text-xs text-muted-foreground">{c.phone}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-xs text-muted-foreground">No contacts shared by this user.</p>
-                  )}
-                </DialogContent>
-              </Dialog>
             </>
           )}
         </section>

@@ -6,26 +6,90 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { categories, featuredVehicles, vehicleById } from "@/data/vehicles";
 
+const SITE = "https://friendscarselfdrivecar.com";
+
+const TITLE = "Friends Car Bhopal — Self Drive Car Rental in Bhopal";
+const DESCRIPTION =
+  "Friends Car is a self drive car rental service in Bhopal. Rent hatchbacks, sedans and SUVs — petrol, diesel, CNG, manual, automatic and sunroof cars — on daily, weekly and monthly plans with doorstep delivery.";
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Friends Car — Rent Petrol, Diesel, CNG & Sunroof Cars" },
-      {
-        name: "description",
-        content:
-          "Friends Car is a minimalist car rental service. Browse cars by petrol, diesel, manual, CNG, sunroof and automatic categories and book by the day.",
-      },
-      { property: "og:title", content: "Friends Car — Rent Petrol, Diesel, CNG & Sunroof Cars" },
-      {
-        property: "og:description",
-        content: "Minimalist car rental. Browse by fuel, transmission and features with Friends Car.",
-      },
+      { title: TITLE },
+      { name: "description", content: DESCRIPTION },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: SITE + "/" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "geo.region", content: "IN-MP" },
+      { name: "geo.placename", content: "Bhopal" },
+    ],
+    links: [{ rel: "canonical", href: SITE + "/" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "AutoRental",
+          "@id": SITE + "/#business",
+          name: "Friends Car",
+          legalName: "Friends Car Services (India) Private Limited",
+          description: DESCRIPTION,
+          url: SITE + "/",
+          telephone: "+91-9111555325",
+          email: "friendscarindia@gmail.com",
+          priceRange: "₹₹",
+          image: SITE + "/favicon.ico",
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: "Plot No. 9, Golf Link Colony, Lalghati Square",
+            addressLocality: "Bhopal",
+            addressRegion: "Madhya Pradesh",
+            postalCode: "462030",
+            addressCountry: "IN",
+          },
+          geo: { "@type": "GeoCoordinates", latitude: 23.1866894, longitude: 77.438736 },
+          areaServed: [
+            { "@type": "City", name: "Bhopal" },
+            { "@type": "State", name: "Madhya Pradesh" },
+          ],
+          openingHoursSpecification: [
+            {
+              "@type": "OpeningHoursSpecification",
+              dayOfWeek: [
+                "Monday",
+                "Tuesday",
+                "Wednesday",
+                "Thursday",
+                "Friday",
+                "Saturday",
+                "Sunday",
+              ],
+              opens: "07:00",
+              closes: "23:00",
+            },
+          ],
+          sameAs: [
+            "https://www.instagram.com/friendscarindia",
+            "https://wa.me/919111555325",
+          ],
+        }),
+      },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "Friends Car",
+          url: SITE + "/",
+        }),
+      },
     ],
   }),
   component: Index,
 });
+
 
 function Index() {
   return (

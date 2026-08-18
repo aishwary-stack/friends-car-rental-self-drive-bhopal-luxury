@@ -5,6 +5,7 @@ import { format } from "date-fns";
 
 import { SiteHeader } from "@/components/SiteHeader";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useLocalUser } from "@/lib/auth-store";
 import { isAdminPhone } from "@/lib/admin-phones";
 import { adminGetCustomer, adminSetPersonStatus, adminSetDocStatus } from "@/lib/admin.functions";
@@ -66,6 +67,7 @@ function AdminCustomerPage() {
   const [data, setData] = useState<CustomerDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [viewer, setViewer] = useState<string | null>(null);
 
   const load = () => {
     if (!isAdmin || !user) return;
@@ -192,27 +194,27 @@ function AdminCustomerPage() {
                                 <td className="px-4 py-3">
                                   {entry?.file ? (
                                     entry.file.startsWith("data:image") ? (
-                                      <a href={entry.file} target="_blank" rel="noreferrer">
+                                      <button type="button" onClick={() => setViewer(entry.file!)}>
                                         <img
                                           src={entry.file}
                                           alt={`${row.title} uploaded by ${person.name}`}
                                           className="h-24 w-36 rounded-md border border-border object-cover"
                                         />
-                                      </a>
+                                      </button>
                                     ) : (
-                                      <a
-                                        href={entry.file}
-                                        target="_blank"
-                                        rel="noreferrer"
+                                      <button
+                                        type="button"
+                                        onClick={() => setViewer(entry.file!)}
                                         className="rounded-md border border-border px-3 py-2 text-xs font-semibold"
                                       >
                                         Open file
-                                      </a>
+                                      </button>
                                     )
                                   ) : (
                                     <span className="text-xs text-muted-foreground">Not uploaded</span>
                                   )}
                                 </td>
+
                                 <td className="px-4 py-3">
                                   <div className="flex flex-wrap items-center gap-2">
                                     <StatusPill status={entry?.status ?? "pending"} />
@@ -253,7 +255,21 @@ function AdminCustomerPage() {
             </>
           )}
         </section>
+
+        <Dialog open={!!viewer} onOpenChange={(v) => !v && setViewer(null)}>
+          <DialogContent className="max-h-[95vh] w-[calc(100vw-1.5rem)] max-w-4xl overflow-auto p-3">
+            <DialogHeader className="sr-only">
+              <DialogTitle>Document preview</DialogTitle>
+            </DialogHeader>
+            {viewer?.startsWith("data:image") || viewer?.match(/\.(png|jpe?g|webp|gif)$/i) ? (
+              <img src={viewer} alt="Uploaded document full view" className="mx-auto max-h-[85vh] w-auto rounded-md" />
+            ) : viewer ? (
+              <iframe src={viewer} title="Uploaded document" className="h-[80vh] w-full rounded-md" />
+            ) : null}
+          </DialogContent>
+        </Dialog>
       </div>
     </main>
+
   );
 }
