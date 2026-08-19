@@ -97,7 +97,19 @@ function Index() {
       <div className="site-card w-full flex-1">
         <SiteHeader />
 
+        <div className="px-5 pt-6 sm:px-10">
+          <h1 className="max-w-3xl text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">
+            Self Drive Car Rental in Bhopal
+          </h1>
+          <p className="mt-2 max-w-2xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
+            Friends Car gives you the keys — no driver, no hourly haggling. Hatchbacks, sedans and SUVs
+            in petrol, diesel and CNG, manual or automatic, on daily, weekly and monthly plans across
+            Bhopal with doorstep delivery on request.
+          </p>
+        </div>
+
         <HeroCarousel vehicles={featuredVehicles} />
+
 
         <section className="border-t border-border/70 px-5 py-9 sm:px-10 sm:py-12">
           <div className="mb-6 flex items-end justify-between gap-3">
@@ -148,7 +160,78 @@ function Index() {
             })}
           </div>
         </section>
+
+        <section className="border-t border-border/70 px-5 py-9 sm:px-10 sm:py-12">
+          <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">
+            Why people in Bhopal rent self drive cars from Friends Car
+          </h2>
+          <div className="mt-5 grid gap-6 md:grid-cols-3">
+            <div>
+              <h3 className="text-sm font-bold tracking-tight">Drive it yourself, on your own plan</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                Book by the day, the week or the month. Pick up from our Lalghati Square office near
+                Bhopal airport, or ask for doorstep delivery anywhere in the city — MP Nagar, Arera
+                Colony, Kolar Road, Hoshangabad Road, Bairagarh and Ayodhya Bypass included.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-sm font-bold tracking-tight">A car for every trip</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                CNG hatchbacks for daily city running, sedans for airport and railway station runs, and
+                SUVs with sunroof for weekend drives to Bhimbetka, Sanchi, Pachmarhi, Indore and
+                Jabalpur. Manual and automatic options across the fleet.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-sm font-bold tracking-tight">Simple, verified booking</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                Sign in with your mobile number, upload your driving licence and government ID once,
+                and get verified. Choose your pickup and return time, and confirm on WhatsApp. A
+                refundable security deposit is collected at pickup; fuel or CNG is on actuals.
+              </p>
+            </div>
+          </div>
+
+          <h2 className="mt-10 text-xl font-extrabold tracking-tight sm:text-2xl">
+            Self drive car rental in Bhopal — common questions
+          </h2>
+          <dl className="mt-4 grid gap-5 md:grid-cols-2">
+            <div>
+              <dt className="text-sm font-bold tracking-tight">
+                What documents do I need to rent a self drive car in Bhopal?
+              </dt>
+              <dd className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                A valid Indian driving licence, one government photo ID (Aadhaar, Voter ID or
+                passport), a live photo and an occupation proof such as a student or work ID. You can
+                upload all of these in your Friends Car account before pickup.
+              </dd>
+            </div>
+            <div>
+              <dt className="text-sm font-bold tracking-tight">Where can I pick up the car?</dt>
+              <dd className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                From our office at Plot No. 9, Golf Link Colony, Lalghati Square, Bhopal (M.P.) 462030 —
+                minutes from Raja Bhoj Airport. Doorstep delivery and pickup across Bhopal can be
+                arranged on request.
+              </dd>
+            </div>
+            <div>
+              <dt className="text-sm font-bold tracking-tight">Is there a minimum rental duration?</dt>
+              <dd className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                Bookings start from a single day, and weekly and monthly plans bring the per-day rate
+                down. Choose your pickup and return date and time while booking.
+              </dd>
+            </div>
+            <div>
+              <dt className="text-sm font-bold tracking-tight">Can I take the car outside Bhopal?</dt>
+              <dd className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                Yes — outstation trips across Madhya Pradesh are allowed. Tell us your route while
+                booking so we can confirm the kilometre plan that suits the trip.
+              </dd>
+            </div>
+          </dl>
+        </section>
       </div>
+
 
       <SiteFooter />
     </main>

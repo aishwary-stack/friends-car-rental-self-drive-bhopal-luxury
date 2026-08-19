@@ -6,20 +6,23 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { categoryByKey, vehiclesByIds } from "@/data/vehicles";
 
+const SITE = "https://friendscarselfdrivecar.com";
+
 export const Route = createFileRoute("/category/$key")({
   loader: ({ params }) => {
     const category = categoryByKey(params.key);
     if (!category) throw notFound();
     return { label: category.label, count: category.vehicleIds.length };
   },
-  head: ({ loaderData }) => {
+  head: ({ params, loaderData }) => {
     if (!loaderData) {
       return {
         meta: [{ title: "Category not found — Friends Car" }, { name: "robots", content: "noindex" }],
       };
     }
-    const title = `${loaderData.label} Cars for Rent — Friends Car`;
-    const description = `Browse ${loaderData.count} ${loaderData.label.toLowerCase()} cars available for daily rental with Friends Car.`;
+    const url = `${SITE}/category/${params.key}`;
+    const title = `${loaderData.label} Self Drive Cars on Rent in Bhopal — Friends Car`;
+    const description = `Rent ${loaderData.count} ${loaderData.label.toLowerCase()} self drive cars in Bhopal from Friends Car. Daily, weekly and monthly plans with doorstep delivery across Bhopal.`;
     return {
       meta: [
         { title },
@@ -27,12 +30,28 @@ export const Route = createFileRoute("/category/$key")({
         { property: "og:title", content: title },
         { property: "og:description", content: description },
         { property: "og:type", content: "website" },
+        { property: "og:url", content: url },
         { name: "twitter:card", content: "summary_large_image" },
+      ],
+      links: [{ rel: "canonical", href: url }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+              { "@type": "ListItem", position: 2, name: `${loaderData.label} cars`, item: url },
+            ],
+          }),
+        },
       ],
     };
   },
   component: CategoryPage,
 });
+
 
 function CategoryPage() {
   const { key } = Route.useParams();
@@ -59,7 +78,14 @@ function CategoryPage() {
           </p>
         </div>
 
+        <div className="px-5 pt-4 sm:px-10">
+          <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">
+            {category.label} self drive cars on rent in Bhopal
+          </h1>
+        </div>
+
         <HeroCarousel vehicles={list} onDark />
+
       </div>
 
       <SiteFooter />
