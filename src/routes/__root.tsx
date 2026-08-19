@@ -77,12 +77,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
-      { property: "og:type", content: "website" },
+      { title: "Friends Car — Self Drive Car Rental in Bhopal" },
+      {
+        name: "description",
+        content:
+          "Friends Car offers self drive car rental in Bhopal — hatchbacks, sedans and SUVs on daily, weekly and monthly plans with doorstep delivery.",
+      },
+      { name: "author", content: "Friends Car" },
+      { property: "og:site_name", content: "Friends Car" },
+      { property: "og:title", content: "Friends Car — Self Drive Car Rental in Bhopal" },
+      {
+        property: "og:description",
+        content:
+          "Self drive cars on rent in Bhopal — petrol, diesel, CNG, manual, automatic and sunroof options with doorstep delivery.",
+      },
+
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
     ],
