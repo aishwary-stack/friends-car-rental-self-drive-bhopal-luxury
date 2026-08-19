@@ -91,9 +91,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "Self drive cars on rent in Bhopal — petrol, diesel, CNG, manual, automatic and sunroof options with doorstep delivery.",
       },
-
+      { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
+
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
