@@ -78,7 +78,14 @@ function CategoryPage() {
           </p>
         </div>
 
+        <div className="px-5 pt-4 sm:px-10">
+          <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">
+            {category.label} self drive cars on rent in Bhopal
+          </h1>
+        </div>
+
         <HeroCarousel vehicles={list} onDark />
+
       </div>
 
       <SiteFooter />
