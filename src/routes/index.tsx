@@ -97,7 +97,19 @@ function Index() {
       <div className="site-card w-full flex-1">
         <SiteHeader />
 
+        <div className="px-5 pt-6 sm:px-10">
+          <h1 className="max-w-3xl text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">
+            Self Drive Car Rental in Bhopal
+          </h1>
+          <p className="mt-2 max-w-2xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
+            Friends Car gives you the keys — no driver, no hourly haggling. Hatchbacks, sedans and SUVs
+            in petrol, diesel and CNG, manual or automatic, on daily, weekly and monthly plans across
+            Bhopal with doorstep delivery on request.
+          </p>
+        </div>
+
         <HeroCarousel vehicles={featuredVehicles} />
+
 
         <section className="border-t border-border/70 px-5 py-9 sm:px-10 sm:py-12">
           <div className="mb-6 flex items-end justify-between gap-3">
