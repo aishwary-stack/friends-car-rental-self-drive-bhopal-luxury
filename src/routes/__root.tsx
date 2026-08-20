@@ -86,8 +86,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "author", content: "Friends Car" },
       {
         name: "google-site-verification",
-        content: "PjveGcJfVIrluSVK_g1nMp8l8blBPsHPf6v_479LdHw",
+        content: "uP8bheqROPvOFKeYmJg1vkAMHA1CAmdw0JT6ds9HwbE",
       },
+
       { property: "og:site_name", content: "Friends Car" },
       { property: "og:title", content: "Friends Car — Self Drive Car Rental in Bhopal" },
       {
