@@ -84,6 +84,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Friends Car offers self drive car rental in Bhopal — hatchbacks, sedans and SUVs on daily, weekly and monthly plans with doorstep delivery.",
       },
       { name: "author", content: "Friends Car" },
+      {
+        name: "google-site-verification",
+        content: "PjveGcJfVIrluSVK_g1nMp8l8blBPsHPf6v_479LdHw",
+      },
       { property: "og:site_name", content: "Friends Car" },
       { property: "og:title", content: "Friends Car — Self Drive Car Rental in Bhopal" },
       {
