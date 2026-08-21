@@ -78,6 +78,17 @@ function AdminPage() {
   const [rows, setRows] = useState<AdminCustomerRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+
+  const visibleRows = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return rows;
+    const digits = q.replace(/\D/g, "");
+    return rows.filter(
+      (r) =>
+        r.name.toLowerCase().includes(q) || (digits ? r.phone.includes(digits) : r.phone.includes(q)),
+    );
+  }, [rows, search]);
 
 
 
