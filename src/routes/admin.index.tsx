@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { CalendarDays, RefreshCw } from "lucide-react";
+import { CalendarDays, RefreshCw, Search } from "lucide-react";
 import { format } from "date-fns";
 
 import { SiteHeader } from "@/components/SiteHeader";
@@ -219,7 +219,7 @@ function AdminPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {rows.map((r) => (
+                    {visibleRows.map((r) => (
                       <tr key={r.id} className="border-b border-border/70 last:border-0 hover:bg-muted/50">
                         <td className="px-4 py-3">
                           <Link
@@ -243,7 +243,7 @@ function AdminPage() {
                         </td>
                       </tr>
                     ))}
-                    {!rows.length && !loading ? (
+                    {!visibleRows.length && !loading ? (
                       <tr>
                         <td colSpan={6} className="px-4 py-8 text-center text-sm text-muted-foreground">
 
