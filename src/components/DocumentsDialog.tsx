@@ -354,7 +354,7 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
                   <div className="flex flex-col gap-3 border-b border-border p-3 sm:flex-row sm:flex-wrap sm:items-center sm:px-4">
                     <div className="flex min-w-0 items-center gap-2">
                       <span className="text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                        {person.isSelf ? "Primary driver" : `Passenger ${i}`}
+                        {person.isSelf ? "Lead Traveller" : `Passenger ${i}`}
                       </span>
                       {locked ? (
                         <span className="inline-flex shrink-0 items-center gap-1 text-[0.65rem] font-semibold text-muted-foreground">

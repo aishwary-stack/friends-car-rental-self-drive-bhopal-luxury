@@ -136,7 +136,7 @@ function AdminCustomerPage() {
                   <div key={person.id} className="rounded-xl border border-border">
                     <div className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3">
                       <span className="text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                        {person.isSelf ? "Primary driver" : `Passenger ${i}`}
+                        {person.isSelf ? "Lead Traveller" : `Passenger ${i}`}
                       </span>
                       <span className="text-sm font-semibold">{person.name || "Unnamed"}</span>
                       {person.phone ? (
@@ -153,7 +153,7 @@ function AdminCustomerPage() {
                           disabled={busy}
                           onClick={() => setStatus(person.id, "approved")}
                         >
-                          <Check size={14} strokeWidth={2} /> {person.isSelf ? "Approve Driver" : "Approve Passenger"}
+                          <Check size={14} strokeWidth={2} /> {person.isSelf ? "Approve Lead Traveller" : "Approve Passenger"}
                         </Button>
                         <Button
                           type="button"
