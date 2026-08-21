@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 
-import { categories, vehicles } from "@/data/vehicles";
+import { categories } from "@/data/vehicles";
 
 const BASE_URL = "https://friendscarselfdrivecar.com";
 
@@ -21,11 +21,6 @@ export const Route = createFileRoute("/sitemap.xml")({
             path: `/category/${c.key}`,
             changefreq: "weekly" as const,
             priority: "0.8",
-          })),
-          ...vehicles.map((v) => ({
-            path: `/cars/${v.id}`,
-            changefreq: "weekly" as const,
-            priority: "0.7",
           })),
         ];
 

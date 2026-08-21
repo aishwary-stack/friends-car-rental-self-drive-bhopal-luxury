@@ -4,7 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { HeroCarousel } from "@/components/HeroCarousel";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { categories, featuredVehicles, vehicleById, vehicles } from "@/data/vehicles";
+import { categories, featuredVehicles, vehicleById } from "@/data/vehicles";
 
 const SITE = "https://friendscarselfdrivecar.com";
 
@@ -158,27 +158,6 @@ function Index() {
                 </Link>
               );
             })}
-          </div>
-        </section>
-
-        <section className="border-t border-border/70 px-5 py-9 sm:px-10 sm:py-12">
-          <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">
-            Popular self drive cars on rent in Bhopal
-          </h2>
-          <p className="mt-2 max-w-2xl text-xs leading-relaxed text-muted-foreground">
-            Rates, fuel type and booking details for every car in the Friends Car fleet.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {vehicles.map((v) => (
-              <Link
-                key={v.id}
-                to="/cars/$id"
-                params={{ id: v.id }}
-                className="rounded-full border border-border px-3 py-1.5 text-[0.65rem] font-semibold hover:bg-muted"
-              >
-                {v.brand} {v.name}{v.year ? ` ${v.year}` : ""} on rent in Bhopal
-              </Link>
-            ))}
           </div>
         </section>
 

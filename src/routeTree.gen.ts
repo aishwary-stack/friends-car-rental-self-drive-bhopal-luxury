@@ -13,7 +13,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminCustomerIdRouteImport } from './routes/admin.$customerId'
-import { Route as CarsIdRouteImport } from './routes/cars.$id'
 import { Route as CategoryKeyRouteImport } from './routes/category.$key'
 
 const IndexRoute = IndexRouteImport.update({
@@ -36,11 +35,6 @@ const AdminCustomerIdRoute = AdminCustomerIdRouteImport.update({
   path: '/admin/$customerId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CarsIdRoute = CarsIdRouteImport.update({
-  id: '/cars/$id',
-  path: '/cars/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const CategoryKeyRoute = CategoryKeyRouteImport.update({
   id: '/category/$key',
   path: '/category/$key',
@@ -51,7 +45,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/$customerId': typeof AdminCustomerIdRoute
-  '/cars/$id': typeof CarsIdRoute
   '/category/$key': typeof CategoryKeyRoute
   '/admin/': typeof AdminIndexRoute
 }
@@ -59,7 +52,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/$customerId': typeof AdminCustomerIdRoute
-  '/cars/$id': typeof CarsIdRoute
   '/category/$key': typeof CategoryKeyRoute
   '/admin': typeof AdminIndexRoute
 }
@@ -68,33 +60,20 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/$customerId': typeof AdminCustomerIdRoute
-  '/cars/$id': typeof CarsIdRoute
   '/category/$key': typeof CategoryKeyRoute
   '/admin/': typeof AdminIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/'
-    | '/sitemap.xml'
-    | '/admin/$customerId'
-    | '/cars/$id'
-    | '/category/$key'
-    | '/admin/'
+    '/' | '/sitemap.xml' | '/admin/$customerId' | '/category/$key' | '/admin/'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/'
-    | '/sitemap.xml'
-    | '/admin/$customerId'
-    | '/cars/$id'
-    | '/category/$key'
-    | '/admin'
+  to: '/' | '/sitemap.xml' | '/admin/$customerId' | '/category/$key' | '/admin'
   id:
     | '__root__'
     | '/'
     | '/sitemap.xml'
     | '/admin/$customerId'
-    | '/cars/$id'
     | '/category/$key'
     | '/admin/'
   fileRoutesById: FileRoutesById
@@ -103,7 +82,6 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   AdminCustomerIdRoute: typeof AdminCustomerIdRoute
-  CarsIdRoute: typeof CarsIdRoute
   CategoryKeyRoute: typeof CategoryKeyRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
@@ -138,13 +116,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminCustomerIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/cars/$id': {
-      id: '/cars/$id'
-      path: '/cars/$id'
-      fullPath: '/cars/$id'
-      preLoaderRoute: typeof CarsIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/category/$key': {
       id: '/category/$key'
       path: '/category/$key'
@@ -159,7 +130,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   AdminCustomerIdRoute: AdminCustomerIdRoute,
-  CarsIdRoute: CarsIdRoute,
   CategoryKeyRoute: CategoryKeyRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
