@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { CalendarDays, RefreshCw } from "lucide-react";
+import { CalendarDays, RefreshCw, Search } from "lucide-react";
 import { format } from "date-fns";
 
 import { SiteHeader } from "@/components/SiteHeader";
@@ -78,6 +78,17 @@ function AdminPage() {
   const [rows, setRows] = useState<AdminCustomerRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+
+  const visibleRows = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return rows;
+    const digits = q.replace(/\D/g, "");
+    return rows.filter(
+      (r) =>
+        r.name.toLowerCase().includes(q) || (digits ? r.phone.includes(digits) : r.phone.includes(q)),
+    );
+  }, [rows, search]);
 
 
 
@@ -131,7 +142,23 @@ function AdminPage() {
             </div>
           ) : (
             <>
-              <div className="mt-6 flex flex-wrap items-center gap-2">
+              <div className="mt-6 relative max-w-sm">
+                <Search
+                  size={15}
+                  strokeWidth={1.75}
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search by name or mobile number"
+                  aria-label="Search users"
+                  className="w-full rounded-md border border-border bg-background py-2 pl-9 pr-3 text-sm outline-none focus:border-foreground"
+                />
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center gap-2">
                 {FILTERS.map((f) => (
                   <button
                     key={f.key}
@@ -192,7 +219,7 @@ function AdminPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {rows.map((r) => (
+                    {visibleRows.map((r) => (
                       <tr key={r.id} className="border-b border-border/70 last:border-0 hover:bg-muted/50">
                         <td className="px-4 py-3">
                           <Link
@@ -216,7 +243,7 @@ function AdminPage() {
                         </td>
                       </tr>
                     ))}
-                    {!rows.length && !loading ? (
+                    {!visibleRows.length && !loading ? (
                       <tr>
                         <td colSpan={6} className="px-4 py-8 text-center text-sm text-muted-foreground">
 
