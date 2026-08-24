@@ -1,6 +1,6 @@
 import { ADMIN_PHONES } from "@/lib/admin-phones";
 
-export type DocKeyDto = "id" | "licence" | "live" | "occupation";
+export type DocKeyDto = "id" | "id_back" | "licence" | "live" | "occupation";
 export type StatusDto = "pending" | "approved" | "rejected";
 
 export type PersonDto = {
