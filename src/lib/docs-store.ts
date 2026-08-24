@@ -24,6 +24,7 @@ let hydrated = false;
 export function emptyDocs(): Record<DocKey, DocEntry> {
   return {
     id: { status: "pending" },
+    id_back: { status: "pending" },
     licence: { status: "pending" },
     live: { status: "pending" },
     occupation: { status: "pending" },
