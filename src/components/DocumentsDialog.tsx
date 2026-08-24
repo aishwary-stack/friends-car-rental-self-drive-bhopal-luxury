@@ -53,7 +53,16 @@ const SELF_ROWS: RowDef[] = [
 ];
 
 const PASSENGER_ROWS: RowDef[] = [
-  { key: "id", title: "Aadhaar card", detail: "Clear photo or scan of the co-passenger's Aadhaar card" },
+  {
+    key: "id",
+    title: "Aadhaar card — Front side",
+    detail: "Front side of the co-passenger's Aadhaar card",
+  },
+  {
+    key: "id_back",
+    title: "Aadhaar card — Back side",
+    detail: "Back side of the co-passenger's Aadhaar card",
+  },
 ];
 
 function StatusPill({ status }: { status: DocStatus }) {
