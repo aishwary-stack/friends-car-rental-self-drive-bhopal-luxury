@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-export type DocKey = "id" | "licence" | "live" | "occupation";
+export type DocKey = "id" | "id_back" | "licence" | "live" | "occupation";
 export type DocStatus = "pending" | "approved" | "rejected";
 
 export type DocEntry = { file?: string; status: DocStatus };
