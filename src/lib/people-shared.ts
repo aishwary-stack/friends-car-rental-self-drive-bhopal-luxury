@@ -1,6 +1,6 @@
 import { ADMIN_PHONES } from "@/lib/admin-phones";
 
-export type DocKeyDto = "id" | "licence" | "live" | "occupation";
+export type DocKeyDto = "id" | "id_back" | "licence" | "live" | "occupation";
 export type StatusDto = "pending" | "approved" | "rejected";
 
 export type PersonDto = {
@@ -24,7 +24,7 @@ export type PersonRow = {
   documents: { doc_key: string; file: string | null; status: string }[] | null;
 };
 
-export const DOC_KEYS: DocKeyDto[] = ["id", "licence", "live", "occupation"];
+export const DOC_KEYS: DocKeyDto[] = ["id", "id_back", "licence", "live", "occupation"];
 
 export function normalizePhone(input: unknown): string {
   return String(input ?? "").replace(/\D/g, "").slice(-10);

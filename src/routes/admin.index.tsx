@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { CalendarDays, RefreshCw, Search } from "lucide-react";
+import { CalendarDays, FileDown, RefreshCw, Search } from "lucide-react";
 import { format } from "date-fns";
 
 import { SiteHeader } from "@/components/SiteHeader";
@@ -10,7 +10,13 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useLocalUser } from "@/lib/auth-store";
 import { isAdminPhone } from "@/lib/admin-phones";
-import { adminListCustomers, type AdminCustomerRow, type AdminFilter } from "@/lib/admin.functions";
+import {
+  adminGetCustomer,
+  adminListCustomers,
+  type AdminCustomerRow,
+  type AdminFilter,
+} from "@/lib/admin.functions";
+import { downloadCustomerPdf, type PdfCustomer } from "@/lib/customer-pdf";
 
 
 export const Route = createFileRoute("/admin/")({
@@ -79,6 +85,22 @@ function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const [pdfFor, setPdfFor] = useState<string | null>(null);
+
+  const makePdf = async (row: AdminCustomerRow) => {
+    if (!user) return;
+    setPdfFor(row.id);
+    setError(null);
+    try {
+      const detail = await adminGetCustomer({ data: { adminPhone: user.phone, customerId: row.id } });
+      if (!detail) throw new Error("Customer not found");
+      await downloadCustomerPdf(detail as PdfCustomer);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setPdfFor(null);
+    }
+  };
 
   const visibleRows = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -208,7 +230,7 @@ function AdminPage() {
                 <table className="w-full min-w-[720px] text-left">
                   <thead>
                     <tr className="border-b border-border">
-                      {["Name", "Mobile", "Registered on", "People", "Documents", "Status"].map((h) => (
+                      {["Name", "Mobile", "Registered on", "People", "Documents", "Status", "PDF data"].map((h) => (
                         <th
                           key={h}
                           className="px-4 py-3 text-[0.58rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground"
@@ -241,11 +263,29 @@ function AdminPage() {
                             {STATE_LABEL[r.state]}
                           </span>
                         </td>
+                        <td className="px-4 py-3">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            className="h-8 gap-1 px-2 text-[0.7rem]"
+                            disabled={r.state !== "verified" || pdfFor === r.id}
+                            title={
+                              r.state === "verified"
+                                ? "Download auto-filled customer PDF"
+                                : "Available once the customer's documents are verified"
+                            }
+                            onClick={() => makePdf(r)}
+                          >
+                            <FileDown size={13} strokeWidth={1.75} />
+                            {pdfFor === r.id ? "Building…" : "PDF"}
+                          </Button>
+                        </td>
                       </tr>
                     ))}
                     {!visibleRows.length && !loading ? (
                       <tr>
-                        <td colSpan={6} className="px-4 py-8 text-center text-sm text-muted-foreground">
+                        <td colSpan={7} className="px-4 py-8 text-center text-sm text-muted-foreground">
 
                           No users found for this filter.
                         </td>

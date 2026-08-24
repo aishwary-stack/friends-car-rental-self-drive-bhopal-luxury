@@ -34,17 +34,19 @@ type CustomerDetail = {
   people: PersonDto[];
 };
 
-type RowDef = { key: "id" | "licence" | "live" | "occupation"; title: string; detail: string };
+type RowDef = { key: "id" | "id_back" | "licence" | "live" | "occupation"; title: string; detail: string };
 
 const SELF_ROWS: RowDef[] = [
-  { key: "id", title: "Verification ID", detail: "Aadhaar / PAN / Voter ID / Passport" },
+  { key: "id", title: "Verification ID — Front", detail: "Aadhaar / Voter ID / Passport (front)" },
+  { key: "id_back", title: "Verification ID — Back", detail: "Back side of the same ID" },
   { key: "licence", title: "Driving Licence", detail: "Valid driving licence" },
   { key: "live", title: "Live Picture", detail: "Live photo on a white background" },
   { key: "occupation", title: "Occupation proof", detail: "Student ID / Work ID card" },
 ];
 
 const PASSENGER_ROWS: RowDef[] = [
-  { key: "id", title: "Aadhaar card", detail: "Co-passenger Aadhaar card" },
+  { key: "id", title: "Aadhaar card — Front", detail: "Co-passenger Aadhaar (front)" },
+  { key: "id_back", title: "Aadhaar card — Back", detail: "Co-passenger Aadhaar (back)" },
 ];
 
 function StatusPill({ status }: { status: StatusDto }) {
