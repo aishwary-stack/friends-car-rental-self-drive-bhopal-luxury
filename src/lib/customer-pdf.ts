@@ -174,7 +174,6 @@ export async function buildCustomerPdf(customer: PdfCustomer): Promise<jsPDF> {
 
   sectionLabel(doc, 4, "Driving Licence", y);
   sectionLabel(doc, 5, "Live Picture", y);
-  doc.text("", 0, 0);
   await drawImage(doc, lead?.docs.licence?.file, M, y + 4, half, 48);
   await drawImage(doc, lead?.docs.live?.file, M + half + 6, y + 4, half, 48);
   y += 58;
