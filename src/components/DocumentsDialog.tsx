@@ -30,8 +30,13 @@ type RowDef = { key: DocKey; title: string; detail: string; liveOnly?: boolean }
 const SELF_ROWS: RowDef[] = [
   {
     key: "id",
-    title: "Verification ID",
-    detail: "Aadhaar Card, Voter ID or Indian Passport (any one)",
+    title: "Verification ID — Front side",
+    detail: "Aadhaar Card, Voter ID or Indian Passport (any one) — front side",
+  },
+  {
+    key: "id_back",
+    title: "Verification ID — Back side",
+    detail: "Back side of the same Verification ID",
   },
   { key: "licence", title: "Driving Licence", detail: "Clear photo or scan of a valid driving licence" },
   {
