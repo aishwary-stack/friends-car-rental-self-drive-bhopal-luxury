@@ -94,11 +94,11 @@ function field(doc: jsPDF, index: number, label: string, value: string, y: numbe
   return y + 21;
 }
 
-function sectionLabel(doc: jsPDF, index: number, label: string, y: number) {
+function sectionLabel(doc: jsPDF, index: number, label: string, y: number, x = M) {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(11);
   doc.setTextColor(23, 37, 64);
-  doc.text(`${index}.  ${label}`, M, y);
+  doc.text(`${index}.  ${label}`, x, y);
 }
 
 async function drawImage(
@@ -173,7 +173,7 @@ export async function buildCustomerPdf(customer: PdfCustomer): Promise<jsPDF> {
   y += 66;
 
   sectionLabel(doc, 4, "Driving Licence", y);
-  sectionLabel(doc, 5, "Live Picture", y);
+  sectionLabel(doc, 5, "Live Picture", y, M + half + 6);
   await drawImage(doc, lead?.docs.licence?.file, M, y + 4, half, 48);
   await drawImage(doc, lead?.docs.live?.file, M + half + 6, y + 4, half, 48);
   y += 58;
