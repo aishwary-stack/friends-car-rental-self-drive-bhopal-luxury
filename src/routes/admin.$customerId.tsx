@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useLocalUser } from "@/lib/auth-store";
 import { isAdminPhone } from "@/lib/admin-phones";
-import { adminGetCustomer, adminSetPersonStatus, adminSetDocStatus } from "@/lib/admin.functions";
+import { adminGetCustomer, adminSetPersonStatus, adminSetDocStatus, adminDeletePerson } from "@/lib/admin.functions";
 import type { PersonDto, StatusDto } from "@/lib/people-shared";
 
 export const Route = createFileRoute("/admin/$customerId")({
