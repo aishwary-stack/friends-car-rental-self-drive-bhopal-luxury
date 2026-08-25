@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Check, X } from "lucide-react";
+import { ArrowLeft, Check, Trash2, X } from "lucide-react";
 import { format } from "date-fns";
 
 import { SiteHeader } from "@/components/SiteHeader";
