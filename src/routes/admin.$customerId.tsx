@@ -181,6 +181,18 @@ function AdminCustomerPage() {
                         >
                           <X size={14} strokeWidth={2} /> Deny
                         </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          aria-label="Delete passenger"
+                          title="Delete passenger"
+                          className="h-8 w-8 p-0 text-destructive hover:bg-destructive hover:text-destructive-foreground"
+                          disabled={busy}
+                          onClick={() => removePerson(person.id, person.name)}
+                        >
+                          <Trash2 size={14} strokeWidth={2} />
+                        </Button>
                       </div>
                     </div>
 
