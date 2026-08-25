@@ -110,6 +110,20 @@ function AdminCustomerPage() {
   };
 
 
+  const removePerson = async (personId: string, name: string) => {
+    if (!user) return;
+    if (!window.confirm(`Delete ${name || "this passenger"}? This removes their documents too.`)) return;
+    setBusy(true);
+    try {
+      await adminDeletePerson({ data: { adminPhone: user.phone, personId } });
+      load();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <main className="flex min-h-screen flex-col bg-background">
       <div className="site-card w-full flex-1">
