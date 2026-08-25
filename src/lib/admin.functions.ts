@@ -136,3 +136,18 @@ export const adminSetDocStatus = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+
+export const adminDeletePerson = createServerFn({ method: "POST" })
+  .inputValidator((data: { adminPhone: string; personId: string }) => data)
+  .handler(async ({ data }) => {
+    assertAdmin(data.adminPhone);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { error: docErr } = await supabaseAdmin.from("documents").delete().eq("person_id", data.personId);
+    if (docErr) throw new Error(docErr.message);
+
+    const { error } = await supabaseAdmin.from("people").delete().eq("id", data.personId);
+    if (error) throw new Error(error.message);
+
+    return { ok: true };
+  });
