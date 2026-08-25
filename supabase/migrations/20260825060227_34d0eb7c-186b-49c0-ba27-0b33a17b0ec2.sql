@@ -1,0 +1,2 @@
+ALTER TABLE public.documents DROP CONSTRAINT IF EXISTS documents_doc_key_check;
+ALTER TABLE public.documents ADD CONSTRAINT documents_doc_key_check CHECK (doc_key = ANY (ARRAY['id'::text, 'id_back'::text, 'licence'::text, 'live'::text, 'occupation'::text]));
