@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Check, X } from "lucide-react";
+import { ArrowLeft, Check, Trash2, X } from "lucide-react";
 import { format } from "date-fns";
 
 import { SiteHeader } from "@/components/SiteHeader";
@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useLocalUser } from "@/lib/auth-store";
 import { isAdminPhone } from "@/lib/admin-phones";
-import { adminGetCustomer, adminSetPersonStatus, adminSetDocStatus } from "@/lib/admin.functions";
+import { adminGetCustomer, adminSetPersonStatus, adminSetDocStatus, adminDeletePerson } from "@/lib/admin.functions";
 import type { PersonDto, StatusDto } from "@/lib/people-shared";
 
 export const Route = createFileRoute("/admin/$customerId")({
@@ -110,6 +110,20 @@ function AdminCustomerPage() {
   };
 
 
+  const removePerson = async (personId: string, name: string) => {
+    if (!user) return;
+    if (!window.confirm(`Delete ${name || "this passenger"}? This removes their documents too.`)) return;
+    setBusy(true);
+    try {
+      await adminDeletePerson({ data: { adminPhone: user.phone, personId } });
+      load();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <main className="flex min-h-screen flex-col bg-background">
       <div className="site-card w-full flex-1">
@@ -166,6 +180,18 @@ function AdminCustomerPage() {
                           onClick={() => setStatus(person.id, "rejected")}
                         >
                           <X size={14} strokeWidth={2} /> Deny
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          aria-label="Delete passenger"
+                          title="Delete passenger"
+                          className="h-8 w-8 p-0 text-destructive hover:bg-destructive hover:text-destructive-foreground"
+                          disabled={busy}
+                          onClick={() => removePerson(person.id, person.name)}
+                        >
+                          <Trash2 size={14} strokeWidth={2} />
                         </Button>
                       </div>
                     </div>
