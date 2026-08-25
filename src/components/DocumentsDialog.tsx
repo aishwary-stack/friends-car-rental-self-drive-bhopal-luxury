@@ -309,37 +309,51 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
   const update = (personId: string, fn: (p: Person) => Person) =>
     setPeople((list) => list.map((p) => (p.id === personId ? fn(p) : p)));
 
-  const setDoc = (personId: string, key: DocKey, file?: string) =>
-    update(personId, (p) => ({
-      ...p,
-      docs: { ...p.docs, [key]: { file, status: "pending" } },
-    }));
+  const persist = async (list: Person[], markSaved: boolean) => {
+    savePeople(list);
+    if (!user?.phone) {
+      if (markSaved) setSaved(true);
+      return;
+    }
+    setBusy(true);
+    try {
+      await saveCustomerPeople({
+        data: {
+          phone: user.phone,
+          customerName: user.name,
+          people: list as unknown as PersonDto[],
+        },
+      });
+      const remote = await getCustomerPeople({ data: { phone: user.phone } });
+      if (remote.length) {
+        setPeople(remote as unknown as Person[]);
+        savePeople(remote as unknown as Person[]);
+      }
+      if (markSaved) setSaved(true);
+    } catch (err) {
+      toast.error("Could not save documents. Please check your connection and try again.");
+      console.error("saveCustomerPeople failed", err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const setDoc = (personId: string, key: DocKey, file?: string) => {
+    let next: Person[] = [];
+    setPeople((list) => {
+      next = list.map((p) =>
+        p.id === personId ? { ...p, docs: { ...p.docs, [key]: { file, status: "pending" as DocStatus } } } : p,
+      );
+      return next;
+    });
+    // save immediately on upload/removal
+    void persist(next, false);
+  };
 
   const save = async () => {
-    savePeople(people);
-    if (user?.phone) {
-      setBusy(true);
-      try {
-        await saveCustomerPeople({
-          data: {
-            phone: user.phone,
-            customerName: user.name,
-            people: people as unknown as PersonDto[],
-          },
-        });
-        const remote = await getCustomerPeople({ data: { phone: user.phone } });
-        if (remote.length) {
-          setPeople(remote as unknown as Person[]);
-          savePeople(remote as unknown as Person[]);
-        }
-      } catch {
-        /* keep local copy */
-      } finally {
-        setBusy(false);
-      }
-    }
-    setSaved(true);
+    await persist(people, true);
   };
+
 
   const allLocked = people.length > 0 && people.every((p) => p.status === "approved");
 
