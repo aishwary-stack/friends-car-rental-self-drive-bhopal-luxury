@@ -91,12 +91,15 @@ export const adminGetCustomer = createServerFn({ method: "POST" })
       .sort((a, b) => a.position - b.position)
       .map(toPerson);
 
+    const { resolvePeopleDocs } = await import("@/lib/drive.server");
+    const resolved = await resolvePeopleDocs(people);
+
     return {
       id: customer.id as string,
       name: (customer.name as string) || "—",
       phone: customer.phone as string,
       createdAt: customer.created_at as string,
-      people,
+      people: resolved,
     };
   });
 
