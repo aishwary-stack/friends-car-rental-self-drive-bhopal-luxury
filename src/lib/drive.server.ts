@@ -129,3 +129,23 @@ export async function deleteDriveFile(pointer: string): Promise<void> {
     console.error("Drive delete failed", err);
   }
 }
+
+import type { PersonDto } from "@/lib/people-shared";
+
+/** Replace `drive:<id>` pointers with viewable data URLs. */
+export async function resolvePeopleDocs(people: PersonDto[]): Promise<PersonDto[]> {
+  return Promise.all(
+    people.map(async (p) => {
+      const entries = await Promise.all(
+        Object.entries(p.docs).map(async ([key, entry]) => {
+          if (entry.file?.startsWith(DRIVE_PREFIX)) {
+            const file = await fetchDriveDataUrl(entry.file);
+            return [key, { ...entry, file: file ?? undefined }] as const;
+          }
+          return [key, entry] as const;
+        }),
+      );
+      return { ...p, docs: Object.fromEntries(entries) as PersonDto["docs"] };
+    }),
+  );
+}
