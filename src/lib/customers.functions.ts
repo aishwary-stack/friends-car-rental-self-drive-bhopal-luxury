@@ -53,7 +53,9 @@ export const getCustomerPeople = createServerFn({ method: "POST" })
       .order("position", { ascending: true });
     if (error) throw new Error(error.message);
 
-    return ((people ?? []) as PersonRow[]).map(toPerson);
+    const mapped = ((people ?? []) as PersonRow[]).map(toPerson);
+    const { resolvePeopleDocs } = await import("@/lib/drive.server");
+    return resolvePeopleDocs(mapped);
   });
 
 export const saveCustomerPeople = createServerFn({ method: "POST" })
@@ -124,9 +126,21 @@ export const saveCustomerPeople = createServerFn({ method: "POST" })
         (existingDocs ?? []).filter((d) => d.status === "approved").map((d) => d.doc_key as string),
       );
 
+      const { uploadDocumentToDrive, DRIVE_PREFIX } = await import("@/lib/drive.server");
+
       for (const key of DOC_KEYS) {
         if (approvedDocs.has(key)) continue;
-        const file = p.docs?.[key]?.file ?? null;
+        const incoming = p.docs?.[key]?.file ?? null;
+        let file: string | null = incoming;
+        if (incoming?.startsWith("data:")) {
+          // Store the actual document in Google Drive; keep only a pointer in the database.
+          file = await uploadDocumentToDrive(
+            incoming,
+            `${payload.phone || phone}-${payload.name || "customer"}-${key}-${Date.now()}`,
+          );
+        } else if (incoming && !incoming.startsWith(DRIVE_PREFIX) && !incoming.startsWith("http")) {
+          file = incoming;
+        }
         const { error } = await supabaseAdmin
           .from("documents")
           .upsert(
