@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Instagram, MapPin, MessageCircle, Pencil } f
 
 import { BookingDialog } from "@/components/BookingDialog";
 import { DetailsDialog } from "@/components/DetailsDialog";
+import { LoginDialog } from "@/components/LoginDialog";
 import { formatPrice, vehicleSpec, type Vehicle } from "@/data/vehicles";
 import { INSTAGRAM_URL, MAPS_URL, WHATSAPP_URL } from "@/lib/links";
 import { useLocalUser } from "@/lib/auth-store";
@@ -28,6 +29,7 @@ export function HeroCarousel({ vehicles, onDark = false }: Props) {
   const [index, setIndex] = useState(0);
   const touchRef = useRef<{ x: number; y: number } | null>(null);
   const [bookingOpen, setBookingOpen] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
@@ -220,7 +222,7 @@ export function HeroCarousel({ vehicles, onDark = false }: Props) {
         <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
-            onClick={() => setBookingOpen(true)}
+            onClick={() => (user ? setBookingOpen(true) : setLoginOpen(true))}
             className={`btn-primary ${onDark ? "btn-primary-on-dark" : ""}`}
           >
             Rent Now
@@ -267,6 +269,11 @@ export function HeroCarousel({ vehicles, onDark = false }: Props) {
         </div>
       </div>
 
+      <LoginDialog
+        open={loginOpen}
+        onOpenChange={setLoginOpen}
+        onSignedIn={() => setBookingOpen(true)}
+      />
       <BookingDialog open={bookingOpen} onOpenChange={setBookingOpen} vehicle={slide} />
       <DetailsDialog open={detailsOpen} onOpenChange={setDetailsOpen} vehicle={slide} />
     </section>
