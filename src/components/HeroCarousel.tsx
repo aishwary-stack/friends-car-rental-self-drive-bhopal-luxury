@@ -247,9 +247,13 @@ export function HeroCarousel({ vehicles, onDark = false }: Props) {
                 aria-label="Edit price"
                 title="Edit price"
                 onClick={() => {
+                  const r = rateMap[slide.id];
                   setDraft(String(price));
+                  setDraftHour(r?.perHour != null ? String(r.perHour) : String(Math.round((price / 24) * 100) / 100));
+                  setDraftKm(r?.perKm != null ? String(r.perKm) : String(Math.round((price / 100) * 100) / 100));
                   setEditing(true);
                 }}
+
                 className={`ml-1 rounded-full border p-1 transition-opacity hover:opacity-100 ${
                   onDark ? "border-white/40 on-dark opacity-80" : "border-border text-muted-foreground"
                 }`}
