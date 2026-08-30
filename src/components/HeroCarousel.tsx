@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Instagram, MapPin, MessageCircle, Pencil } f
 
 import { BookingDialog } from "@/components/BookingDialog";
 import { DetailsDialog } from "@/components/DetailsDialog";
+import { LoginDialog } from "@/components/LoginDialog";
 import { formatPrice, vehicleSpec, type Vehicle } from "@/data/vehicles";
 import { INSTAGRAM_URL, MAPS_URL, WHATSAPP_URL } from "@/lib/links";
 import { useLocalUser } from "@/lib/auth-store";
