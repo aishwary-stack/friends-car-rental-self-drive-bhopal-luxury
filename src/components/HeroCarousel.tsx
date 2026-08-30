@@ -76,10 +76,15 @@ export function HeroCarousel({ vehicles, onDark = false }: Props) {
   const savePrice = async () => {
     const value = Math.round(Number(draft));
     if (!user || !Number.isFinite(value) || value < 0) return;
+    const num = (s: string) => (s.trim() === "" ? null : Number.isFinite(Number(s)) ? Number(s) : null);
+    const perHour = num(draftHour);
+    const perKm = num(draftKm);
     setSavingPrice(true);
     try {
-      await adminSetCarPrice({ data: { adminPhone: user.phone, vehicleId: slide.id, price: value } });
-      setLocalPrice(slide.id, value);
+      await adminSetCarPrice({
+        data: { adminPhone: user.phone, vehicleId: slide.id, price: value, perHour, perKm },
+      });
+      setLocalRate(slide.id, { price: value, perHour, perKm });
       setEditing(false);
     } catch {
       /* keep the editor open so the admin can retry */
@@ -87,6 +92,7 @@ export function HeroCarousel({ vehicles, onDark = false }: Props) {
       setSavingPrice(false);
     }
   };
+
 
   return (
     <section
