@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { vehicles, type Vehicle } from "@/data/vehicles";
 import { useLocalUser } from "@/lib/auth-store";
 import { TERMS_PDF_URL } from "@/lib/links";
-import { useCarPrices } from "@/lib/price-store";
+import { useCarPrices, useCarRates } from "@/lib/price-store";
 import { inr, planBase, receipt } from "@/lib/pricing";
 import { saveBooking, type BookingPlan } from "@/lib/bookings-store";
 
@@ -53,10 +53,12 @@ function combine(date: Date | undefined, time: string): Date | null {
 
 export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
   const user = useLocalUser();
+  const rateMap = useCarRates();
   const priceMap = useCarPrices();
   const [step, setStep] = useState<Step>("name");
   const [name, setName] = useState("");
   const [plan, setPlan] = useState<BookingPlan>("hour");
+  const [openPlan, setOpenPlan] = useState<BookingPlan | null>(null);
   const [pickupDate, setPickupDate] = useState<Date | undefined>();
   const [pickupTime, setPickupTime] = useState<string>("");
   const [returnDate, setReturnDate] = useState<Date | undefined>();
@@ -69,6 +71,8 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
   const art = vehicle?.image ?? vehicles[0]?.image;
   const carLabel = vehicle ? `${vehicle.brand} ${vehicle.name}${vehicle.year ? ` ${vehicle.year}` : ""}` : "";
   const basePrice = vehicle ? (priceMap[vehicle.id] ?? vehicle.price) : (vehicles[0]?.price ?? 0);
+  const overrides = vehicle ? rateMap[vehicle.id] : undefined;
+
 
   useEffect(() => {
     if (!open) return;
