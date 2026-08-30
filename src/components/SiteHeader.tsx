@@ -140,6 +140,7 @@ export function SiteHeader() {
       <LoginDialog open={loginOpen} onOpenChange={setLoginOpen} />
       <DocumentsDialog open={docsOpen} onOpenChange={setDocsOpen} />
       <DocumentsDialog open={statusOpen} onOpenChange={setStatusOpen} mode="status" />
+      <BookingsDialog open={bookingsOpen} onOpenChange={setBookingsOpen} phone={user?.phone ?? ""} />
 
 
       {open ? (
