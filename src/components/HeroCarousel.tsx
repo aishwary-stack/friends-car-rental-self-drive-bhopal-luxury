@@ -198,7 +198,7 @@ export function HeroCarousel({ vehicles, onDark = false }: Props) {
                 onDark ? "on-dark-muted" : "text-muted-foreground"
               }`}
             >
-              / day
+              / day / 100 kms
             </span>
             {isAdmin ? (
               <button

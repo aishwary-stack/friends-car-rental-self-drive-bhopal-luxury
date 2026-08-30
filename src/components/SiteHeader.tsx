@@ -1,11 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, X, User, Upload, LogOut, ClipboardList, ShieldCheck } from "lucide-react";
+import { Menu, X, User, Upload, LogOut, ClipboardList, ShieldCheck, CalendarCheck } from "lucide-react";
 import { useState } from "react";
 
 import logo from "@/assets/logo-friends-car.png";
 import { categories } from "@/data/vehicles";
 import { LoginDialog } from "@/components/LoginDialog";
 import { DocumentsDialog } from "@/components/DocumentsDialog";
+import { BookingsDialog } from "@/components/BookingsDialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useLocalUser, signOutLocal } from "@/lib/auth-store";
 import { isAdminPhone } from "@/lib/admin-phones";
@@ -15,6 +16,7 @@ export function SiteHeader() {
   const [loginOpen, setLoginOpen] = useState(false);
   const [docsOpen, setDocsOpen] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
+  const [bookingsOpen, setBookingsOpen] = useState(false);
   const user = useLocalUser();
 
 
@@ -87,6 +89,14 @@ export function SiteHeader() {
                 <ClipboardList size={14} strokeWidth={1.75} />
                 See status
               </button>
+              <button
+                type="button"
+                onClick={() => setBookingsOpen(true)}
+                className="mt-2 flex w-full items-center gap-2 rounded-md border border-border px-3 py-2 text-xs font-semibold"
+              >
+                <CalendarCheck size={14} strokeWidth={1.75} />
+                My bookings
+              </button>
               {isAdminPhone(user.phone) ? (
                 <Link
                   to="/admin"
@@ -130,6 +140,7 @@ export function SiteHeader() {
       <LoginDialog open={loginOpen} onOpenChange={setLoginOpen} />
       <DocumentsDialog open={docsOpen} onOpenChange={setDocsOpen} />
       <DocumentsDialog open={statusOpen} onOpenChange={setStatusOpen} mode="status" />
+      <BookingsDialog open={bookingsOpen} onOpenChange={setBookingsOpen} phone={user?.phone ?? ""} />
 
 
       {open ? (
