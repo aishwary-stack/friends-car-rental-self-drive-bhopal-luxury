@@ -1,11 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, X, User, Upload, LogOut, ClipboardList, ShieldCheck } from "lucide-react";
+import { Menu, X, User, Upload, LogOut, ClipboardList, ShieldCheck, CalendarCheck } from "lucide-react";
 import { useState } from "react";
 
 import logo from "@/assets/logo-friends-car.png";
 import { categories } from "@/data/vehicles";
 import { LoginDialog } from "@/components/LoginDialog";
 import { DocumentsDialog } from "@/components/DocumentsDialog";
+import { BookingsDialog } from "@/components/BookingsDialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useLocalUser, signOutLocal } from "@/lib/auth-store";
 import { isAdminPhone } from "@/lib/admin-phones";
@@ -15,6 +16,7 @@ export function SiteHeader() {
   const [loginOpen, setLoginOpen] = useState(false);
   const [docsOpen, setDocsOpen] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
+  const [bookingsOpen, setBookingsOpen] = useState(false);
   const user = useLocalUser();
 
 
