@@ -82,7 +82,9 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
     } else {
       setStep("name");
     }
+    setOpenPlan(null);
     setError(null);
+
   }, [open, user]);
 
   const today = useMemo(() => new Date(), []);
