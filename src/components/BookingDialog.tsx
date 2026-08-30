@@ -402,13 +402,14 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
                     className="flex w-full items-center justify-between rounded-xl bg-foreground px-4 py-3 text-background"
                   >
                     <span className="text-left">
-                      <span className="block text-lg font-extrabold tracking-tight">{inr(bill.total)}</span>
+                      <span className="block text-lg font-extrabold tracking-tight">{inr(bill.base)}</span>
                       <span className="block text-[0.6rem] uppercase tracking-[0.14em] opacity-75">
-                        {planSummary} · incl. GST &amp; deposit
+                        {planSummary}
                       </span>
                     </span>
                     <ChevronRight size={20} strokeWidth={2.25} />
                   </button>
+
 
                   {user ? null : (
                     <button
