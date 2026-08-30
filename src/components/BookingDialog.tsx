@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { vehicles, type Vehicle } from "@/data/vehicles";
 import { useLocalUser } from "@/lib/auth-store";
 import { TERMS_PDF_URL } from "@/lib/links";
-import { useCarPrices } from "@/lib/price-store";
+import { useCarPrices, useCarRates } from "@/lib/price-store";
 import { inr, planBase, receipt } from "@/lib/pricing";
 import { saveBooking, type BookingPlan } from "@/lib/bookings-store";
 
@@ -53,10 +53,12 @@ function combine(date: Date | undefined, time: string): Date | null {
 
 export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
   const user = useLocalUser();
+  const rateMap = useCarRates();
   const priceMap = useCarPrices();
   const [step, setStep] = useState<Step>("name");
   const [name, setName] = useState("");
   const [plan, setPlan] = useState<BookingPlan>("hour");
+  const [openPlan, setOpenPlan] = useState<BookingPlan | null>(null);
   const [pickupDate, setPickupDate] = useState<Date | undefined>();
   const [pickupTime, setPickupTime] = useState<string>("");
   const [returnDate, setReturnDate] = useState<Date | undefined>();
@@ -69,6 +71,8 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
   const art = vehicle?.image ?? vehicles[0]?.image;
   const carLabel = vehicle ? `${vehicle.brand} ${vehicle.name}${vehicle.year ? ` ${vehicle.year}` : ""}` : "";
   const basePrice = vehicle ? (priceMap[vehicle.id] ?? vehicle.price) : (vehicles[0]?.price ?? 0);
+  const overrides = vehicle ? rateMap[vehicle.id] : undefined;
+
 
   useEffect(() => {
     if (!open) return;
@@ -78,7 +82,9 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
     } else {
       setStep("name");
     }
+    setOpenPlan(null);
     setError(null);
+
   }, [open, user]);
 
   const today = useMemo(() => new Date(), []);
@@ -98,7 +104,7 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
     return diff >= 0 ? Math.max(1, Math.ceil(diff)) : 0;
   }, [plan, pickupAt, returnAt]);
 
-  const base = planBase(basePrice, plan, hours, plan === "km" ? kms : 0, days);
+  const base = planBase(basePrice, plan, hours, plan === "km" ? kms : 0, days, overrides);
   const bill = receipt(base);
 
   const continueToDates = () => {
@@ -179,6 +185,7 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
       <button
         type="button"
         onClick={() => {
+          setOpenPlan((cur) => (cur === key ? null : key));
           setPlan(key);
           setError(null);
         }}
@@ -188,12 +195,13 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
         <ChevronDown
           size={15}
           strokeWidth={2}
-          className={`transition-transform ${plan === key ? "rotate-180" : ""}`}
+          className={`transition-transform ${openPlan === key ? "rotate-180" : ""}`}
         />
       </button>
-      {plan === key ? <div className="space-y-3 border-t border-border px-3 py-3">{children}</div> : null}
+      {openPlan === key ? <div className="space-y-3 border-t border-border px-3 py-3">{children}</div> : null}
     </div>
   );
+
 
   const dateField = (
     label: string,
@@ -402,13 +410,14 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
                     className="flex w-full items-center justify-between rounded-xl bg-foreground px-4 py-3 text-background"
                   >
                     <span className="text-left">
-                      <span className="block text-lg font-extrabold tracking-tight">{inr(bill.total)}</span>
+                      <span className="block text-lg font-extrabold tracking-tight">{inr(bill.base)}</span>
                       <span className="block text-[0.6rem] uppercase tracking-[0.14em] opacity-75">
-                        {planSummary} · incl. GST &amp; deposit
+                        {planSummary}
                       </span>
                     </span>
                     <ChevronRight size={20} strokeWidth={2.25} />
                   </button>
+
 
                   {user ? null : (
                     <button

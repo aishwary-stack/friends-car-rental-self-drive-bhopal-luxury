@@ -8,7 +8,7 @@ import { formatPrice, vehicleSpec, type Vehicle } from "@/data/vehicles";
 import { INSTAGRAM_URL, MAPS_URL, WHATSAPP_URL } from "@/lib/links";
 import { useLocalUser } from "@/lib/auth-store";
 import { isAdminPhone } from "@/lib/admin-phones";
-import { setLocalPrice, useCarPrices } from "@/lib/price-store";
+import { setLocalRate, useCarPrices, useCarRates } from "@/lib/price-store";
 import { adminSetCarPrice } from "@/lib/prices.functions";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -33,11 +33,15 @@ export function HeroCarousel({ vehicles, onDark = false }: Props) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
+  const [draftHour, setDraftHour] = useState("");
+  const [draftKm, setDraftKm] = useState("");
   const [savingPrice, setSavingPrice] = useState(false);
   const count = vehicles.length;
   const user = useLocalUser();
   const isAdmin = !!user && isAdminPhone(user.phone);
   const priceMap = useCarPrices();
+  const rateMap = useCarRates();
+
 
   const go = useCallback(
     (next: number) => {
@@ -72,10 +76,15 @@ export function HeroCarousel({ vehicles, onDark = false }: Props) {
   const savePrice = async () => {
     const value = Math.round(Number(draft));
     if (!user || !Number.isFinite(value) || value < 0) return;
+    const num = (s: string) => (s.trim() === "" ? null : Number.isFinite(Number(s)) ? Number(s) : null);
+    const perHour = num(draftHour);
+    const perKm = num(draftKm);
     setSavingPrice(true);
     try {
-      await adminSetCarPrice({ data: { adminPhone: user.phone, vehicleId: slide.id, price: value } });
-      setLocalPrice(slide.id, value);
+      await adminSetCarPrice({
+        data: { adminPhone: user.phone, vehicleId: slide.id, price: value, perHour, perKm },
+      });
+      setLocalRate(slide.id, { price: value, perHour, perKm });
       setEditing(false);
     } catch {
       /* keep the editor open so the admin can retry */
@@ -83,6 +92,7 @@ export function HeroCarousel({ vehicles, onDark = false }: Props) {
       setSavingPrice(false);
     }
   };
+
 
   return (
     <section
@@ -167,26 +177,57 @@ export function HeroCarousel({ vehicles, onDark = false }: Props) {
         </p>
 
         {editing ? (
-          <div className="mt-2 flex items-center justify-center gap-2">
-            <Input
-              value={draft}
-              inputMode="numeric"
-              autoFocus
-              className="h-9 w-32 text-center"
-              onChange={(e) => setDraft(e.target.value.replace(/\D/g, "").slice(0, 7))}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") void savePrice();
-                if (e.key === "Escape") setEditing(false);
-              }}
-            />
-            <Button type="button" size="sm" disabled={savingPrice} onClick={() => void savePrice()}>
-              {savingPrice ? "Saving…" : "Save"}
-            </Button>
-            <Button type="button" size="sm" variant="outline" onClick={() => setEditing(false)}>
-              Cancel
-            </Button>
+          <div className="mx-auto mt-3 max-w-md rounded-xl border border-border bg-background p-4 text-left">
+            <p className="text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              Pricing formula · {slide.brand} {slide.name}
+            </p>
+            <p className="mt-1 text-xs font-semibold text-foreground">
+              Total = Hrs × ₹{draftHour || 0} + Kms × ₹{draftKm || 0} + Days × ₹{draft || 0}
+            </p>
+            <div className="mt-3 grid gap-3 sm:grid-cols-3">
+              <label className="block text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                Base / day
+                <Input
+                  value={draft}
+                  inputMode="numeric"
+                  autoFocus
+                  className="mt-1 h-9"
+                  onChange={(e) => setDraft(e.target.value.replace(/\D/g, "").slice(0, 7))}
+                />
+              </label>
+              <label className="block text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                Fixed price / hr
+                <Input
+                  value={draftHour}
+                  inputMode="decimal"
+                  className="mt-1 h-9"
+                  onChange={(e) => setDraftHour(e.target.value.replace(/[^\d.]/g, "").slice(0, 8))}
+                />
+              </label>
+              <label className="block text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                Fixed price / km
+                <Input
+                  value={draftKm}
+                  inputMode="decimal"
+                  className="mt-1 h-9"
+                  onChange={(e) => setDraftKm(e.target.value.replace(/[^\d.]/g, "").slice(0, 8))}
+                />
+              </label>
+            </div>
+            <p className="mt-2 text-[0.65rem] text-muted-foreground">
+              Leave hourly/km blank to auto-derive them (base ÷ 24 and base ÷ 100).
+            </p>
+            <div className="mt-3 flex items-center gap-2">
+              <Button type="button" size="sm" disabled={savingPrice} onClick={() => void savePrice()}>
+                {savingPrice ? "Saving…" : "Save"}
+              </Button>
+              <Button type="button" size="sm" variant="outline" onClick={() => setEditing(false)}>
+                Cancel
+              </Button>
+            </div>
           </div>
         ) : (
+
           <p
             className={`mt-1 flex items-center justify-center gap-1.5 text-sm font-bold tracking-tight ${
               onDark ? "on-dark" : "text-foreground"
@@ -206,9 +247,13 @@ export function HeroCarousel({ vehicles, onDark = false }: Props) {
                 aria-label="Edit price"
                 title="Edit price"
                 onClick={() => {
+                  const r = rateMap[slide.id];
                   setDraft(String(price));
+                  setDraftHour(r?.perHour != null ? String(r.perHour) : String(Math.round((price / 24) * 100) / 100));
+                  setDraftKm(r?.perKm != null ? String(r.perKm) : String(Math.round((price / 100) * 100) / 100));
                   setEditing(true);
                 }}
+
                 className={`ml-1 rounded-full border p-1 transition-opacity hover:opacity-100 ${
                   onDark ? "border-white/40 on-dark opacity-80" : "border-border text-muted-foreground"
                 }`}

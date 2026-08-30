@@ -17,18 +17,24 @@ export type Database = {
       car_prices: {
         Row: {
           created_at: string
+          per_hour: number | null
+          per_km: number | null
           price: number
           updated_at: string
           vehicle_id: string
         }
         Insert: {
           created_at?: string
+          per_hour?: number | null
+          per_km?: number | null
           price: number
           updated_at?: string
           vehicle_id: string
         }
         Update: {
           created_at?: string
+          per_hour?: number | null
+          per_km?: number | null
           price?: number
           updated_at?: string
           vehicle_id?: string
