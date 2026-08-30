@@ -268,6 +268,11 @@ export function HeroCarousel({ vehicles, onDark = false }: Props) {
         </div>
       </div>
 
+      <LoginDialog
+        open={loginOpen}
+        onOpenChange={setLoginOpen}
+        onSignedIn={() => setBookingOpen(true)}
+      />
       <BookingDialog open={bookingOpen} onOpenChange={setBookingOpen} vehicle={slide} />
       <DetailsDialog open={detailsOpen} onOpenChange={setDetailsOpen} vehicle={slide} />
     </section>
