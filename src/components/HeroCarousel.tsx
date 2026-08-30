@@ -167,26 +167,57 @@ export function HeroCarousel({ vehicles, onDark = false }: Props) {
         </p>
 
         {editing ? (
-          <div className="mt-2 flex items-center justify-center gap-2">
-            <Input
-              value={draft}
-              inputMode="numeric"
-              autoFocus
-              className="h-9 w-32 text-center"
-              onChange={(e) => setDraft(e.target.value.replace(/\D/g, "").slice(0, 7))}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") void savePrice();
-                if (e.key === "Escape") setEditing(false);
-              }}
-            />
-            <Button type="button" size="sm" disabled={savingPrice} onClick={() => void savePrice()}>
-              {savingPrice ? "Saving…" : "Save"}
-            </Button>
-            <Button type="button" size="sm" variant="outline" onClick={() => setEditing(false)}>
-              Cancel
-            </Button>
+          <div className="mx-auto mt-3 max-w-md rounded-xl border border-border bg-background p-4 text-left">
+            <p className="text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              Pricing formula · {slide.brand} {slide.name}
+            </p>
+            <p className="mt-1 text-xs font-semibold text-foreground">
+              Total = Hrs × ₹{draftHour || 0} + Kms × ₹{draftKm || 0} + Days × ₹{draft || 0}
+            </p>
+            <div className="mt-3 grid gap-3 sm:grid-cols-3">
+              <label className="block text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                Base / day
+                <Input
+                  value={draft}
+                  inputMode="numeric"
+                  autoFocus
+                  className="mt-1 h-9"
+                  onChange={(e) => setDraft(e.target.value.replace(/\D/g, "").slice(0, 7))}
+                />
+              </label>
+              <label className="block text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                Fixed price / hr
+                <Input
+                  value={draftHour}
+                  inputMode="decimal"
+                  className="mt-1 h-9"
+                  onChange={(e) => setDraftHour(e.target.value.replace(/[^\d.]/g, "").slice(0, 8))}
+                />
+              </label>
+              <label className="block text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                Fixed price / km
+                <Input
+                  value={draftKm}
+                  inputMode="decimal"
+                  className="mt-1 h-9"
+                  onChange={(e) => setDraftKm(e.target.value.replace(/[^\d.]/g, "").slice(0, 8))}
+                />
+              </label>
+            </div>
+            <p className="mt-2 text-[0.65rem] text-muted-foreground">
+              Leave hourly/km blank to auto-derive them (base ÷ 24 and base ÷ 100).
+            </p>
+            <div className="mt-3 flex items-center gap-2">
+              <Button type="button" size="sm" disabled={savingPrice} onClick={() => void savePrice()}>
+                {savingPrice ? "Saving…" : "Save"}
+              </Button>
+              <Button type="button" size="sm" variant="outline" onClick={() => setEditing(false)}>
+                Cancel
+              </Button>
+            </div>
           </div>
         ) : (
+
           <p
             className={`mt-1 flex items-center justify-center gap-1.5 text-sm font-bold tracking-tight ${
               onDark ? "on-dark" : "text-foreground"
