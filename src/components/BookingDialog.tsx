@@ -102,7 +102,7 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
     return diff >= 0 ? Math.max(1, Math.ceil(diff)) : 0;
   }, [plan, pickupAt, returnAt]);
 
-  const base = planBase(basePrice, plan, hours, plan === "km" ? kms : 0, days);
+  const base = planBase(basePrice, plan, hours, plan === "km" ? kms : 0, days, overrides);
   const bill = receipt(base);
 
   const continueToDates = () => {
@@ -183,6 +183,7 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
       <button
         type="button"
         onClick={() => {
+          setOpenPlan((cur) => (cur === key ? null : key));
           setPlan(key);
           setError(null);
         }}
@@ -192,12 +193,13 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
         <ChevronDown
           size={15}
           strokeWidth={2}
-          className={`transition-transform ${plan === key ? "rotate-180" : ""}`}
+          className={`transition-transform ${openPlan === key ? "rotate-180" : ""}`}
         />
       </button>
-      {plan === key ? <div className="space-y-3 border-t border-border px-3 py-3">{children}</div> : null}
+      {openPlan === key ? <div className="space-y-3 border-t border-border px-3 py-3">{children}</div> : null}
     </div>
   );
+
 
   const dateField = (
     label: string,
