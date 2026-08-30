@@ -89,6 +89,14 @@ export function SiteHeader() {
                 <ClipboardList size={14} strokeWidth={1.75} />
                 See status
               </button>
+              <button
+                type="button"
+                onClick={() => setBookingsOpen(true)}
+                className="mt-2 flex w-full items-center gap-2 rounded-md border border-border px-3 py-2 text-xs font-semibold"
+              >
+                <CalendarCheck size={14} strokeWidth={1.75} />
+                My bookings
+              </button>
               {isAdminPhone(user.phone) ? (
                 <Link
                   to="/admin"
