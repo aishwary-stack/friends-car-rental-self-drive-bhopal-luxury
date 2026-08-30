@@ -220,7 +220,7 @@ export function HeroCarousel({ vehicles, onDark = false }: Props) {
         <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
-            onClick={() => setBookingOpen(true)}
+            onClick={() => (user ? setBookingOpen(true) : setLoginOpen(true))}
             className={`btn-primary ${onDark ? "btn-primary-on-dark" : ""}`}
           >
             Rent Now
