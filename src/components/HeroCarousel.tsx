@@ -8,7 +8,7 @@ import { formatPrice, vehicleSpec, type Vehicle } from "@/data/vehicles";
 import { INSTAGRAM_URL, MAPS_URL, WHATSAPP_URL } from "@/lib/links";
 import { useLocalUser } from "@/lib/auth-store";
 import { isAdminPhone } from "@/lib/admin-phones";
-import { setLocalPrice, useCarPrices } from "@/lib/price-store";
+import { setLocalRate, useCarPrices, useCarRates } from "@/lib/price-store";
 import { adminSetCarPrice } from "@/lib/prices.functions";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -33,11 +33,15 @@ export function HeroCarousel({ vehicles, onDark = false }: Props) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
+  const [draftHour, setDraftHour] = useState("");
+  const [draftKm, setDraftKm] = useState("");
   const [savingPrice, setSavingPrice] = useState(false);
   const count = vehicles.length;
   const user = useLocalUser();
   const isAdmin = !!user && isAdminPhone(user.phone);
   const priceMap = useCarPrices();
+  const rateMap = useCarRates();
+
 
   const go = useCallback(
     (next: number) => {
