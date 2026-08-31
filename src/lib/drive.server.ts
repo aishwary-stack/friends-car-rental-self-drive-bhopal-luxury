@@ -156,3 +156,60 @@ export async function deleteDriveFile(pointer: string): Promise<void> {
     console.error("Drive delete failed", err);
   }
 }
+
+/**
+ * One-off maintenance helper: move documents that still sit in the root
+ * "Friends Car — Customer Documents" folder into per-customer subfolders,
+ * using the `<phone>-<name>-<key>-<ts>` naming of the legacy uploads.
+ */
+export async function organiseLegacyDriveFiles(): Promise<{ moved: number; skipped: number }> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: customers } = await supabaseAdmin.from("customers").select("phone, name");
+  const nameByPhone = new Map<string, string>(
+    (customers ?? []).map((c) => [String(c.phone), String(c.name ?? "")]),
+  );
+
+  const root = await findOrCreateFolder(FOLDER_NAME);
+  let moved = 0;
+  let skipped = 0;
+  let pageToken: string | undefined;
+
+  do {
+    const q = encodeURIComponent(`'${root}' in parents and trashed=false`);
+    const res = await ok(
+      await fetch(
+        `${GATEWAY}/drive/v3/files?q=${q}&fields=nextPageToken,files(id,name,mimeType)&pageSize=100${
+          pageToken ? `&pageToken=${pageToken}` : ""
+        }`,
+        { headers: headers() },
+      ),
+      "list",
+    );
+    const page = (await res.json()) as {
+      nextPageToken?: string;
+      files?: { id: string; name: string; mimeType: string }[];
+    };
+    pageToken = page.nextPageToken;
+
+    for (const file of page.files ?? []) {
+      if (file.mimeType === "application/vnd.google-apps.folder") continue;
+      const phone = /^(\d{10})-/.exec(file.name)?.[1];
+      if (!phone) {
+        skipped++;
+        continue;
+      }
+      const label = `${nameByPhone.get(phone) || phone} (${phone})`;
+      const target = await findOrCreateFolder(label.replace(/[\\/]/g, "-").slice(0, 90), root);
+      await ok(
+        await fetch(
+          `${GATEWAY}/drive/v3/files/${file.id}?addParents=${target}&removeParents=${root}&fields=id`,
+          { method: "PATCH", headers: headers({ "Content-Type": "application/json" }), body: "{}" },
+        ),
+        "move",
+      );
+      moved++;
+    }
+  } while (pageToken);
+
+  return { moved, skipped };
+}
