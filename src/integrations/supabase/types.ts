@@ -22,6 +22,10 @@ export type Database = {
           created_by_admin: boolean
           days: number
           deposit: number
+          end_odo: number | null
+          end_odo_photo: string | null
+          end_video: string | null
+          ended_at: string | null
           gst: number
           hours: number
           id: string
@@ -32,6 +36,10 @@ export type Database = {
           pickup: string | null
           plan: string
           ret: string | null
+          start_odo: number | null
+          start_odo_photo: string | null
+          start_video: string | null
+          started_at: string | null
           total: number
           updated_at: string
           vehicle_id: string
@@ -43,6 +51,10 @@ export type Database = {
           created_by_admin?: boolean
           days?: number
           deposit?: number
+          end_odo?: number | null
+          end_odo_photo?: string | null
+          end_video?: string | null
+          ended_at?: string | null
           gst?: number
           hours?: number
           id?: string
@@ -53,6 +65,10 @@ export type Database = {
           pickup?: string | null
           plan?: string
           ret?: string | null
+          start_odo?: number | null
+          start_odo_photo?: string | null
+          start_video?: string | null
+          started_at?: string | null
           total?: number
           updated_at?: string
           vehicle_id?: string
@@ -64,6 +80,10 @@ export type Database = {
           created_by_admin?: boolean
           days?: number
           deposit?: number
+          end_odo?: number | null
+          end_odo_photo?: string | null
+          end_video?: string | null
+          ended_at?: string | null
           gst?: number
           hours?: number
           id?: string
@@ -74,6 +94,10 @@ export type Database = {
           pickup?: string | null
           plan?: string
           ret?: string | null
+          start_odo?: number | null
+          start_odo_photo?: string | null
+          start_video?: string | null
+          started_at?: string | null
           total?: number
           updated_at?: string
           vehicle_id?: string
