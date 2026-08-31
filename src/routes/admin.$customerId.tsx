@@ -4,6 +4,8 @@ import { ArrowLeft, Check, Trash2, X } from "lucide-react";
 import { format } from "date-fns";
 
 import { SiteHeader } from "@/components/SiteHeader";
+import { AdminBookings } from "@/components/AdminBookings";
+
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useLocalUser } from "@/lib/auth-store";
@@ -280,6 +282,9 @@ function AdminCustomerPage() {
                   <p className="text-sm text-muted-foreground">This user has not uploaded any documents yet.</p>
                 ) : null}
               </div>
+
+              <AdminBookings adminPhone={user!.phone} customerPhone={data.phone} customerName={data.name} />
+
             </>
           )}
         </section>

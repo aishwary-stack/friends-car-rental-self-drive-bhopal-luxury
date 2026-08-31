@@ -1,7 +1,10 @@
+import { useEffect, useState } from "react";
 import { format } from "date-fns";
+import { ArrowLeft, ChevronRight, Lock, ShieldCheck } from "lucide-react";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { useBookings } from "@/lib/bookings-store";
+import { DocumentsDialog } from "@/components/DocumentsDialog";
+import { listMyBookings, type BookingDto } from "@/lib/bookings.functions";
 import { inr } from "@/lib/pricing";
 
 type Props = {
@@ -12,42 +15,182 @@ type Props = {
 
 const planLabel = { hour: "Per Hour", day: "Per Day", km: "Per KMs" } as const;
 
+const unit = (b: BookingDto) =>
+  b.plan === "hour" ? `${b.hours} hrs` : b.plan === "day" ? `${b.days} day${b.days === 1 ? "" : "s"}` : `${b.kms} kms`;
+
+function Pill({ tone, children }: { tone: "ok" | "wait"; children: React.ReactNode }) {
+  return (
+    <span
+      className={`rounded-full px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.12em] ${
+        tone === "ok" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+      }`}
+    >
+      {children}
+    </span>
+  );
+}
+
 export function BookingsDialog({ open, onOpenChange, phone }: Props) {
-  const bookings = useBookings(phone);
+  const [bookings, setBookings] = useState<BookingDto[]>([]);
+  const [docsVerified, setDocsVerified] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [selected, setSelected] = useState<BookingDto | null>(null);
+  const [docsOpen, setDocsOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open || !phone) return;
+    setLoading(true);
+    setSelected(null);
+    listMyBookings({ data: { phone } })
+      .then((res) => {
+        setBookings(res.bookings);
+        setDocsVerified(res.docsVerified);
+      })
+      .catch(() => undefined)
+      .finally(() => setLoading(false));
+  }, [open, phone]);
+
+  const detail = selected ? bookings.find((b) => b.id === selected.id) ?? selected : null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85dvh] w-[calc(100vw-1.5rem)] max-w-lg overflow-y-auto overscroll-contain">
         <DialogHeader>
-          <DialogTitle className="text-xl font-extrabold tracking-tight">My bookings</DialogTitle>
+          <DialogTitle className="text-xl font-extrabold tracking-tight">
+            {detail ? "Booking details" : "My bookings"}
+          </DialogTitle>
         </DialogHeader>
 
-        {bookings.length === 0 ? (
+        {detail ? (
+          <div className="space-y-4">
+            <button
+              type="button"
+              onClick={() => setSelected(null)}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground"
+            >
+              <ArrowLeft size={13} strokeWidth={2} /> All bookings
+            </button>
+
+            <div>
+              <p className="text-lg font-extrabold tracking-tight">{detail.carLabel}</p>
+              <p className="text-[0.65rem] uppercase tracking-[0.14em] text-muted-foreground">
+                {planLabel[detail.plan]} · {unit(detail)} · booked {format(new Date(detail.createdAt), "dd MMM yyyy")}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                Doc verification
+              </span>
+              <Pill tone={docsVerified ? "ok" : "wait"}>{docsVerified ? "Verified" : "Pending"}</Pill>
+              <span className="ml-2 text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                Payment
+              </span>
+              <Pill tone={detail.paymentStatus === "paid" ? "ok" : "wait"}>
+                {detail.paymentStatus === "paid" ? "Paid" : "Unpaid"}
+              </Pill>
+            </div>
+
+            <div className="rounded-xl border border-border p-4 text-sm">
+              {detail.pickup ? (
+                <div className="flex justify-between py-1.5">
+                  <span className="text-muted-foreground">Pickup</span>
+                  <span className="font-semibold">{format(new Date(detail.pickup), "dd MMM yyyy, hh:mm a")}</span>
+                </div>
+              ) : null}
+              {detail.ret ? (
+                <div className="flex justify-between py-1.5">
+                  <span className="text-muted-foreground">Return</span>
+                  <span className="font-semibold">{format(new Date(detail.ret), "dd MMM yyyy, hh:mm a")}</span>
+                </div>
+              ) : null}
+              <div className="flex justify-between py-1.5">
+                <span className="text-muted-foreground">Plan price ({unit(detail)})</span>
+                <span className="font-semibold">{inr(detail.base)}</span>
+              </div>
+              <div className="flex justify-between py-1.5">
+                <span className="text-muted-foreground">GST (18%)</span>
+                <span className="font-semibold">{inr(detail.gst)}</span>
+              </div>
+              <div className="flex justify-between py-1.5">
+                <span className="text-muted-foreground">Refundable security deposit</span>
+                <span className="font-semibold">{inr(detail.deposit)}</span>
+              </div>
+              <div className="mt-2 flex justify-between border-t border-border pt-3 text-base font-extrabold">
+                <span>Total</span>
+                <span>{inr(detail.total)}</span>
+              </div>
+            </div>
+
+            {detail.paymentStatus === "paid" ? (
+              <p className="text-xs font-semibold text-muted-foreground">This booking is fully paid.</p>
+            ) : docsVerified ? (
+              <button
+                type="button"
+                className="btn-primary w-full"
+                onClick={() => alert("Payment gateway coming soon.")}
+              >
+                Pay Now · {inr(detail.total)}
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  disabled
+                  className="btn-primary flex w-full cursor-not-allowed items-center justify-center gap-2 opacity-50"
+                >
+                  <Lock size={14} strokeWidth={2} /> Pay Now · {inr(detail.total)}
+                </button>
+                <button
+                  type="button"
+                  className="flex w-full items-center justify-center gap-2 rounded-md border border-foreground px-3 py-2 text-xs font-semibold"
+                  onClick={() => setDocsOpen(true)}
+                >
+                  <ShieldCheck size={14} strokeWidth={2} /> Verify now
+                </button>
+              </>
+            )}
+          </div>
+        ) : loading ? (
+          <p className="py-6 text-sm text-muted-foreground">Loading…</p>
+        ) : bookings.length === 0 ? (
           <p className="py-6 text-sm text-muted-foreground">No bookings yet.</p>
         ) : (
           <ul className="space-y-3">
             {bookings.map((b) => (
-              <li key={b.id} className="rounded-xl border border-border p-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold">{b.carLabel}</p>
-                    <p className="text-[0.65rem] uppercase tracking-[0.14em] text-muted-foreground">
-                      {planLabel[b.plan]} ·{" "}
-                      {b.plan === "hour" ? `${b.hours} hrs` : b.plan === "day" ? `${b.days} days` : `${b.kms} kms`}
-                    </p>
+              <li key={b.id}>
+                <button
+                  type="button"
+                  onClick={() => setSelected(b)}
+                  className="w-full rounded-xl border border-border p-3 text-left hover:bg-muted/50"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold">{b.carLabel}</p>
+                      <p className="text-[0.65rem] uppercase tracking-[0.14em] text-muted-foreground">
+                        {planLabel[b.plan]} · {unit(b)}
+                      </p>
+                    </div>
+                    <span className="flex shrink-0 items-center gap-1 text-sm font-extrabold">
+                      {inr(b.total)}
+                      <ChevronRight size={16} strokeWidth={2} />
+                    </span>
                   </div>
-                  <span className="shrink-0 text-sm font-extrabold">{inr(b.total)}</span>
-                </div>
-                {b.pickup ? (
-                  <p className="mt-2 text-[0.68rem] text-muted-foreground">
-                    Pickup {format(new Date(b.pickup), "dd MMM yyyy, hh:mm a")}
-                    {b.ret ? ` · Return ${format(new Date(b.ret), "dd MMM yyyy, hh:mm a")}` : ""}
-                  </p>
-                ) : null}
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <span className="text-[0.68rem] text-muted-foreground">
+                      {b.pickup ? format(new Date(b.pickup), "dd MMM yyyy, hh:mm a") : format(new Date(b.createdAt), "dd MMM yyyy")}
+                    </span>
+                    <Pill tone={b.paymentStatus === "paid" ? "ok" : "wait"}>
+                      {b.paymentStatus === "paid" ? "Paid" : "Unpaid"}
+                    </Pill>
+                  </div>
+                </button>
               </li>
             ))}
           </ul>
         )}
+
+        <DocumentsDialog open={docsOpen} onOpenChange={setDocsOpen} />
       </DialogContent>
     </Dialog>
   );

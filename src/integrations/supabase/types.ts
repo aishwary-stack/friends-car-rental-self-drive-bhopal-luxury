@@ -14,6 +14,72 @@ export type Database = {
   }
   public: {
     Tables: {
+      bookings: {
+        Row: {
+          base: number
+          car_label: string
+          created_at: string
+          created_by_admin: boolean
+          days: number
+          deposit: number
+          gst: number
+          hours: number
+          id: string
+          kms: number
+          name: string
+          payment_status: string
+          phone: string
+          pickup: string | null
+          plan: string
+          ret: string | null
+          total: number
+          updated_at: string
+          vehicle_id: string
+        }
+        Insert: {
+          base?: number
+          car_label?: string
+          created_at?: string
+          created_by_admin?: boolean
+          days?: number
+          deposit?: number
+          gst?: number
+          hours?: number
+          id?: string
+          kms?: number
+          name?: string
+          payment_status?: string
+          phone: string
+          pickup?: string | null
+          plan?: string
+          ret?: string | null
+          total?: number
+          updated_at?: string
+          vehicle_id?: string
+        }
+        Update: {
+          base?: number
+          car_label?: string
+          created_at?: string
+          created_by_admin?: boolean
+          days?: number
+          deposit?: number
+          gst?: number
+          hours?: number
+          id?: string
+          kms?: number
+          name?: string
+          payment_status?: string
+          phone?: string
+          pickup?: string | null
+          plan?: string
+          ret?: string | null
+          total?: number
+          updated_at?: string
+          vehicle_id?: string
+        }
+        Relationships: []
+      }
       car_prices: {
         Row: {
           created_at: string

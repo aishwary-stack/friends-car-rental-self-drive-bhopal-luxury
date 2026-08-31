@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, MessageCircle } from "lucide-react";
+import { ChevronDown, ChevronRight, Lock, MessageCircle, ShieldCheck } from "lucide-react";
 import { format } from "date-fns";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -8,12 +8,15 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { DocumentsDialog } from "@/components/DocumentsDialog";
 import { vehicles, type Vehicle } from "@/data/vehicles";
 import { useLocalUser } from "@/lib/auth-store";
 import { TERMS_PDF_URL } from "@/lib/links";
 import { useCarPrices, useCarRates } from "@/lib/price-store";
 import { inr, planBase, receipt } from "@/lib/pricing";
+import { createBooking } from "@/lib/bookings.functions";
 import { saveBooking, type BookingPlan } from "@/lib/bookings-store";
+
 
 const BUSINESS_WHATSAPP = "919111555325";
 
@@ -67,6 +70,8 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
   const [customKm, setCustomKm] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
   const [kmHint, setKmHint] = useState(false);
+  const [docsOpen, setDocsOpen] = useState(false);
+
 
   const art = vehicle?.image ?? vehicles[0]?.image;
   const carLabel = vehicle ? `${vehicle.brand} ${vehicle.name}${vehicle.year ? ` ${vehicle.year}` : ""}` : "";
@@ -135,7 +140,7 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
       return;
     }
     setError(null);
-    saveBooking({
+    const record = {
       phone: user?.phone ?? "",
       name: name.trim(),
       carLabel: carLabel || "Friends Car",
@@ -150,9 +155,16 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
       gst: bill.gst,
       deposit: bill.deposit,
       total: bill.total,
-    });
+    };
+    saveBooking(record);
+    if (user?.phone) {
+      void createBooking({ data: { ...record, pickup: record.pickup || null, ret: record.ret || null } }).catch(
+        () => undefined,
+      );
+    }
     setStep("receipt");
   };
+
 
   const planSummary =
     plan === "hour"
@@ -462,9 +474,28 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
                     </p>
                   ) : null}
 
-                  <button type="button" className="btn-primary w-full" onClick={() => alert("Payment gateway coming soon.")}>
+                  <button
+                    type="button"
+                    disabled
+                    aria-disabled="true"
+                    title="Unlocks after your documents are verified"
+                    className="btn-primary flex w-full cursor-not-allowed items-center justify-center gap-2 opacity-50"
+                  >
+                    <Lock size={14} strokeWidth={2} />
                     Pay Now
                   </button>
+                  <button
+                    type="button"
+                    className="flex w-full items-center justify-center gap-2 rounded-md border border-foreground px-3 py-2 text-xs font-semibold"
+                    onClick={() => setDocsOpen(true)}
+                  >
+                    <ShieldCheck size={14} strokeWidth={2} />
+                    Verify now
+                  </button>
+                  <p className="text-[0.65rem] text-muted-foreground">
+                    Payment unlocks once your documents are verified by our team.
+                  </p>
+
                   <button
                     type="button"
                     className="flex w-full items-center justify-center gap-2 rounded-md border border-border px-3 py-2 text-xs font-semibold"
@@ -495,7 +526,9 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
             </div>
           </div>
         </div>
+        <DocumentsDialog open={docsOpen} onOpenChange={setDocsOpen} />
       </DialogContent>
     </Dialog>
+
   );
 }
