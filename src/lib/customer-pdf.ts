@@ -1,6 +1,7 @@
 import { jsPDF } from "jspdf";
 
 import logoUrl from "@/assets/logo-friends-car.png";
+import { docSrc } from "@/lib/doc-url";
 import type { PersonDto } from "@/lib/people-shared";
 
 export type PdfCustomer = {
@@ -131,12 +132,12 @@ async function drawImage(
     });
     return;
   }
-  const { w, h } = await loadSize(file);
+  const { w, h } = await loadSize(resolved);
   const scale = Math.min(boxW / w, (boxH - 4) / h);
   const dw = w * scale;
   const dh = h * scale;
   try {
-    doc.addImage(file, fmt, x + (boxW - dw) / 2, y + 4, dw, dh);
+    doc.addImage(resolved, fmt, x + (boxW - dw) / 2, y + 4, dw, dh);
   } catch {
     /* ignore broken image */
   }
