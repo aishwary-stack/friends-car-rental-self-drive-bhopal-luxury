@@ -472,9 +472,28 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
                     </p>
                   ) : null}
 
-                  <button type="button" className="btn-primary w-full" onClick={() => alert("Payment gateway coming soon.")}>
+                  <button
+                    type="button"
+                    disabled
+                    aria-disabled="true"
+                    title="Unlocks after your documents are verified"
+                    className="btn-primary flex w-full cursor-not-allowed items-center justify-center gap-2 opacity-50"
+                  >
+                    <Lock size={14} strokeWidth={2} />
                     Pay Now
                   </button>
+                  <button
+                    type="button"
+                    className="flex w-full items-center justify-center gap-2 rounded-md border border-foreground px-3 py-2 text-xs font-semibold"
+                    onClick={() => setDocsOpen(true)}
+                  >
+                    <ShieldCheck size={14} strokeWidth={2} />
+                    Verify now
+                  </button>
+                  <p className="text-[0.65rem] text-muted-foreground">
+                    Payment unlocks once your documents are verified by our team.
+                  </p>
+
                   <button
                     type="button"
                     className="flex w-full items-center justify-center gap-2 rounded-md border border-border px-3 py-2 text-xs font-semibold"
