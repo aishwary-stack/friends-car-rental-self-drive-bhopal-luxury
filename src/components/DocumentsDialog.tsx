@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DocThumb } from "@/components/DocThumb";
 import { LiveCapture } from "@/components/LiveCapture";
 import { useLocalUser } from "@/lib/auth-store";
 import {
@@ -106,24 +107,7 @@ function DocCell({
     <div className="flex flex-col gap-2">
       {entry.file ? (
         <div className="flex items-center gap-2">
-          {entry.file.startsWith("data:image") ? (
-            <a href={entry.file} target="_blank" rel="noreferrer">
-              <img
-                src={entry.file}
-                alt={`${row.title} preview`}
-                className="h-14 w-20 rounded-md border border-border object-cover"
-              />
-            </a>
-          ) : (
-            <a
-              href={entry.file}
-              target="_blank"
-              rel="noreferrer"
-              className="rounded-md border border-border px-3 py-2 text-xs font-semibold"
-            >
-              Preview file
-            </a>
-          )}
+          <DocThumb file={entry.file} alt={`${row.title} preview`} />
           {!locked ? (
             <div className="flex flex-col gap-1">
               <button

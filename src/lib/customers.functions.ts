@@ -53,9 +53,7 @@ export const getCustomerPeople = createServerFn({ method: "POST" })
       .order("position", { ascending: true });
     if (error) throw new Error(error.message);
 
-    const mapped = ((people ?? []) as PersonRow[]).map(toPerson);
-    const { resolvePeopleDocs } = await import("@/lib/drive.server");
-    return resolvePeopleDocs(mapped);
+    return ((people ?? []) as PersonRow[]).map(toPerson);
   });
 
 export const saveCustomerPeople = createServerFn({ method: "POST" })
@@ -136,7 +134,8 @@ export const saveCustomerPeople = createServerFn({ method: "POST" })
           // Store the actual document in Google Drive; keep only a pointer in the database.
           file = await uploadDocumentToDrive(
             incoming,
-            `${payload.phone || phone}-${payload.name || "customer"}-${key}-${Date.now()}`,
+            `${payload.name || "customer"}-${key}-${Date.now()}`,
+            `${(data.customerName || phone).toString().trim()} (${phone})`,
           );
         } else if (incoming && !incoming.startsWith(DRIVE_PREFIX) && !incoming.startsWith("http")) {
           file = incoming;

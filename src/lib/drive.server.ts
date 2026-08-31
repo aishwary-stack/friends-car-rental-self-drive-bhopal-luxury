@@ -29,35 +29,50 @@ async function ok(res: Response, what: string) {
   return res;
 }
 
-let folderIdCache: string | null = null;
+const folderIdCache = new Map<string, string>();
 
-async function getFolderId(): Promise<string> {
-  if (folderIdCache) return folderIdCache;
-  const q = encodeURIComponent(
-    `mimeType='application/vnd.google-apps.folder' and name='${FOLDER_NAME.replace(/'/g, "\\'")}' and trashed=false`,
-  );
+async function findOrCreateFolder(name: string, parent?: string): Promise<string> {
+  const cacheKey = `${parent ?? "root"}/${name}`;
+  const cached = folderIdCache.get(cacheKey);
+  if (cached) return cached;
+
+  const clauses = [
+    "mimeType='application/vnd.google-apps.folder'",
+    `name='${name.replace(/'/g, "\\'")}'`,
+    "trashed=false",
+    ...(parent ? [`'${parent}' in parents`] : []),
+  ];
+  const q = encodeURIComponent(clauses.join(" and "));
   const res = await ok(
-    await fetch(`${GATEWAY}/drive/v3/files?q=${q}&fields=files(id,name)&pageSize=1`, {
-      headers: headers(),
-    }),
+    await fetch(`${GATEWAY}/drive/v3/files?q=${q}&fields=files(id,name)&pageSize=1`, { headers: headers() }),
     "folder lookup",
   );
   const found = (await res.json()) as { files?: { id: string }[] };
   if (found.files?.length) {
-    folderIdCache = found.files[0]!.id;
-    return folderIdCache;
+    folderIdCache.set(cacheKey, found.files[0]!.id);
+    return found.files[0]!.id;
   }
   const created = await ok(
     await fetch(`${GATEWAY}/drive/v3/files?fields=id`, {
       method: "POST",
       headers: headers({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ name: FOLDER_NAME, mimeType: "application/vnd.google-apps.folder" }),
+      body: JSON.stringify({
+        name,
+        mimeType: "application/vnd.google-apps.folder",
+        ...(parent ? { parents: [parent] } : {}),
+      }),
     }),
     "folder create",
   );
   const folder = (await created.json()) as { id: string };
-  folderIdCache = folder.id;
-  return folderIdCache;
+  folderIdCache.set(cacheKey, folder.id);
+  return folder.id;
+}
+
+async function getFolderId(customerFolder?: string): Promise<string> {
+  const root = await findOrCreateFolder(FOLDER_NAME);
+  if (!customerFolder) return root;
+  return findOrCreateFolder(customerFolder.replace(/[\\/]/g, "-").slice(0, 90), root);
 }
 
 function parseDataUrl(dataUrl: string): { mime: string; bytes: Uint8Array } {
@@ -72,9 +87,13 @@ function parseDataUrl(dataUrl: string): { mime: string; bytes: Uint8Array } {
 }
 
 /** Upload a data-URL document to Drive; returns a `drive:<fileId>` pointer. */
-export async function uploadDocumentToDrive(dataUrl: string, name: string): Promise<string> {
+export async function uploadDocumentToDrive(
+  dataUrl: string,
+  name: string,
+  customerFolder?: string,
+): Promise<string> {
   const { mime, bytes } = parseDataUrl(dataUrl);
-  const parent = await getFolderId();
+  const parent = await getFolderId(customerFolder);
 
   const boundary = `fc${Math.random().toString(36).slice(2)}`;
   const meta = JSON.stringify({ name, parents: [parent] });
@@ -95,6 +114,14 @@ export async function uploadDocumentToDrive(dataUrl: string, name: string): Prom
   const file = (await res.json()) as { id: string };
   return `${DRIVE_PREFIX}${file.id}`;
 }
+
+/** Stream a Drive file straight through (used by the /api/drive/$id route). */
+export async function fetchDriveFile(fileId: string): Promise<Response> {
+  return fetch(`${GATEWAY}/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
+    headers: headers(),
+  });
+}
+
 
 /** Download a Drive-stored document back into a data URL for viewing / PDFs. */
 export async function fetchDriveDataUrl(pointer: string): Promise<string | null> {
@@ -130,22 +157,59 @@ export async function deleteDriveFile(pointer: string): Promise<void> {
   }
 }
 
-import type { PersonDto } from "@/lib/people-shared";
-
-/** Replace `drive:<id>` pointers with viewable data URLs. */
-export async function resolvePeopleDocs(people: PersonDto[]): Promise<PersonDto[]> {
-  return Promise.all(
-    people.map(async (p) => {
-      const entries = await Promise.all(
-        Object.entries(p.docs).map(async ([key, entry]) => {
-          if (entry.file?.startsWith(DRIVE_PREFIX)) {
-            const file = await fetchDriveDataUrl(entry.file);
-            return [key, { ...entry, file: file ?? undefined }] as const;
-          }
-          return [key, entry] as const;
-        }),
-      );
-      return { ...p, docs: Object.fromEntries(entries) as PersonDto["docs"] };
-    }),
+/**
+ * One-off maintenance helper: move documents that still sit in the root
+ * "Friends Car — Customer Documents" folder into per-customer subfolders,
+ * using the `<phone>-<name>-<key>-<ts>` naming of the legacy uploads.
+ */
+export async function organiseLegacyDriveFiles(): Promise<{ moved: number; skipped: number }> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: customers } = await supabaseAdmin.from("customers").select("phone, name");
+  const nameByPhone = new Map<string, string>(
+    (customers ?? []).map((c) => [String(c.phone), String(c.name ?? "")]),
   );
+
+  const root = await findOrCreateFolder(FOLDER_NAME);
+  let moved = 0;
+  let skipped = 0;
+  let pageToken: string | undefined;
+
+  do {
+    const q = encodeURIComponent(`'${root}' in parents and trashed=false`);
+    const res = await ok(
+      await fetch(
+        `${GATEWAY}/drive/v3/files?q=${q}&fields=nextPageToken,files(id,name,mimeType)&pageSize=100${
+          pageToken ? `&pageToken=${pageToken}` : ""
+        }`,
+        { headers: headers() },
+      ),
+      "list",
+    );
+    const page = (await res.json()) as {
+      nextPageToken?: string;
+      files?: { id: string; name: string; mimeType: string }[];
+    };
+    pageToken = page.nextPageToken;
+
+    for (const file of page.files ?? []) {
+      if (file.mimeType === "application/vnd.google-apps.folder") continue;
+      const phone = /^(\d{10})-/.exec(file.name)?.[1];
+      if (!phone) {
+        skipped++;
+        continue;
+      }
+      const label = `${nameByPhone.get(phone) || phone} (${phone})`;
+      const target = await findOrCreateFolder(label.replace(/[\\/]/g, "-").slice(0, 90), root);
+      await ok(
+        await fetch(
+          `${GATEWAY}/drive/v3/files/${file.id}?addParents=${target}&removeParents=${root}&fields=id`,
+          { method: "PATCH", headers: headers({ "Content-Type": "application/json" }), body: "{}" },
+        ),
+        "move",
+      );
+      moved++;
+    }
+  } while (pageToken);
+
+  return { moved, skipped };
 }
