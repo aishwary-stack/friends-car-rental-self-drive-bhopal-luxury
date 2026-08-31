@@ -29,35 +29,50 @@ async function ok(res: Response, what: string) {
   return res;
 }
 
-let folderIdCache: string | null = null;
+const folderIdCache = new Map<string, string>();
 
-async function getFolderId(): Promise<string> {
-  if (folderIdCache) return folderIdCache;
-  const q = encodeURIComponent(
-    `mimeType='application/vnd.google-apps.folder' and name='${FOLDER_NAME.replace(/'/g, "\\'")}' and trashed=false`,
-  );
+async function findOrCreateFolder(name: string, parent?: string): Promise<string> {
+  const cacheKey = `${parent ?? "root"}/${name}`;
+  const cached = folderIdCache.get(cacheKey);
+  if (cached) return cached;
+
+  const clauses = [
+    "mimeType='application/vnd.google-apps.folder'",
+    `name='${name.replace(/'/g, "\\'")}'`,
+    "trashed=false",
+    ...(parent ? [`'${parent}' in parents`] : []),
+  ];
+  const q = encodeURIComponent(clauses.join(" and "));
   const res = await ok(
-    await fetch(`${GATEWAY}/drive/v3/files?q=${q}&fields=files(id,name)&pageSize=1`, {
-      headers: headers(),
-    }),
+    await fetch(`${GATEWAY}/drive/v3/files?q=${q}&fields=files(id,name)&pageSize=1`, { headers: headers() }),
     "folder lookup",
   );
   const found = (await res.json()) as { files?: { id: string }[] };
   if (found.files?.length) {
-    folderIdCache = found.files[0]!.id;
-    return folderIdCache;
+    folderIdCache.set(cacheKey, found.files[0]!.id);
+    return found.files[0]!.id;
   }
   const created = await ok(
     await fetch(`${GATEWAY}/drive/v3/files?fields=id`, {
       method: "POST",
       headers: headers({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ name: FOLDER_NAME, mimeType: "application/vnd.google-apps.folder" }),
+      body: JSON.stringify({
+        name,
+        mimeType: "application/vnd.google-apps.folder",
+        ...(parent ? { parents: [parent] } : {}),
+      }),
     }),
     "folder create",
   );
   const folder = (await created.json()) as { id: string };
-  folderIdCache = folder.id;
-  return folderIdCache;
+  folderIdCache.set(cacheKey, folder.id);
+  return folder.id;
+}
+
+async function getFolderId(customerFolder?: string): Promise<string> {
+  const root = await findOrCreateFolder(FOLDER_NAME);
+  if (!customerFolder) return root;
+  return findOrCreateFolder(customerFolder.replace(/[\\/]/g, "-").slice(0, 90), root);
 }
 
 function parseDataUrl(dataUrl: string): { mime: string; bytes: Uint8Array } {
@@ -72,9 +87,13 @@ function parseDataUrl(dataUrl: string): { mime: string; bytes: Uint8Array } {
 }
 
 /** Upload a data-URL document to Drive; returns a `drive:<fileId>` pointer. */
-export async function uploadDocumentToDrive(dataUrl: string, name: string): Promise<string> {
+export async function uploadDocumentToDrive(
+  dataUrl: string,
+  name: string,
+  customerFolder?: string,
+): Promise<string> {
   const { mime, bytes } = parseDataUrl(dataUrl);
-  const parent = await getFolderId();
+  const parent = await getFolderId(customerFolder);
 
   const boundary = `fc${Math.random().toString(36).slice(2)}`;
   const meta = JSON.stringify({ name, parents: [parent] });
@@ -95,6 +114,14 @@ export async function uploadDocumentToDrive(dataUrl: string, name: string): Prom
   const file = (await res.json()) as { id: string };
   return `${DRIVE_PREFIX}${file.id}`;
 }
+
+/** Stream a Drive file straight through (used by the /api/drive/$id route). */
+export async function fetchDriveFile(fileId: string): Promise<Response> {
+  return fetch(`${GATEWAY}/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
+    headers: headers(),
+  });
+}
+
 
 /** Download a Drive-stored document back into a data URL for viewing / PDFs. */
 export async function fetchDriveDataUrl(pointer: string): Promise<string | null> {
