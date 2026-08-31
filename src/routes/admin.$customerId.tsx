@@ -1,3 +1,4 @@
+import { DocThumb } from "@/components/DocThumb";
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Check, Trash2, X } from "lucide-react";
@@ -222,27 +223,12 @@ function AdminCustomerPage() {
                                   <p className="mt-0.5 text-[0.68rem] text-muted-foreground">{row.detail}</p>
                                 </td>
                                 <td className="px-4 py-3">
-                                  {entry?.file ? (
-                                    entry.file.startsWith("data:image") ? (
-                                      <button type="button" onClick={() => setViewer(entry.file!)}>
-                                        <img
-                                          src={entry.file}
-                                          alt={`${row.title} uploaded by ${person.name}`}
-                                          className="h-24 w-36 rounded-md border border-border object-cover"
-                                        />
-                                      </button>
-                                    ) : (
-                                      <button
-                                        type="button"
-                                        onClick={() => setViewer(entry.file!)}
-                                        className="rounded-md border border-border px-3 py-2 text-xs font-semibold"
-                                      >
-                                        Open file
-                                      </button>
-                                    )
-                                  ) : (
-                                    <span className="text-xs text-muted-foreground">Not uploaded</span>
-                                  )}
+                                  <DocThumb
+                                    file={entry?.file}
+                                    alt={`${row.title} uploaded by ${person.name}`}
+                                    className="h-24 w-36 rounded-md border border-border object-cover"
+                                    onOpen={setViewer}
+                                  />
                                 </td>
 
                                 <td className="px-4 py-3">
