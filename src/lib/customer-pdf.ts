@@ -120,8 +120,9 @@ async function drawImage(
   doc.setLineWidth(0.3);
   doc.line(x, y + 1, x + boxW, y + 1);
 
-  const fmt = file ? imageFormat(file) : null;
-  if (!file || !fmt) {
+  const resolved = file && !file.startsWith("data:") ? await toDataUrl(docSrc(file)!) : file;
+  const fmt = resolved ? imageFormat(resolved) : null;
+  if (!resolved || !fmt) {
     doc.setFont("helvetica", "italic");
     doc.setFontSize(9);
     doc.setTextColor(150, 150, 155);
