@@ -526,7 +526,9 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
             </div>
           </div>
         </div>
+        <DocumentsDialog open={docsOpen} onOpenChange={setDocsOpen} />
       </DialogContent>
     </Dialog>
+
   );
 }
