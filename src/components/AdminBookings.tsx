@@ -225,7 +225,7 @@ export function AdminBookings({ adminPhone, customerPhone, customerName }: Props
           />
         </div>
         <p className="mt-2 text-[0.68rem] text-muted-foreground">
-          GST (18%) and the ₹3,000 refundable deposit are added automatically to the total.
+          The ₹3,000 refundable deposit is added automatically to the total.
         </p>
         <Button type="button" className="btn-primary mt-3" disabled={busy || !price} onClick={create}>
           Add booking

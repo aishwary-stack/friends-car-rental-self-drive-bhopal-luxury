@@ -30,8 +30,7 @@ export function planBase(
 }
 
 export function receipt(base: number) {
-  const gst = Math.round(base * GST_RATE);
-  return { base, gst, deposit: SECURITY_DEPOSIT, total: base + gst + SECURITY_DEPOSIT };
+  return { base, gst: 0, deposit: SECURITY_DEPOSIT, total: base + SECURITY_DEPOSIT };
 }
 
 export const inr = (n: number) =>

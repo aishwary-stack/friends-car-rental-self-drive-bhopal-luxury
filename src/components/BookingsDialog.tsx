@@ -109,10 +109,6 @@ export function BookingsDialog({ open, onOpenChange, phone }: Props) {
                 <span className="font-semibold">{inr(detail.base)}</span>
               </div>
               <div className="flex justify-between py-1.5">
-                <span className="text-muted-foreground">GST (18%)</span>
-                <span className="font-semibold">{inr(detail.gst)}</span>
-              </div>
-              <div className="flex justify-between py-1.5">
                 <span className="text-muted-foreground">Refundable security deposit</span>
                 <span className="font-semibold">{inr(detail.deposit)}</span>
               </div>
