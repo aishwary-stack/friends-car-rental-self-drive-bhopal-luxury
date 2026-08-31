@@ -4,6 +4,7 @@ import { ArrowLeft, ChevronRight, Lock, ShieldCheck } from "lucide-react";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DocumentsDialog } from "@/components/DocumentsDialog";
+import { TripPanel } from "@/components/TripPanel";
 import { listMyBookings, type BookingDto } from "@/lib/bookings.functions";
 import { inr } from "@/lib/pricing";
 
@@ -119,7 +120,16 @@ export function BookingsDialog({ open, onOpenChange, phone }: Props) {
             </div>
 
             {detail.paymentStatus === "paid" ? (
-              <p className="text-xs font-semibold text-muted-foreground">This booking is fully paid.</p>
+              <>
+                <p className="text-xs font-semibold text-muted-foreground">This booking is fully paid.</p>
+                <TripPanel
+                  booking={detail}
+                  onUpdated={(b) => {
+                    setBookings((prev) => prev.map((x) => (x.id === b.id ? b : x)));
+                    setSelected(b);
+                  }}
+                />
+              </>
             ) : docsVerified ? (
               <button
                 type="button"
