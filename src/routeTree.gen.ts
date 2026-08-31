@@ -13,7 +13,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminCustomerIdRouteImport } from './routes/admin.$customerId'
-import { Route as ApiDriveOrganiseRouteImport } from './routes/api/drive-organise'
 import { Route as CategoryKeyRouteImport } from './routes/category.$key'
 import { Route as ApiDriveIdRouteImport } from './routes/api/drive.$id'
 
@@ -37,11 +36,6 @@ const AdminCustomerIdRoute = AdminCustomerIdRouteImport.update({
   path: '/admin/$customerId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiDriveOrganiseRoute = ApiDriveOrganiseRouteImport.update({
-  id: '/api/drive-organise',
-  path: '/api/drive-organise',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const CategoryKeyRoute = CategoryKeyRouteImport.update({
   id: '/category/$key',
   path: '/category/$key',
@@ -57,7 +51,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/$customerId': typeof AdminCustomerIdRoute
-  '/api/drive-organise': typeof ApiDriveOrganiseRoute
   '/category/$key': typeof CategoryKeyRoute
   '/admin/': typeof AdminIndexRoute
   '/api/drive/$id': typeof ApiDriveIdRoute
@@ -66,7 +59,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/$customerId': typeof AdminCustomerIdRoute
-  '/api/drive-organise': typeof ApiDriveOrganiseRoute
   '/category/$key': typeof CategoryKeyRoute
   '/admin': typeof AdminIndexRoute
   '/api/drive/$id': typeof ApiDriveIdRoute
@@ -76,7 +68,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/$customerId': typeof AdminCustomerIdRoute
-  '/api/drive-organise': typeof ApiDriveOrganiseRoute
   '/category/$key': typeof CategoryKeyRoute
   '/admin/': typeof AdminIndexRoute
   '/api/drive/$id': typeof ApiDriveIdRoute
@@ -87,7 +78,6 @@ export interface FileRouteTypes {
     | '/'
     | '/sitemap.xml'
     | '/admin/$customerId'
-    | '/api/drive-organise'
     | '/category/$key'
     | '/admin/'
     | '/api/drive/$id'
@@ -96,7 +86,6 @@ export interface FileRouteTypes {
     | '/'
     | '/sitemap.xml'
     | '/admin/$customerId'
-    | '/api/drive-organise'
     | '/category/$key'
     | '/admin'
     | '/api/drive/$id'
@@ -105,7 +94,6 @@ export interface FileRouteTypes {
     | '/'
     | '/sitemap.xml'
     | '/admin/$customerId'
-    | '/api/drive-organise'
     | '/category/$key'
     | '/admin/'
     | '/api/drive/$id'
@@ -115,7 +103,6 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   AdminCustomerIdRoute: typeof AdminCustomerIdRoute
-  ApiDriveOrganiseRoute: typeof ApiDriveOrganiseRoute
   CategoryKeyRoute: typeof CategoryKeyRoute
   AdminIndexRoute: typeof AdminIndexRoute
   ApiDriveIdRoute: typeof ApiDriveIdRoute
@@ -151,13 +138,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminCustomerIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/drive-organise': {
-      id: '/api/drive-organise'
-      path: '/api/drive-organise'
-      fullPath: '/api/drive-organise'
-      preLoaderRoute: typeof ApiDriveOrganiseRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/category/$key': {
       id: '/category/$key'
       path: '/category/$key'
@@ -179,7 +159,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   AdminCustomerIdRoute: AdminCustomerIdRoute,
-  ApiDriveOrganiseRoute: ApiDriveOrganiseRoute,
   CategoryKeyRoute: CategoryKeyRoute,
   AdminIndexRoute: AdminIndexRoute,
   ApiDriveIdRoute: ApiDriveIdRoute,
