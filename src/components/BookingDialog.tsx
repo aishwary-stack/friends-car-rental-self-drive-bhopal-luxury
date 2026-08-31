@@ -70,6 +70,8 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
   const [customKm, setCustomKm] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
   const [kmHint, setKmHint] = useState(false);
+  const [docsOpen, setDocsOpen] = useState(false);
+
 
   const art = vehicle?.image ?? vehicles[0]?.image;
   const carLabel = vehicle ? `${vehicle.brand} ${vehicle.name}${vehicle.year ? ` ${vehicle.year}` : ""}` : "";
