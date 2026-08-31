@@ -21,6 +21,14 @@ export type BookingDto = {
   paymentStatus: "unpaid" | "paid";
   createdByAdmin: boolean;
   createdAt: string;
+  startVideo: string | null;
+  startOdoPhoto: string | null;
+  startOdo: number | null;
+  startedAt: string | null;
+  endVideo: string | null;
+  endOdoPhoto: string | null;
+  endOdo: number | null;
+  endedAt: string | null;
 };
 
 type Row = Record<string, unknown>;
@@ -45,11 +53,19 @@ function toBooking(r: Row): BookingDto {
     paymentStatus: (r["payment_status"] as BookingDto["paymentStatus"]) ?? "unpaid",
     createdByAdmin: Boolean(r["created_by_admin"]),
     createdAt: String(r["created_at"] ?? new Date().toISOString()),
+    startVideo: (r["start_video"] as string | null) ?? null,
+    startOdoPhoto: (r["start_odo_photo"] as string | null) ?? null,
+    startOdo: r["start_odo"] === null || r["start_odo"] === undefined ? null : Number(r["start_odo"]),
+    startedAt: (r["started_at"] as string | null) ?? null,
+    endVideo: (r["end_video"] as string | null) ?? null,
+    endOdoPhoto: (r["end_odo_photo"] as string | null) ?? null,
+    endOdo: r["end_odo"] === null || r["end_odo"] === undefined ? null : Number(r["end_odo"]),
+    endedAt: (r["ended_at"] as string | null) ?? null,
   };
 }
 
 const SELECT =
-  "id, phone, name, vehicle_id, car_label, plan, pickup, ret, hours, kms, days, base, gst, deposit, total, payment_status, created_by_admin, created_at";
+  "id, phone, name, vehicle_id, car_label, plan, pickup, ret, hours, kms, days, base, gst, deposit, total, payment_status, created_by_admin, created_at, start_video, start_odo_photo, start_odo, started_at, end_video, end_odo_photo, end_odo, ended_at";
 
 type BookingInput = {
   phone: string;
@@ -204,4 +220,64 @@ export const adminDeleteBooking = createServerFn({ method: "POST" })
     const { error } = await supabaseAdmin.from("bookings").delete().eq("id", data.bookingId);
     if (error) throw new Error(error.message);
     return { ok: true };
+  });
+
+/** Customer-side: start or end a trip with car video, odometer photo + reading. */
+export const saveTripStage = createServerFn({ method: "POST" })
+  .inputValidator(
+    (data: {
+      phone: string;
+      bookingId: string;
+      stage: "start" | "end";
+      video: string;
+      odoPhoto: string;
+      odo: number;
+    }) => data,
+  )
+  .handler(async ({ data }): Promise<BookingDto> => {
+    const phone = requirePhone(data.phone);
+    const stage = data.stage === "end" ? "end" : "start";
+    const odo = Math.max(0, Math.round(Number(data.odo)));
+    if (!Number.isFinite(odo)) throw new Error("Enter a valid odometer reading");
+    if (!data.video?.startsWith("data:") || !data.odoPhoto?.startsWith("data:"))
+      throw new Error("Video and odometer photo are required");
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: existing, error: readErr } = await supabaseAdmin
+      .from("bookings")
+      .select(SELECT)
+      .eq("id", data.bookingId)
+      .eq("phone", phone)
+      .single();
+    if (readErr || !existing) throw new Error("Booking not found");
+    const current = toBooking(existing as Row);
+    if (current.paymentStatus !== "paid") throw new Error("Payment pending");
+    if (stage === "start" && current.startedAt) throw new Error("Journey already started");
+    if (stage === "end") {
+      if (!current.startedAt) throw new Error("Start the journey first");
+      if (current.endedAt) throw new Error("Journey already ended");
+      if (odo < (current.startOdo ?? 0)) throw new Error("Return reading is lower than start reading");
+    }
+
+    const { uploadDocumentToDrive } = await import("@/lib/drive.server");
+    const stamp = Date.now();
+    const [video, odoPhoto] = await Promise.all([
+      uploadDocumentToDrive(data.video, `${phone}-${data.bookingId}-${stage}-video-${stamp}`),
+      uploadDocumentToDrive(data.odoPhoto, `${phone}-${data.bookingId}-${stage}-odometer-${stamp}`),
+    ]);
+
+    const now = new Date().toISOString();
+    const update =
+      stage === "start"
+        ? { start_video: video, start_odo_photo: odoPhoto, start_odo: odo, started_at: now }
+        : { end_video: video, end_odo_photo: odoPhoto, end_odo: odo, ended_at: now };
+
+    const { data: row, error } = await supabaseAdmin
+      .from("bookings")
+      .update(update)
+      .eq("id", data.bookingId)
+      .select(SELECT)
+      .single();
+    if (error) throw new Error(error.message);
+    return toBooking(row as Row);
   });
