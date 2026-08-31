@@ -7,6 +7,7 @@ type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   vehicle?: Vehicle | undefined;
+  onRent?: () => void;
 };
 
 function blurb(v: Vehicle): string {
@@ -28,7 +29,7 @@ function blurb(v: Vehicle): string {
     : `${v.brand} ${v.name} — a dependable pick for your daily self-drive rental needs.`;
 }
 
-export function DetailsDialog({ open, onOpenChange, vehicle }: Props) {
+export function DetailsDialog({ open, onOpenChange, vehicle, onRent }: Props) {
   const priceMap = useCarPrices();
   if (!vehicle) return null;
   const v = vehicle;
@@ -40,12 +41,12 @@ export function DetailsDialog({ open, onOpenChange, vehicle }: Props) {
     { label: "Fuel", value: v.fuel },
     { label: "Transmission", value: v.transmission },
     { label: "Sunroof", value: v.sunroof ? "Yes" : "No" },
-    { label: "Daily rate", value: `${formatPrice(price)} / day` },
+    { label: "Daily rate", value: `${formatPrice(price)} / day / 100 kms` },
   ];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl overflow-hidden p-0 sm:max-w-2xl">
+      <DialogContent className="max-h-[90dvh] w-[calc(100vw-1.5rem)] max-w-2xl overflow-y-auto p-0 sm:max-w-2xl">
         <div className="grid gap-0 md:grid-cols-2">
           <div className="flex items-center justify-center bg-muted p-6">
             <img
@@ -56,7 +57,7 @@ export function DetailsDialog({ open, onOpenChange, vehicle }: Props) {
               className="car-image w-full"
             />
           </div>
-          <div className="p-6">
+          <div className="p-5 sm:p-6">
             <DialogHeader>
               <DialogTitle className="text-2xl font-extrabold tracking-tight">
                 {v.brand} {v.name}
@@ -85,6 +86,12 @@ export function DetailsDialog({ open, onOpenChange, vehicle }: Props) {
                 </div>
               ))}
             </dl>
+
+            {onRent ? (
+              <button type="button" onClick={onRent} className="btn-primary mt-5 w-full">
+                Rent Now
+              </button>
+            ) : null}
           </div>
         </div>
       </DialogContent>
