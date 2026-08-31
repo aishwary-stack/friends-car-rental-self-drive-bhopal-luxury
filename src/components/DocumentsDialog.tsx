@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DocThumb } from "@/components/DocThumb";
 import { LiveCapture } from "@/components/LiveCapture";
 import { useLocalUser } from "@/lib/auth-store";
 import {

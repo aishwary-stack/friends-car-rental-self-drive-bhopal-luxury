@@ -9,10 +9,10 @@ export function DocThumb({
   className,
   onOpen,
 }: {
-  file?: string | null;
+  file?: string | null | undefined;
   alt: string;
-  className?: string;
-  onOpen?: (src: string) => void;
+  className?: string | undefined;
+  onOpen?: ((src: string) => void) | undefined;
 }) {
   const [broken, setBroken] = useState(false);
   const src = docSrc(file);
