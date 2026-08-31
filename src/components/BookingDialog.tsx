@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, MessageCircle } from "lucide-react";
+import { ChevronDown, ChevronRight, Lock, MessageCircle, ShieldCheck } from "lucide-react";
 import { format } from "date-fns";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -8,12 +8,15 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { DocumentsDialog } from "@/components/DocumentsDialog";
 import { vehicles, type Vehicle } from "@/data/vehicles";
 import { useLocalUser } from "@/lib/auth-store";
 import { TERMS_PDF_URL } from "@/lib/links";
 import { useCarPrices, useCarRates } from "@/lib/price-store";
 import { inr, planBase, receipt } from "@/lib/pricing";
+import { createBooking } from "@/lib/bookings.functions";
 import { saveBooking, type BookingPlan } from "@/lib/bookings-store";
+
 
 const BUSINESS_WHATSAPP = "919111555325";
 
