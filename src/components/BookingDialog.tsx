@@ -135,7 +135,7 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
       return;
     }
     setError(null);
-    saveBooking({
+    const record = {
       phone: user?.phone ?? "",
       name: name.trim(),
       carLabel: carLabel || "Friends Car",
@@ -150,9 +150,16 @@ export function BookingDialog({ open, onOpenChange, vehicle }: Props) {
       gst: bill.gst,
       deposit: bill.deposit,
       total: bill.total,
-    });
+    };
+    saveBooking(record);
+    if (user?.phone) {
+      void createBooking({ data: { ...record, pickup: record.pickup || null, ret: record.ret || null } }).catch(
+        () => undefined,
+      );
+    }
     setStep("receipt");
   };
+
 
   const planSummary =
     plan === "hour"
