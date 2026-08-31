@@ -280,6 +280,9 @@ function AdminCustomerPage() {
                   <p className="text-sm text-muted-foreground">This user has not uploaded any documents yet.</p>
                 ) : null}
               </div>
+
+              <AdminBookings adminPhone={user!.phone} customerPhone={data.phone} customerName={data.name} />
+
             </>
           )}
         </section>
