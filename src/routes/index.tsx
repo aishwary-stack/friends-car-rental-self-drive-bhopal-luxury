@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { categories, featuredVehicles, vehicleById } from "@/data/vehicles";
 import bhopalBg from "@/assets/bhopal-bg.jpg.asset.json";
+import bhopalBgMobile from "@/assets/bhopal-bg-mobile.jpg.asset.json";
 
 const SITE = "https://friendscarselfdrivecar.com";
 
