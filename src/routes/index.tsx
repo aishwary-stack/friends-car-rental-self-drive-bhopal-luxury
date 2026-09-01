@@ -94,7 +94,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   return (
-    <main className="relative flex min-h-screen flex-col bg-background">
+    <main className="relative flex min-h-screen flex-col">
       {/* Bhopal background photo — fixed cover, sits behind all content */}
       <div
         aria-hidden
