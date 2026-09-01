@@ -5,6 +5,7 @@ import { HeroCarousel } from "@/components/HeroCarousel";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { categories, featuredVehicles, vehicleById } from "@/data/vehicles";
+import bhopalBg from "@/assets/bhopal-bg.jpg.asset.json";
 
 const SITE = "https://friendscarselfdrivecar.com";
 
