@@ -98,15 +98,15 @@ function Index() {
       {/* Bhopal background photo — fixed cover, sits behind all content */}
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-0 -z-10 bg-cover bg-center bg-no-repeat"
+        className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat"
         style={{ backgroundImage: `url(${bhopalBg.url})` }}
       />
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-0 -z-10"
+        className="pointer-events-none fixed inset-0 z-0"
         style={{ background: "oklch(0.99 0 0 / 0.35)" }}
       />
-      <div className="home-site-card site-card w-full flex-1">
+      <div className="home-site-card site-card relative z-10 w-full flex-1">
         <SiteHeader />
 
         <div className="px-5 pt-6 sm:px-10">
