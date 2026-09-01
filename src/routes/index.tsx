@@ -5,6 +5,7 @@ import { HeroCarousel } from "@/components/HeroCarousel";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { categories, featuredVehicles, vehicleById } from "@/data/vehicles";
+import bhopalBg from "@/assets/bhopal-bg.jpg.asset.json";
 
 const SITE = "https://friendscarselfdrivecar.com";
 
@@ -93,8 +94,19 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   return (
-    <main className="flex min-h-screen flex-col bg-background">
-      <div className="site-card w-full flex-1">
+    <main className="relative flex min-h-screen flex-col bg-background">
+      {/* Bhopal background photo — fixed cover, sits behind all content */}
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 -z-10 bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: `url(${bhopalBg.url})` }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 -z-10"
+        style={{ background: "oklch(0.99 0 0 / 0.78)" }}
+      />
+      <div className="home-site-card site-card w-full flex-1">
         <SiteHeader />
 
         <div className="px-5 pt-6 sm:px-10">
