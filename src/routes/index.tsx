@@ -245,7 +245,9 @@ function Index() {
       </div>
 
 
-      <SiteFooter />
+      <div className="relative z-10">
+        <SiteFooter />
+      </div>
     </main>
   );
 }
