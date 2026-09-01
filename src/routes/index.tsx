@@ -96,10 +96,16 @@ export const Route = createFileRoute("/")({
 function Index() {
   return (
     <main className="relative flex min-h-screen flex-col">
-      {/* Bhopal background photo — fixed cover, sits behind all content */}
+      {/* Bhopal background photo — fixed cover, sits behind all content.
+          Mobile (portrait) image on small screens, desktop image from sm up. */}
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat"
+        className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat sm:hidden"
+        style={{ backgroundImage: `url(${bhopalBgMobile.url})` }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 z-0 hidden bg-cover bg-center bg-no-repeat sm:block"
         style={{ backgroundImage: `url(${bhopalBg.url})` }}
       />
       <div
