@@ -104,7 +104,7 @@ function Index() {
       <div
         aria-hidden
         className="pointer-events-none fixed inset-0 -z-10"
-        style={{ background: "oklch(0.99 0 0 / 0.78)" }}
+        style={{ background: "oklch(0.99 0 0 / 0.35)" }}
       />
       <div className="home-site-card site-card w-full flex-1">
         <SiteHeader />
