@@ -5,6 +5,7 @@ import { HeroCarousel } from "@/components/HeroCarousel";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { categoryByKey, vehiclesByIds } from "@/data/vehicles";
+import { useCity } from "@/lib/city-store";
 
 const SITE = "https://friendscarselfdrivecar.com";
 
@@ -80,7 +81,7 @@ function CategoryPage() {
 
         <div className="px-5 pt-4 sm:px-10">
           <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">
-            {category.label} self drive cars on rent in Bhopal
+            {category.label} self drive cars on rent in {useCity()}
           </h1>
         </div>
 

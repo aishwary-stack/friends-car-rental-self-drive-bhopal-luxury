@@ -7,6 +7,23 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { categories, featuredVehicles, vehicleById } from "@/data/vehicles";
 import bhopalBg from "@/assets/bhopal-bg.jpg.asset.json";
 import bhopalBgMobile from "@/assets/bhopal-bg-mobile.jpg.asset.json";
+import indoreBg from "@/assets/indore-bg.png.asset.json";
+import indoreBgMobile from "@/assets/indore-bg-mobile.png.asset.json";
+import ujjainBg from "@/assets/ujjain-bg.png.asset.json";
+import ujjainBgMobile from "@/assets/ujjain-bg-mobile.png.asset.json";
+import { useCity, type City } from "@/lib/city-store";
+
+const CITY_BACKGROUNDS: Record<City, { desktop: string; mobile: string }> = {
+  Bhopal: { desktop: bhopalBg.url, mobile: bhopalBgMobile.url },
+  Indore: { desktop: indoreBg.url, mobile: indoreBgMobile.url },
+  Ujjain: { desktop: ujjainBg.url, mobile: ujjainBgMobile.url },
+};
+
+const CITY_AREAS: Record<City, string> = {
+  Bhopal: "MP Nagar, Arera Colony, Kolar Road, Hoshangabad Road, Bairagarh and Ayodhya Bypass included",
+  Indore: "Vijay Nagar, Palasia, Rau, AB Road, Rajwada and Airport Road included",
+  Ujjain: "Mahakal Temple area, Nanakheda, Freeganj, Indore Road and Dewas Road included",
+};
 
 const SITE = "https://friendscarselfdrivecar.com";
 
@@ -94,19 +111,21 @@ export const Route = createFileRoute("/")({
 
 
 function Index() {
+  const city = useCity();
+  const bg = CITY_BACKGROUNDS[city];
   return (
     <main className="relative flex min-h-screen flex-col">
-      {/* Bhopal background photo — fixed cover, sits behind all content.
+      {/* City background photo — fixed cover, sits behind all content.
           Mobile (portrait) image on small screens, desktop image from sm up. */}
       <div
         aria-hidden
         className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat sm:hidden"
-        style={{ backgroundImage: `url(${bhopalBgMobile.url})` }}
+        style={{ backgroundImage: `url(${bg.mobile})` }}
       />
       <div
         aria-hidden
         className="pointer-events-none fixed inset-0 z-0 hidden bg-cover bg-center bg-no-repeat sm:block"
-        style={{ backgroundImage: `url(${bhopalBg.url})` }}
+        style={{ backgroundImage: `url(${bg.desktop})` }}
       />
       <div
         aria-hidden
@@ -118,12 +137,12 @@ function Index() {
 
         <div className="px-5 pt-6 sm:px-10">
           <h1 className="text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">
-            Self Drive Car Rental in Bhopal
+            Self Drive Car Rental in {city}
           </h1>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
             Friends Car gives you the keys — no driver, no hourly haggling. Hatchbacks, sedans and SUVs
             in petrol, diesel and CNG, manual or automatic, on daily, weekly and monthly plans across
-            Bhopal with doorstep delivery on request.
+            {" "}{city} with doorstep delivery on request.
           </p>
         </div>
 
@@ -182,15 +201,14 @@ function Index() {
 
         <section className="border-t border-border/70 px-5 py-9 sm:px-10 sm:py-12">
           <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">
-            Why people in Bhopal rent self drive cars from Friends Car
+            Why people in {city} rent self drive cars from Friends Car
           </h2>
           <div className="mt-5 grid gap-6 md:grid-cols-3">
             <div>
               <h3 className="text-sm font-bold tracking-tight">Drive it yourself, on your own plan</h3>
               <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                Book by the day, the week or the month. Pick up from our Lalghati Square office near
-                Bhopal airport, or ask for doorstep delivery anywhere in the city — MP Nagar, Arera
-                Colony, Kolar Road, Hoshangabad Road, Bairagarh and Ayodhya Bypass included.
+                Book by the day, the week or the month. Pick up from our office, or ask for doorstep
+                delivery anywhere in {city} — {CITY_AREAS[city]}.
               </p>
             </div>
             <div>
@@ -212,12 +230,12 @@ function Index() {
           </div>
 
           <h2 className="mt-10 text-xl font-extrabold tracking-tight sm:text-2xl">
-            Self drive car rental in Bhopal — common questions
+            Self drive car rental in {city} — common questions
           </h2>
           <dl className="mt-4 grid gap-5 md:grid-cols-2">
             <div>
               <dt className="text-sm font-bold tracking-tight">
-                What documents do I need to rent a self drive car in Bhopal?
+                What documents do I need to rent a self drive car in {city}?
               </dt>
               <dd className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
                 A valid Indian driving licence, one government photo ID (Aadhaar, Voter ID or
@@ -229,7 +247,7 @@ function Index() {
               <dt className="text-sm font-bold tracking-tight">Where can I pick up the car?</dt>
               <dd className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
                 From our office at Plot No. 9, Golf Link Colony, Lalghati Square, Bhopal (M.P.) 462030 —
-                minutes from Raja Bhoj Airport. Doorstep delivery and pickup across Bhopal can be
+                minutes from Raja Bhoj Airport. Doorstep delivery and pickup across {city} can be
                 arranged on request.
               </dd>
             </div>
@@ -241,7 +259,7 @@ function Index() {
               </dd>
             </div>
             <div>
-              <dt className="text-sm font-bold tracking-tight">Can I take the car outside Bhopal?</dt>
+              <dt className="text-sm font-bold tracking-tight">Can I take the car outside {city}?</dt>
               <dd className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
                 Yes — outstation trips across Madhya Pradesh are allowed. Tell us your route while
                 booking so we can confirm the kilometre plan that suits the trip.
