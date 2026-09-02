@@ -34,7 +34,11 @@ export const adminListCustomers = createServerFn({ method: "POST" })
     if (data.from) query = query.gte("created_at", data.from);
     if (data.to) query = query.lte("created_at", data.to);
 
-    const { data: rows, error } = await query;
+    // Cast: the `city` column is added by a pending migration and is not yet in generated types.
+    const { data: rows, error } = (await query) as unknown as {
+      data: (Record<string, unknown> & { people?: PersonRow[] })[] | null;
+      error: { message: string } | null;
+    };
     if (error) throw new Error(error.message);
 
     const mapped: AdminCustomerRow[] = (rows ?? []).map((c) => {
