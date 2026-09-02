@@ -230,7 +230,7 @@ function AdminPage() {
                 <table className="w-full min-w-[720px] text-left">
                   <thead>
                     <tr className="border-b border-border">
-                      {["Name", "Mobile", "Registered on", "People", "Documents", "Status", "PDF data"].map((h) => (
+                      {["Name", "Mobile", "Registered on", "City", "People", "Documents", "Status", "PDF data"].map((h) => (
                         <th
                           key={h}
                           className="px-4 py-3 text-[0.58rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground"

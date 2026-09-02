@@ -36,7 +36,8 @@ export const adminListCustomers = createServerFn({ method: "POST" })
 
     // Cast: the `city` column is added by a pending migration and is not yet in generated types.
     const { data: rows, error } = (await query) as unknown as {
-      data: (Record<string, unknown> & { people?: PersonRow[] })[] | null;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      data: any[] | null;
       error: { message: string } | null;
     };
     if (error) throw new Error(error.message);
