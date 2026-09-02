@@ -98,7 +98,7 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
     }
     setError(null);
     const digits = phone.replace(/\D/g, "");
-    void registerCustomer({ data: { phone: digits, name: trimmed } }).catch(() => undefined);
+    void registerCustomer({ data: { phone: digits, name: trimmed, city: getCity() } }).catch(() => undefined);
     signInLocal({ name: trimmed, phone: `+91 ${digits}` });
     onOpenChange(false);
     onSignedIn?.();
