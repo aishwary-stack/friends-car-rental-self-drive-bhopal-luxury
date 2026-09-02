@@ -12,7 +12,7 @@ export const registerCustomer = createServerFn({ method: "POST" })
 
     const { data: row, error } = await supabaseAdmin
       .from("customers")
-      .upsert({ phone, name, city }, { onConflict: "phone" })
+      .upsert({ phone, name, city } as never, { onConflict: "phone" })
       .select("id")
       .single();
     if (error) throw new Error(error.message);
