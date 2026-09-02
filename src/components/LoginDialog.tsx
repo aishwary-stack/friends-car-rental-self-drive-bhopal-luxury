@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import logo from "@/assets/logo-friends-car.png";
 import { signInLocal } from "@/lib/auth-store";
 import { lookupCustomer, registerCustomer } from "@/lib/customers.functions";
+import { getCity } from "@/lib/city-store";
 import { sendOtp, verifyOtp } from "@/lib/otp.functions";
 
 type Props = {
