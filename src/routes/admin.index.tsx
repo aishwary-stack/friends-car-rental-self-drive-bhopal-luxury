@@ -230,7 +230,7 @@ function AdminPage() {
                 <table className="w-full min-w-[720px] text-left">
                   <thead>
                     <tr className="border-b border-border">
-                      {["Name", "Mobile", "Registered on", "People", "Documents", "Status", "PDF data"].map((h) => (
+                      {["Name", "Mobile", "Registered on", "City", "People", "Documents", "Status", "PDF data"].map((h) => (
                         <th
                           key={h}
                           className="px-4 py-3 text-[0.58rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground"
@@ -254,6 +254,7 @@ function AdminPage() {
                         </td>
                         <td className="px-4 py-3 text-sm">+91 {r.phone}</td>
                         <td className="px-4 py-3 text-sm">{format(new Date(r.createdAt), "dd MMM yyyy, HH:mm")}</td>
+                        <td className="px-4 py-3 text-sm">{r.city}</td>
                         <td className="px-4 py-3 text-sm">{r.people}</td>
                         <td className="px-4 py-3 text-sm">
                           {r.docsUploaded}/{r.docsTotal || 3}
@@ -285,7 +286,7 @@ function AdminPage() {
                     ))}
                     {!visibleRows.length && !loading ? (
                       <tr>
-                        <td colSpan={7} className="px-4 py-8 text-center text-sm text-muted-foreground">
+                        <td colSpan={8} className="px-4 py-8 text-center text-sm text-muted-foreground">
 
                           No users found for this filter.
                         </td>

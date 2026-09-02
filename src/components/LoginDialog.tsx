@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import logo from "@/assets/logo-friends-car.png";
 import { signInLocal } from "@/lib/auth-store";
 import { lookupCustomer, registerCustomer } from "@/lib/customers.functions";
+import { getCity } from "@/lib/city-store";
 import { sendOtp, verifyOtp } from "@/lib/otp.functions";
 
 type Props = {
@@ -98,7 +99,7 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: Props) {
     }
     setError(null);
     const digits = phone.replace(/\D/g, "");
-    void registerCustomer({ data: { phone: digits, name: trimmed } }).catch(() => undefined);
+    void registerCustomer({ data: { phone: digits, name: trimmed, city: getCity() } }).catch(() => undefined);
     signInLocal({ name: trimmed, phone: `+91 ${digits}` });
     onOpenChange(false);
     onSignedIn?.();

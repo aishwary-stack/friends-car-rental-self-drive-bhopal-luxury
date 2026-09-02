@@ -9,6 +9,7 @@ export type AdminCustomerRow = {
   name: string;
   phone: string;
   createdAt: string;
+  city: string;
   people: number;
   docsUploaded: number;
   docsTotal: number;
@@ -25,7 +26,7 @@ export const adminListCustomers = createServerFn({ method: "POST" })
     let query = supabaseAdmin
       .from("customers")
       .select(
-        "id, name, phone, created_at, customer_contacts(count), people(id, name, is_self, status, position, documents(doc_key, file, status))",
+        "id, name, phone, created_at, city, customer_contacts(count), people(id, name, is_self, status, position, documents(doc_key, file, status))",
       )
       .order("created_at", { ascending: false });
 
@@ -33,7 +34,12 @@ export const adminListCustomers = createServerFn({ method: "POST" })
     if (data.from) query = query.gte("created_at", data.from);
     if (data.to) query = query.lte("created_at", data.to);
 
-    const { data: rows, error } = await query;
+    // Cast: the `city` column is added by a pending migration and is not yet in generated types.
+    const { data: rows, error } = (await query) as unknown as {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      data: any[] | null;
+      error: { message: string } | null;
+    };
     if (error) throw new Error(error.message);
 
     const mapped: AdminCustomerRow[] = (rows ?? []).map((c) => {
@@ -57,6 +63,7 @@ export const adminListCustomers = createServerFn({ method: "POST" })
         name: (c.name as string) || "—",
         phone: c.phone as string,
         createdAt: c.created_at as string,
+        city: ((c as { city?: string | null }).city as string) || "—",
         people: people.length,
         docsUploaded: uploaded,
         docsTotal: people.length * DOC_KEYS.length,

@@ -15,24 +15,25 @@ export function SiteFooter() {
             <img src={logo} alt="Friends Car logo" width={512} height={512} className="h-9 w-9 object-contain" />
             <span className="text-lg font-extrabold tracking-tight">Friends Car</span>
           </div>
-          <p className="mt-3 max-w-xs text-xs leading-relaxed text-muted-foreground">
+          <p className="mt-3 max-w-xs text-xs leading-relaxed text-foreground">
             Friends Car Services (India) Private Limited
             <br />
             Office: Plot No.9, Golf Link Colony, Lalghati Square, Bhopal (M.P.) 462030
           </p>
-          <p className="mt-3 text-[0.68rem] leading-relaxed text-muted-foreground">
-            Self-drive car rentals across Bhopal and Madhya Pradesh — hatchbacks, sedans and SUVs on
-            daily, weekly and monthly plans, with doorstep delivery available on request.
+          <p className="mt-3 text-[0.68rem] leading-relaxed text-foreground">
+            Self-drive car rentals across Bhopal, Indore, Ujjain and Madhya Pradesh — hatchbacks,
+            sedans and SUVs on daily, weekly and monthly plans, with doorstep delivery available on
+            request.
           </p>
         </div>
 
         <div>
-          <p className="text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+          <p className="text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-foreground">
             Browse cars
           </p>
           <ul className="mt-3 space-y-2">
             <li>
-              <Link to="/" className="text-xs font-medium text-muted-foreground hover:text-foreground">
+              <Link to="/" className="text-xs font-medium text-foreground/75 hover:text-foreground">
                 Home
               </Link>
             </li>
@@ -41,7 +42,7 @@ export function SiteFooter() {
                 <Link
                   to="/category/$key"
                   params={{ key: c.key }}
-                  className="text-xs font-medium text-muted-foreground hover:text-foreground"
+                  className="text-xs font-medium text-foreground/75 hover:text-foreground"
                 >
                   {c.label} cars
                 </Link>
@@ -51,10 +52,10 @@ export function SiteFooter() {
         </div>
 
         <div>
-          <p className="text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+          <p className="text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-foreground">
             Good to know
           </p>
-          <ul className="mt-3 space-y-2 text-xs text-muted-foreground">
+          <ul className="mt-3 space-y-2 text-xs text-foreground">
             <li>Valid driving licence &amp; government ID required</li>
             <li>Unlimited-kilometre and limited-kilometre plans</li>
             <li>Refundable security deposit at pickup</li>
@@ -69,10 +70,10 @@ export function SiteFooter() {
         </div>
 
         <div>
-          <p className="text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+          <p className="text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-foreground">
             Get in touch
           </p>
-          <ul className="mt-3 space-y-2 text-xs text-muted-foreground">
+          <ul className="mt-3 space-y-2 text-xs text-foreground">
             <li className="flex items-center gap-2">
               <Phone size={14} strokeWidth={1.75} /> +91 {WHATSAPP_DISPLAY}
             </li>
@@ -94,7 +95,7 @@ export function SiteFooter() {
               target="_blank"
               rel="noreferrer"
               aria-label="Friends Car on Instagram"
-              className="rounded-full border border-border p-2 text-muted-foreground transition-colors hover:text-foreground"
+              className="rounded-full border border-border p-2 text-foreground transition-colors hover:text-foreground"
             >
               <Instagram size={15} strokeWidth={1.75} />
             </a>
@@ -103,7 +104,7 @@ export function SiteFooter() {
               target="_blank"
               rel="noreferrer"
               aria-label="Chat with Friends Car on WhatsApp"
-              className="rounded-full border border-border p-2 text-muted-foreground transition-colors hover:text-foreground"
+              className="rounded-full border border-border p-2 text-foreground transition-colors hover:text-foreground"
             >
               <MessageCircle size={15} strokeWidth={1.75} />
             </a>
@@ -112,7 +113,7 @@ export function SiteFooter() {
               target="_blank"
               rel="noreferrer"
               aria-label="Friends Car location on Google Maps"
-              className="rounded-full border border-border p-2 text-muted-foreground transition-colors hover:text-foreground"
+              className="rounded-full border border-border p-2 text-foreground transition-colors hover:text-foreground"
             >
               <MapPin size={15} strokeWidth={1.75} />
             </a>
@@ -120,7 +121,7 @@ export function SiteFooter() {
         </div>
       </div>
 
-      <div className="mt-9 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-5 text-[0.65rem] text-muted-foreground">
+      <div className="mt-9 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-5 text-[0.65rem] text-foreground">
         <p>© {new Date().getFullYear()} Friends Car Services (India) Private Limited. All rights reserved.</p>
         <a href={TERMS_PDF_URL} target="_blank" rel="noreferrer" className="link-blue">
           Terms &amp; Conditions (PDF)

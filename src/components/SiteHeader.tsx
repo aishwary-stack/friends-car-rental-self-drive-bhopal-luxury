@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, X, User, Upload, LogOut, ClipboardList, ShieldCheck, CalendarCheck } from "lucide-react";
+import { Menu, X, User, Upload, LogOut, ClipboardList, ShieldCheck, CalendarCheck, MapPin, ChevronDown } from "lucide-react";
 import { useState } from "react";
 
 import logo from "@/assets/logo-friends-car.png";
@@ -10,6 +10,7 @@ import { BookingsDialog } from "@/components/BookingsDialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useLocalUser, signOutLocal } from "@/lib/auth-store";
 import { isAdminPhone } from "@/lib/admin-phones";
+import { CITIES, setCity, useCity, type City } from "@/lib/city-store";
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
@@ -18,6 +19,14 @@ export function SiteHeader() {
   const [statusOpen, setStatusOpen] = useState(false);
   const [bookingsOpen, setBookingsOpen] = useState(false);
   const user = useLocalUser();
+  const city = useCity();
+  const [cityOpen, setCityOpen] = useState(false);
+
+  function pickCity(next: City) {
+    setCity(next);
+    setCityOpen(false);
+  }
+
 
 
 
@@ -56,6 +65,47 @@ export function SiteHeader() {
 
 
       <div className="flex shrink-0 items-center justify-end gap-2.5">
+        <Popover open={cityOpen} onOpenChange={setCityOpen}>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              aria-label={`City: ${city}. Change city`}
+              aria-expanded={cityOpen}
+              className="flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.14em]"
+            >
+              <MapPin size={14} strokeWidth={1.75} />
+              {city}
+              <ChevronDown size={12} strokeWidth={1.75} className="text-muted-foreground" />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent align="end" className="w-44 p-2">
+            <p className="px-2 pb-1.5 text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              Select city
+            </p>
+            <div className="flex flex-col gap-1">
+              {CITIES.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => pickCity(c)}
+                  className={`flex items-center gap-2 rounded-md border px-3 py-2 text-left text-xs font-semibold ${
+                    c === city
+                      ? "border-foreground/40 bg-accent"
+                      : "border-border hover:bg-accent"
+                  }`}
+                >
+                  <MapPin size={13} strokeWidth={1.75} />
+                  {c}
+                  {c === city ? (
+                    <span className="ml-auto text-[0.58rem] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+                      Active
+                    </span>
+                  ) : null}
+                </button>
+              ))}
+            </div>
+          </PopoverContent>
+        </Popover>
         {user ? (
           <Popover>
             <PopoverTrigger asChild>
