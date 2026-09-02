@@ -165,6 +165,7 @@ export type Database = {
       }
       customers: {
         Row: {
+          city: string | null
           created_at: string
           id: string
           name: string
@@ -172,6 +173,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          city?: string | null
           created_at?: string
           id?: string
           name?: string
@@ -179,6 +181,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          city?: string | null
           created_at?: string
           id?: string
           name?: string
