@@ -3,15 +3,16 @@ import { createServerFn } from "@tanstack/react-start";
 import { DOC_KEYS, requirePhone, toPerson, type PersonDto, type PersonRow } from "@/lib/people-shared";
 
 export const registerCustomer = createServerFn({ method: "POST" })
-  .inputValidator((data: { phone: string; name: string }) => data)
+  .inputValidator((data: { phone: string; name: string; city?: string }) => data)
   .handler(async ({ data }) => {
     const phone = requirePhone(data.phone);
     const name = String(data.name ?? "").trim().slice(0, 80);
+    const city = ["Bhopal", "Indore", "Ujjain"].includes(String(data.city)) ? String(data.city) : "Bhopal";
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: row, error } = await supabaseAdmin
       .from("customers")
-      .upsert({ phone, name }, { onConflict: "phone" })
+      .upsert({ phone, name, city }, { onConflict: "phone" })
       .select("id")
       .single();
     if (error) throw new Error(error.message);
