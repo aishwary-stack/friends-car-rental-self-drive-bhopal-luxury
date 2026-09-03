@@ -66,8 +66,8 @@ export function AdminLedger({ adminPhone }: { adminPhone: string }) {
   const range = useMemo(() => {
     if (mode === "month" && month) {
       const [yearValue, monthValue] = month.split("-").map(Number);
-      const year = Number.isFinite(yearValue) ? yearValue : new Date().getFullYear();
-      const monthNumber = Number.isFinite(monthValue) ? monthValue : 1;
+      const year = typeof yearValue === "number" && Number.isFinite(yearValue) ? yearValue : new Date().getFullYear();
+      const monthNumber = typeof monthValue === "number" && Number.isFinite(monthValue) ? monthValue : 1;
       const start = new Date(year, monthNumber - 1, 1, 0, 0, 0, 0);
       const end = new Date(year, monthNumber, 0, 23, 59, 59, 999);
       return { start, end };
