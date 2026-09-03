@@ -19,14 +19,20 @@ import {
 import { downloadCustomerPdf, type PdfCustomer } from "@/lib/customer-pdf";
 import { AdminLedger } from "@/components/AdminLedger";
 
-
 export const Route = createFileRoute("/admin/")({
   head: () => ({
     meta: [
       { title: "Admin — Friends Car Registrations" },
-      { name: "description", content: "Internal admin console for Friends Car customer registrations and document verification." },
+      {
+        name: "description",
+        content:
+          "Internal admin console for Friends Car customer registrations and document verification.",
+      },
       { property: "og:title", content: "Admin — Friends Car Registrations" },
-      { property: "og:description", content: "Internal admin console for Friends Car registrations." },
+      {
+        property: "og:description",
+        content: "Internal admin console for Friends Car registrations.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "noindex" },
@@ -94,7 +100,9 @@ function AdminPage() {
     setPdfFor(row.id);
     setError(null);
     try {
-      const detail = await adminGetCustomer({ data: { adminPhone: user.phone, customerId: row.id } });
+      const detail = await adminGetCustomer({
+        data: { adminPhone: user.phone, customerId: row.id },
+      });
       if (!detail) throw new Error("Customer not found");
       await downloadCustomerPdf(detail as PdfCustomer);
     } catch (e) {
@@ -110,11 +118,10 @@ function AdminPage() {
     const digits = q.replace(/\D/g, "");
     return rows.filter(
       (r) =>
-        r.name.toLowerCase().includes(q) || (digits ? r.phone.includes(digits) : r.phone.includes(q)),
+        r.name.toLowerCase().includes(q) ||
+        (digits ? r.phone.includes(digits) : r.phone.includes(q)),
     );
   }, [rows, search]);
-
-
 
   const range = useMemo(() => {
     const start = from ? new Date(from) : undefined;
@@ -167,10 +174,12 @@ function AdminPage() {
           ) : (
             <>
               <div className="mt-6 flex flex-wrap items-center gap-2">
-                {([
-                  { key: "users", label: "Registrations" },
-                  { key: "ledger", label: "Payment ledger" },
-                ] as const).map((t) => (
+                {(
+                  [
+                    { key: "users", label: "Registrations" },
+                    { key: "ledger", label: "Payment ledger" },
+                  ] as const
+                ).map((t) => (
                   <button
                     key={t.key}
                     type="button"
@@ -191,140 +200,158 @@ function AdminPage() {
                   <AdminLedger adminPhone={user?.phone ?? ""} />
                 </div>
               ) : (
-              <>
-              <div className="mt-6 relative max-w-sm">
-                <Search
-                  size={15}
-                  strokeWidth={1.75}
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-                />
-                <input
-                  type="search"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search by name or mobile number"
-                  aria-label="Search users"
-                  className="w-full rounded-md border border-border bg-background py-2 pl-9 pr-3 text-sm outline-none focus:border-foreground"
-                />
-              </div>
+                <>
+                  <div className="mt-6 relative max-w-sm">
+                    <Search
+                      size={15}
+                      strokeWidth={1.75}
+                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                    />
+                    <input
+                      type="search"
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      placeholder="Search by name or mobile number"
+                      aria-label="Search users"
+                      className="w-full rounded-md border border-border bg-background py-2 pl-9 pr-3 text-sm outline-none focus:border-foreground"
+                    />
+                  </div>
 
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                {FILTERS.map((f) => (
-                  <button
-                    key={f.key}
-                    type="button"
-                    onClick={() => setFilter(f.key)}
-                    className={`rounded-full border px-4 py-2 text-[0.65rem] font-semibold uppercase tracking-[0.12em] ${
-                      filter === f.key
-                        ? "border-foreground bg-foreground text-background"
-                        : "border-border text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    {f.label}
-                  </button>
-                ))}
-              </div>
-
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                <span className="text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                  Registered between
-                </span>
-                <DatePick value={from} onChange={setFrom} label="From date" />
-                <DatePick value={to} onChange={setTo} label="To date" />
-                {from || to ? (
-                  <button
-                    type="button"
-                    className="text-[0.65rem] font-semibold text-muted-foreground underline"
-                    onClick={() => {
-                      setFrom(undefined);
-                      setTo(undefined);
-                    }}
-                  >
-                    Clear
-                  </button>
-                ) : null}
-                <button
-                  type="button"
-                  onClick={load}
-                  className="ml-auto inline-flex items-center gap-1 text-[0.65rem] font-semibold text-muted-foreground hover:text-foreground"
-                >
-                  <RefreshCw size={13} strokeWidth={1.75} /> Refresh
-                </button>
-              </div>
-
-              {error ? <p className="mt-4 text-xs font-semibold text-destructive">{error}</p> : null}
-
-              <div className="mt-6 overflow-x-auto rounded-xl border border-border">
-                <table className="w-full min-w-[720px] text-left">
-                  <thead>
-                    <tr className="border-b border-border">
-                      {["Name", "Mobile", "Registered on", "City", "People", "Documents", "Status", "PDF data"].map((h) => (
-                        <th
-                          key={h}
-                          className="px-4 py-3 text-[0.58rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground"
-                        >
-                          {h}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {visibleRows.map((r) => (
-                      <tr key={r.id} className="border-b border-border/70 last:border-0 hover:bg-muted/50">
-                        <td className="px-4 py-3">
-                          <Link
-                            to="/admin/$customerId"
-                            params={{ customerId: r.id }}
-                            className="text-sm font-semibold underline-offset-4 hover:underline"
-                          >
-                            {r.name}
-                          </Link>
-                        </td>
-                        <td className="px-4 py-3 text-sm">+91 {r.phone}</td>
-                        <td className="px-4 py-3 text-sm">{format(new Date(r.createdAt), "dd MMM yyyy, HH:mm")}</td>
-                        <td className="px-4 py-3 text-sm">{r.city}</td>
-                        <td className="px-4 py-3 text-sm">{r.people}</td>
-                        <td className="px-4 py-3 text-sm">
-                          {r.docsUploaded}/{r.docsTotal || 3}
-                        </td>
-                        <td className="px-4 py-3">
-                          <span className="rounded-full bg-muted px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.12em]">
-                            {STATE_LABEL[r.state]}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3">
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            className="h-8 gap-1 px-2 text-[0.7rem]"
-                            disabled={r.state !== "verified" || pdfFor === r.id}
-                            title={
-                              r.state === "verified"
-                                ? "Download auto-filled customer PDF"
-                                : "Available once the customer's documents are verified"
-                            }
-                            onClick={() => makePdf(r)}
-                          >
-                            <FileDown size={13} strokeWidth={1.75} />
-                            {pdfFor === r.id ? "Building…" : "PDF"}
-                          </Button>
-                        </td>
-                      </tr>
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    {FILTERS.map((f) => (
+                      <button
+                        key={f.key}
+                        type="button"
+                        onClick={() => setFilter(f.key)}
+                        className={`rounded-full border px-4 py-2 text-[0.65rem] font-semibold uppercase tracking-[0.12em] ${
+                          filter === f.key
+                            ? "border-foreground bg-foreground text-background"
+                            : "border-border text-muted-foreground hover:text-foreground"
+                        }`}
+                      >
+                        {f.label}
+                      </button>
                     ))}
-                    {!visibleRows.length && !loading ? (
-                      <tr>
-                        <td colSpan={8} className="px-4 py-8 text-center text-sm text-muted-foreground">
+                  </div>
 
-                          No users found for this filter.
-                        </td>
-                      </tr>
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <span className="text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                      Registered between
+                    </span>
+                    <DatePick value={from} onChange={setFrom} label="From date" />
+                    <DatePick value={to} onChange={setTo} label="To date" />
+                    {from || to ? (
+                      <button
+                        type="button"
+                        className="text-[0.65rem] font-semibold text-muted-foreground underline"
+                        onClick={() => {
+                          setFrom(undefined);
+                          setTo(undefined);
+                        }}
+                      >
+                        Clear
+                      </button>
                     ) : null}
-                  </tbody>
-                </table>
-              </div>
-              {loading ? <p className="mt-3 text-xs text-muted-foreground">Loading…</p> : null}
-              </>
+                    <button
+                      type="button"
+                      onClick={load}
+                      className="ml-auto inline-flex items-center gap-1 text-[0.65rem] font-semibold text-muted-foreground hover:text-foreground"
+                    >
+                      <RefreshCw size={13} strokeWidth={1.75} /> Refresh
+                    </button>
+                  </div>
+
+                  {error ? (
+                    <p className="mt-4 text-xs font-semibold text-destructive">{error}</p>
+                  ) : null}
+
+                  <div className="mt-6 overflow-x-auto rounded-xl border border-border">
+                    <table className="w-full min-w-[720px] text-left">
+                      <thead>
+                        <tr className="border-b border-border">
+                          {[
+                            "Name",
+                            "Mobile",
+                            "Registered on",
+                            "City",
+                            "People",
+                            "Documents",
+                            "Status",
+                            "PDF data",
+                          ].map((h) => (
+                            <th
+                              key={h}
+                              className="px-4 py-3 text-[0.58rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground"
+                            >
+                              {h}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {visibleRows.map((r) => (
+                          <tr
+                            key={r.id}
+                            className="border-b border-border/70 last:border-0 hover:bg-muted/50"
+                          >
+                            <td className="px-4 py-3">
+                              <Link
+                                to="/admin/$customerId"
+                                params={{ customerId: r.id }}
+                                className="text-sm font-semibold underline-offset-4 hover:underline"
+                              >
+                                {r.name}
+                              </Link>
+                            </td>
+                            <td className="px-4 py-3 text-sm">+91 {r.phone}</td>
+                            <td className="px-4 py-3 text-sm">
+                              {format(new Date(r.createdAt), "dd MMM yyyy, HH:mm")}
+                            </td>
+                            <td className="px-4 py-3 text-sm">{r.city}</td>
+                            <td className="px-4 py-3 text-sm">{r.people}</td>
+                            <td className="px-4 py-3 text-sm">
+                              {r.docsUploaded}/{r.docsTotal || 3}
+                            </td>
+                            <td className="px-4 py-3">
+                              <span className="rounded-full bg-muted px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.12em]">
+                                {STATE_LABEL[r.state]}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3">
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                className="h-8 gap-1 px-2 text-[0.7rem]"
+                                disabled={r.state !== "verified" || pdfFor === r.id}
+                                title={
+                                  r.state === "verified"
+                                    ? "Download auto-filled customer PDF"
+                                    : "Available once the customer's documents are verified"
+                                }
+                                onClick={() => makePdf(r)}
+                              >
+                                <FileDown size={13} strokeWidth={1.75} />
+                                {pdfFor === r.id ? "Building…" : "PDF"}
+                              </Button>
+                            </td>
+                          </tr>
+                        ))}
+                        {!visibleRows.length && !loading ? (
+                          <tr>
+                            <td
+                              colSpan={8}
+                              className="px-4 py-8 text-center text-sm text-muted-foreground"
+                            >
+                              No users found for this filter.
+                            </td>
+                          </tr>
+                        ) : null}
+                      </tbody>
+                    </table>
+                  </div>
+                  {loading ? <p className="mt-3 text-xs text-muted-foreground">Loading…</p> : null}
+                </>
               )}
             </>
           )}

@@ -57,7 +57,8 @@ function toBooking(r: Row): BookingDto {
     createdAt: String(r["created_at"] ?? new Date().toISOString()),
     startVideo: (r["start_video"] as string | null) ?? null,
     startOdoPhoto: (r["start_odo_photo"] as string | null) ?? null,
-    startOdo: r["start_odo"] === null || r["start_odo"] === undefined ? null : Number(r["start_odo"]),
+    startOdo:
+      r["start_odo"] === null || r["start_odo"] === undefined ? null : Number(r["start_odo"]),
     startedAt: (r["started_at"] as string | null) ?? null,
     endVideo: (r["end_video"] as string | null) ?? null,
     endOdoPhoto: (r["end_odo_photo"] as string | null) ?? null,
@@ -90,7 +91,9 @@ function payload(data: BookingInput, phone: string, createdByAdmin: boolean) {
   const int = (v: unknown) => Math.max(0, Math.round(Number(v ?? 0) || 0));
   return {
     phone,
-    name: String(data.name ?? "").trim().slice(0, 80),
+    name: String(data.name ?? "")
+      .trim()
+      .slice(0, 80),
     vehicle_id: String(data.vehicleId ?? "").slice(0, 60),
     car_label: String(data.carLabel ?? "").slice(0, 120),
     plan: data.plan === "hour" || data.plan === "km" ? data.plan : "day",
@@ -130,7 +133,11 @@ export const listMyBookings = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const [{ data: rows }, { data: customer }] = await Promise.all([
-      supabaseAdmin.from("bookings").select(SELECT).eq("phone", phone).order("created_at", { ascending: false }),
+      supabaseAdmin
+        .from("bookings")
+        .select(SELECT)
+        .eq("phone", phone)
+        .order("created_at", { ascending: false }),
       supabaseAdmin.from("customers").select("id").eq("phone", phone).maybeSingle(),
     ]);
 
@@ -140,7 +147,8 @@ export const listMyBookings = createServerFn({ method: "POST" })
         .from("people")
         .select("status")
         .eq("customer_id", customer.id);
-      docsVerified = Boolean(people?.length) && (people ?? []).every((p) => p.status === "approved");
+      docsVerified =
+        Boolean(people?.length) && (people ?? []).every((p) => p.status === "approved");
     }
 
     return { bookings: ((rows ?? []) as Row[]).map(toBooking), docsVerified };
@@ -182,7 +190,9 @@ export const adminSetBookingTotal = createServerFn({ method: "POST" })
 
 /** Admin: mark a booking paid / unpaid. */
 export const adminSetBookingPayment = createServerFn({ method: "POST" })
-  .inputValidator((data: { adminPhone: string; bookingId: string; status: "paid" | "unpaid" }) => data)
+  .inputValidator(
+    (data: { adminPhone: string; bookingId: string; status: "paid" | "unpaid" }) => data,
+  )
   .handler(async ({ data }): Promise<BookingDto> => {
     assertAdmin(data.adminPhone);
     const status = data.status === "paid" ? "paid" : "unpaid";
@@ -258,7 +268,8 @@ export const saveTripStage = createServerFn({ method: "POST" })
     if (stage === "end") {
       if (!current.startedAt) throw new Error("Start the journey first");
       if (current.endedAt) throw new Error("Journey already ended");
-      if (odo < (current.startOdo ?? 0)) throw new Error("Return reading is lower than start reading");
+      if (odo < (current.startOdo ?? 0))
+        throw new Error("Return reading is lower than start reading");
     }
 
     const { uploadDocumentToDrive } = await import("@/lib/drive.server");

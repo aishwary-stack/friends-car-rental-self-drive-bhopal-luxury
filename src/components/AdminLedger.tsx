@@ -6,7 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { adminPaymentLedger, adminSetBookingExtra, type BookingDto } from "@/lib/bookings.functions";
+import {
+  adminPaymentLedger,
+  adminSetBookingExtra,
+  type BookingDto,
+} from "@/lib/bookings.functions";
 import { inr, SECURITY_DEPOSIT } from "@/lib/pricing";
 
 const planLabel = { hour: "Per hour", day: "Per day", km: "Per km" } as const;
@@ -43,7 +47,10 @@ const monthOptions = () => {
   const now = new Date();
   for (let i = 0; i < 18; i++) {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    out.push({ value: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`, label: format(d, "MMM yyyy") });
+    out.push({
+      value: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`,
+      label: format(d, "MMM yyyy"),
+    });
   }
   return out;
 };
@@ -66,8 +73,12 @@ export function AdminLedger({ adminPhone }: { adminPhone: string }) {
   const range = useMemo(() => {
     if (mode === "month" && month) {
       const [yearValue, monthValue] = month.split("-").map(Number);
-      const year = typeof yearValue === "number" && Number.isFinite(yearValue) ? yearValue : new Date().getFullYear();
-      const monthNumber = typeof monthValue === "number" && Number.isFinite(monthValue) ? monthValue : 1;
+      const year =
+        typeof yearValue === "number" && Number.isFinite(yearValue)
+          ? yearValue
+          : new Date().getFullYear();
+      const monthNumber =
+        typeof monthValue === "number" && Number.isFinite(monthValue) ? monthValue : 1;
       const start = new Date(year, monthNumber - 1, 1, 0, 0, 0, 0);
       const end = new Date(year, monthNumber, 0, 23, 59, 59, 999);
       return { start, end };
@@ -104,7 +115,9 @@ export function AdminLedger({ adminPhone }: { adminPhone: string }) {
     if (!Number.isFinite(value) || value < 0) return;
     setBusy(true);
     try {
-      await adminSetBookingExtra({ data: { adminPhone, bookingId: b.id, additionalCost: Math.round(value) } });
+      await adminSetBookingExtra({
+        data: { adminPhone, bookingId: b.id, additionalCost: Math.round(value) },
+      });
       setDrafts((d) => {
         const next = { ...d };
         delete next[b.id];
@@ -141,7 +154,11 @@ export function AdminLedger({ adminPhone }: { adminPhone: string }) {
           b.pickup ? format(new Date(b.pickup), "dd MMM yyyy, hh:mm a") : "—",
           b.carLabel,
           planLabel[b.plan],
-          b.plan === "hour" ? `${b.hours} hrs` : b.plan === "day" ? `${b.days} days` : `${b.kms} kms`,
+          b.plan === "hour"
+            ? `${b.hours} hrs`
+            : b.plan === "day"
+              ? `${b.days} days`
+              : `${b.kms} kms`,
           b.total,
           b.additionalCost,
           refund(b),
@@ -227,7 +244,14 @@ export function AdminLedger({ adminPhone }: { adminPhone: string }) {
           <RefreshCw size={13} strokeWidth={1.75} /> Refresh
         </button>
 
-        <Button type="button" size="sm" variant="outline" className="ml-auto h-8 gap-1" onClick={exportCsv} disabled={!rows.length}>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="ml-auto h-8 gap-1"
+          onClick={exportCsv}
+          disabled={!rows.length}
+        >
           <Download size={13} strokeWidth={1.75} /> Export CSV
         </Button>
       </div>
@@ -248,7 +272,10 @@ export function AdminLedger({ adminPhone }: { adminPhone: string }) {
                 "Additional cost",
                 "Refunded security",
               ].map((h) => (
-                <th key={h} className="px-4 py-3 text-[0.58rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                <th
+                  key={h}
+                  className="px-4 py-3 text-[0.58rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground"
+                >
                   {h}
                 </th>
               ))}
@@ -265,7 +292,11 @@ export function AdminLedger({ adminPhone }: { adminPhone: string }) {
                 <td className="px-4 py-3 text-sm">{b.carLabel}</td>
                 <td className="px-4 py-3 text-sm">
                   {planLabel[b.plan]} ·{" "}
-                  {b.plan === "hour" ? `${b.hours} hrs` : b.plan === "day" ? `${b.days} days` : `${b.kms} kms`}
+                  {b.plan === "hour"
+                    ? `${b.hours} hrs`
+                    : b.plan === "day"
+                      ? `${b.days} days`
+                      : `${b.kms} kms`}
                 </td>
                 <td className="px-4 py-3 text-sm font-extrabold">{inr(b.total)}</td>
                 <td className="px-4 py-3">
@@ -303,7 +334,10 @@ export function AdminLedger({ adminPhone }: { adminPhone: string }) {
           {rows.length ? (
             <tfoot>
               <tr className="border-t border-border bg-muted/40">
-                <td className="px-4 py-3 text-[0.6rem] font-semibold uppercase tracking-[0.14em]" colSpan={5}>
+                <td
+                  className="px-4 py-3 text-[0.6rem] font-semibold uppercase tracking-[0.14em]"
+                  colSpan={5}
+                >
                   Totals ({rows.length} paid bookings)
                 </td>
                 <td className="px-4 py-3 text-sm font-extrabold">{inr(totals.paid)}</td>
