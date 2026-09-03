@@ -258,8 +258,87 @@ export function AdminLedger({ adminPhone }: { adminPhone: string }) {
 
       {error ? <p className="mt-4 text-xs font-semibold text-destructive">{error}</p> : null}
 
-      <div className="mt-5 overflow-x-auto rounded-xl border border-border">
+      {/* Mobile card list */}
+      <div className="mt-5 space-y-3 md:hidden">
+        {rows.map((b) => (
+          <div key={b.id} className="rounded-xl border border-border p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="truncate text-base font-semibold">{b.name || "—"}</p>
+                <p className="text-sm text-muted-foreground">+91 {b.phone}</p>
+              </div>
+              <p className="shrink-0 text-base font-extrabold">{inr(b.total)}</p>
+            </div>
+            <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
+              <div>
+                <dt className="text-muted-foreground">Pickup</dt>
+                <dd className="font-medium">
+                  {b.pickup ? format(new Date(b.pickup), "dd MMM yyyy, hh:mm a") : "—"}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Car</dt>
+                <dd className="font-medium">{b.carLabel}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Plan</dt>
+                <dd className="font-medium">
+                  {planLabel[b.plan]} ·{" "}
+                  {b.plan === "hour"
+                    ? `${b.hours} hrs`
+                    : b.plan === "day"
+                      ? `${b.days} days`
+                      : `${b.kms} kms`}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Refunded security</dt>
+                <dd className="font-semibold">{inr(refund(b))}</dd>
+              </div>
+            </dl>
+            <div className="mt-3 flex items-center gap-2">
+              <span className="text-xs text-muted-foreground">Additional cost</span>
+              <Input
+                type="number"
+                inputMode="numeric"
+                className="h-9 flex-1"
+                value={drafts[b.id] ?? String(b.additionalCost)}
+                onChange={(e) => setDrafts((d) => ({ ...d, [b.id]: e.target.value }))}
+              />
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                aria-label="Save additional cost"
+                className="h-9 w-9 shrink-0 p-0"
+                disabled={busy}
+                onClick={() => saveExtra(b)}
+              >
+                <Check size={14} strokeWidth={2} />
+              </Button>
+            </div>
+          </div>
+        ))}
+        {!rows.length && !loading ? (
+          <p className="rounded-xl border border-border px-4 py-8 text-center text-sm text-muted-foreground">
+            No paid bookings for this period.
+          </p>
+        ) : null}
+        {rows.length ? (
+          <div className="rounded-xl border border-border bg-muted/40 p-4 text-xs font-semibold">
+            <p className="uppercase tracking-[0.14em] text-muted-foreground">
+              Totals ({rows.length} paid)
+            </p>
+            <p className="mt-2">Paid {inr(totals.paid)}</p>
+            <p>Additional {inr(totals.extra)}</p>
+            <p>Refunds {inr(totals.refund)}</p>
+          </div>
+        ) : null}
+      </div>
+
+      <div className="mt-5 hidden overflow-x-auto rounded-xl border border-border md:block">
         <table className="w-full min-w-[980px] text-left">
+
           <thead>
             <tr className="border-b border-border">
               {[
