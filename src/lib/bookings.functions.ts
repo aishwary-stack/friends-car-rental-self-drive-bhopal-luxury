@@ -18,6 +18,7 @@ export type BookingDto = {
   gst: number;
   deposit: number;
   total: number;
+  additionalCost: number;
   paymentStatus: "unpaid" | "paid";
   createdByAdmin: boolean;
   createdAt: string;
@@ -50,6 +51,7 @@ function toBooking(r: Row): BookingDto {
     gst: Number(r["gst"] ?? 0),
     deposit: Number(r["deposit"] ?? 0),
     total: Number(r["total"] ?? 0),
+    additionalCost: Number(r["additional_cost"] ?? 0),
     paymentStatus: (r["payment_status"] as BookingDto["paymentStatus"]) ?? "unpaid",
     createdByAdmin: Boolean(r["created_by_admin"]),
     createdAt: String(r["created_at"] ?? new Date().toISOString()),
@@ -65,7 +67,7 @@ function toBooking(r: Row): BookingDto {
 }
 
 const SELECT =
-  "id, phone, name, vehicle_id, car_label, plan, pickup, ret, hours, kms, days, base, gst, deposit, total, payment_status, created_by_admin, created_at, start_video, start_odo_photo, start_odo, started_at, end_video, end_odo_photo, end_odo, ended_at";
+  "id, phone, name, vehicle_id, car_label, plan, pickup, ret, hours, kms, days, base, gst, deposit, total, additional_cost, payment_status, created_by_admin, created_at, start_video, start_odo_photo, start_odo, started_at, end_video, end_odo_photo, end_odo, ended_at";
 
 type BookingInput = {
   phone: string;
@@ -281,4 +283,40 @@ export const saveTripStage = createServerFn({ method: "POST" })
       .single();
     if (error) throw new Error(error.message);
     return toBooking(row as Row);
+  });
+
+/** Admin: record additional cost (damage / extra time) on a booking. */
+export const adminSetBookingExtra = createServerFn({ method: "POST" })
+  .inputValidator((data: { adminPhone: string; bookingId: string; additionalCost: number }) => data)
+  .handler(async ({ data }): Promise<BookingDto> => {
+    assertAdmin(data.adminPhone);
+    const additional = Math.max(0, Math.round(Number(data.additionalCost)));
+    if (!Number.isFinite(additional)) throw new Error("Invalid amount");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: row, error } = await supabaseAdmin
+      .from("bookings")
+      .update({ additional_cost: additional } as never)
+      .eq("id", data.bookingId)
+      .select(SELECT)
+      .single();
+    if (error) throw new Error(error.message);
+    return toBooking(row as Row);
+  });
+
+/** Admin: payment ledger — only bookings that are paid. */
+export const adminPaymentLedger = createServerFn({ method: "POST" })
+  .inputValidator((data: { adminPhone: string; from?: string; to?: string }) => data)
+  .handler(async ({ data }): Promise<BookingDto[]> => {
+    assertAdmin(data.adminPhone);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let q = supabaseAdmin
+      .from("bookings")
+      .select(SELECT)
+      .eq("payment_status", "paid")
+      .order("created_at", { ascending: false });
+    if (data.from) q = q.gte("created_at", data.from);
+    if (data.to) q = q.lte("created_at", data.to);
+    const { data: rows, error } = await q;
+    if (error) throw new Error(error.message);
+    return ((rows ?? []) as Row[]).map(toBooking);
   });
