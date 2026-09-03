@@ -265,8 +265,70 @@ function AdminPage() {
                     <p className="mt-4 text-xs font-semibold text-destructive">{error}</p>
                   ) : null}
 
-                  <div className="mt-6 overflow-x-auto rounded-xl border border-border">
+                  {/* Mobile card list */}
+                  <div className="mt-6 space-y-3 md:hidden">
+                    {visibleRows.map((r) => (
+                      <div key={r.id} className="rounded-xl border border-border p-4">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <Link
+                              to="/admin/$customerId"
+                              params={{ customerId: r.id }}
+                              className="block truncate text-base font-semibold underline-offset-4 hover:underline"
+                            >
+                              {r.name}
+                            </Link>
+                            <p className="text-sm text-muted-foreground">+91 {r.phone}</p>
+                          </div>
+                          <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.12em]">
+                            {STATE_LABEL[r.state]}
+                          </span>
+                        </div>
+                        <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
+                          <div>
+                            <dt className="text-muted-foreground">Registered</dt>
+                            <dd className="font-medium">
+                              {format(new Date(r.createdAt), "dd MMM yyyy, HH:mm")}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-muted-foreground">City</dt>
+                            <dd className="font-medium">{r.city}</dd>
+                          </div>
+                          <div>
+                            <dt className="text-muted-foreground">People</dt>
+                            <dd className="font-medium">{r.people}</dd>
+                          </div>
+                          <div>
+                            <dt className="text-muted-foreground">Documents</dt>
+                            <dd className="font-medium">
+                              {r.docsUploaded}/{r.docsTotal || 3}
+                            </dd>
+                          </div>
+                        </dl>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="mt-3 h-9 w-full gap-1 text-xs"
+                          disabled={r.state !== "verified" || pdfFor === r.id}
+                          onClick={() => makePdf(r)}
+                        >
+                          <FileDown size={13} strokeWidth={1.75} />
+                          {pdfFor === r.id ? "Building…" : "Download PDF data"}
+                        </Button>
+                      </div>
+                    ))}
+                    {!visibleRows.length && !loading ? (
+                      <p className="rounded-xl border border-border px-4 py-8 text-center text-sm text-muted-foreground">
+                        No users found for this filter.
+                      </p>
+                    ) : null}
+                  </div>
+
+                  <div className="mt-6 hidden overflow-x-auto rounded-xl border border-border md:block">
                     <table className="w-full min-w-[720px] text-left">
+
                       <thead>
                         <tr className="border-b border-border">
                           {[
