@@ -17,6 +17,7 @@ import {
   type AdminFilter,
 } from "@/lib/admin.functions";
 import { downloadCustomerPdf, type PdfCustomer } from "@/lib/customer-pdf";
+import { AdminLedger } from "@/components/AdminLedger";
 
 
 export const Route = createFileRoute("/admin/")({
@@ -86,6 +87,7 @@ function AdminPage() {
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [pdfFor, setPdfFor] = useState<string | null>(null);
+  const [tab, setTab] = useState<"users" | "ledger">("users");
 
   const makePdf = async (row: AdminCustomerRow) => {
     if (!user) return;
@@ -164,6 +166,32 @@ function AdminPage() {
             </div>
           ) : (
             <>
+              <div className="mt-6 flex flex-wrap items-center gap-2">
+                {([
+                  { key: "users", label: "Registrations" },
+                  { key: "ledger", label: "Payment ledger" },
+                ] as const).map((t) => (
+                  <button
+                    key={t.key}
+                    type="button"
+                    onClick={() => setTab(t.key)}
+                    className={`rounded-full border px-4 py-2 text-[0.65rem] font-semibold uppercase tracking-[0.12em] ${
+                      tab === t.key
+                        ? "border-foreground bg-foreground text-background"
+                        : "border-border text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+
+              {tab === "ledger" ? (
+                <div className="mt-6">
+                  <AdminLedger adminPhone={user!.phone} />
+                </div>
+              ) : (
+              <>
               <div className="mt-6 relative max-w-sm">
                 <Search
                   size={15}
@@ -296,7 +324,8 @@ function AdminPage() {
                 </table>
               </div>
               {loading ? <p className="mt-3 text-xs text-muted-foreground">Loading…</p> : null}
-
+              </>
+              )}
             </>
           )}
         </section>
