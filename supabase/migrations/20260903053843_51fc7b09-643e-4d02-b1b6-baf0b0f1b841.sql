@@ -1,0 +1,1 @@
+ALTER TABLE public.bookings ADD COLUMN IF NOT EXISTS additional_cost integer NOT NULL DEFAULT 0;

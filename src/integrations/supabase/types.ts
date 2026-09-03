@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       bookings: {
         Row: {
+          additional_cost: number
           base: number
           car_label: string
           created_at: string
@@ -45,6 +46,7 @@ export type Database = {
           vehicle_id: string
         }
         Insert: {
+          additional_cost?: number
           base?: number
           car_label?: string
           created_at?: string
@@ -74,6 +76,7 @@ export type Database = {
           vehicle_id?: string
         }
         Update: {
+          additional_cost?: number
           base?: number
           car_label?: string
           created_at?: string

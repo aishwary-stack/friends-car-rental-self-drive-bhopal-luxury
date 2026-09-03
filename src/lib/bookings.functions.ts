@@ -18,6 +18,7 @@ export type BookingDto = {
   gst: number;
   deposit: number;
   total: number;
+  additionalCost: number;
   paymentStatus: "unpaid" | "paid";
   createdByAdmin: boolean;
   createdAt: string;
@@ -50,12 +51,14 @@ function toBooking(r: Row): BookingDto {
     gst: Number(r["gst"] ?? 0),
     deposit: Number(r["deposit"] ?? 0),
     total: Number(r["total"] ?? 0),
+    additionalCost: Number(r["additional_cost"] ?? 0),
     paymentStatus: (r["payment_status"] as BookingDto["paymentStatus"]) ?? "unpaid",
     createdByAdmin: Boolean(r["created_by_admin"]),
     createdAt: String(r["created_at"] ?? new Date().toISOString()),
     startVideo: (r["start_video"] as string | null) ?? null,
     startOdoPhoto: (r["start_odo_photo"] as string | null) ?? null,
-    startOdo: r["start_odo"] === null || r["start_odo"] === undefined ? null : Number(r["start_odo"]),
+    startOdo:
+      r["start_odo"] === null || r["start_odo"] === undefined ? null : Number(r["start_odo"]),
     startedAt: (r["started_at"] as string | null) ?? null,
     endVideo: (r["end_video"] as string | null) ?? null,
     endOdoPhoto: (r["end_odo_photo"] as string | null) ?? null,
@@ -65,7 +68,7 @@ function toBooking(r: Row): BookingDto {
 }
 
 const SELECT =
-  "id, phone, name, vehicle_id, car_label, plan, pickup, ret, hours, kms, days, base, gst, deposit, total, payment_status, created_by_admin, created_at, start_video, start_odo_photo, start_odo, started_at, end_video, end_odo_photo, end_odo, ended_at";
+  "id, phone, name, vehicle_id, car_label, plan, pickup, ret, hours, kms, days, base, gst, deposit, total, additional_cost, payment_status, created_by_admin, created_at, start_video, start_odo_photo, start_odo, started_at, end_video, end_odo_photo, end_odo, ended_at";
 
 type BookingInput = {
   phone: string;
@@ -88,7 +91,9 @@ function payload(data: BookingInput, phone: string, createdByAdmin: boolean) {
   const int = (v: unknown) => Math.max(0, Math.round(Number(v ?? 0) || 0));
   return {
     phone,
-    name: String(data.name ?? "").trim().slice(0, 80),
+    name: String(data.name ?? "")
+      .trim()
+      .slice(0, 80),
     vehicle_id: String(data.vehicleId ?? "").slice(0, 60),
     car_label: String(data.carLabel ?? "").slice(0, 120),
     plan: data.plan === "hour" || data.plan === "km" ? data.plan : "day",
@@ -128,7 +133,11 @@ export const listMyBookings = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const [{ data: rows }, { data: customer }] = await Promise.all([
-      supabaseAdmin.from("bookings").select(SELECT).eq("phone", phone).order("created_at", { ascending: false }),
+      supabaseAdmin
+        .from("bookings")
+        .select(SELECT)
+        .eq("phone", phone)
+        .order("created_at", { ascending: false }),
       supabaseAdmin.from("customers").select("id").eq("phone", phone).maybeSingle(),
     ]);
 
@@ -138,7 +147,8 @@ export const listMyBookings = createServerFn({ method: "POST" })
         .from("people")
         .select("status")
         .eq("customer_id", customer.id);
-      docsVerified = Boolean(people?.length) && (people ?? []).every((p) => p.status === "approved");
+      docsVerified =
+        Boolean(people?.length) && (people ?? []).every((p) => p.status === "approved");
     }
 
     return { bookings: ((rows ?? []) as Row[]).map(toBooking), docsVerified };
@@ -180,7 +190,9 @@ export const adminSetBookingTotal = createServerFn({ method: "POST" })
 
 /** Admin: mark a booking paid / unpaid. */
 export const adminSetBookingPayment = createServerFn({ method: "POST" })
-  .inputValidator((data: { adminPhone: string; bookingId: string; status: "paid" | "unpaid" }) => data)
+  .inputValidator(
+    (data: { adminPhone: string; bookingId: string; status: "paid" | "unpaid" }) => data,
+  )
   .handler(async ({ data }): Promise<BookingDto> => {
     assertAdmin(data.adminPhone);
     const status = data.status === "paid" ? "paid" : "unpaid";
@@ -256,7 +268,8 @@ export const saveTripStage = createServerFn({ method: "POST" })
     if (stage === "end") {
       if (!current.startedAt) throw new Error("Start the journey first");
       if (current.endedAt) throw new Error("Journey already ended");
-      if (odo < (current.startOdo ?? 0)) throw new Error("Return reading is lower than start reading");
+      if (odo < (current.startOdo ?? 0))
+        throw new Error("Return reading is lower than start reading");
     }
 
     const { uploadDocumentToDrive } = await import("@/lib/drive.server");
@@ -281,4 +294,40 @@ export const saveTripStage = createServerFn({ method: "POST" })
       .single();
     if (error) throw new Error(error.message);
     return toBooking(row as Row);
+  });
+
+/** Admin: record additional cost (damage / extra time) on a booking. */
+export const adminSetBookingExtra = createServerFn({ method: "POST" })
+  .inputValidator((data: { adminPhone: string; bookingId: string; additionalCost: number }) => data)
+  .handler(async ({ data }): Promise<BookingDto> => {
+    assertAdmin(data.adminPhone);
+    const additional = Math.max(0, Math.round(Number(data.additionalCost)));
+    if (!Number.isFinite(additional)) throw new Error("Invalid amount");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: row, error } = await supabaseAdmin
+      .from("bookings")
+      .update({ additional_cost: additional } as never)
+      .eq("id", data.bookingId)
+      .select(SELECT)
+      .single();
+    if (error) throw new Error(error.message);
+    return toBooking(row as Row);
+  });
+
+/** Admin: payment ledger — only bookings that are paid. */
+export const adminPaymentLedger = createServerFn({ method: "POST" })
+  .inputValidator((data: { adminPhone: string; from?: string; to?: string }) => data)
+  .handler(async ({ data }): Promise<BookingDto[]> => {
+    assertAdmin(data.adminPhone);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let q = supabaseAdmin
+      .from("bookings")
+      .select(SELECT)
+      .eq("payment_status", "paid")
+      .order("created_at", { ascending: false });
+    if (data.from) q = q.gte("pickup", data.from);
+    if (data.to) q = q.lte("pickup", data.to);
+    const { data: rows, error } = await q;
+    if (error) throw new Error(error.message);
+    return ((rows ?? []) as Row[]).map(toBooking);
   });
