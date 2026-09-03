@@ -32,7 +32,7 @@ export function SiteHeader() {
 
 
   return (
-    <header className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border/70 px-5 py-4 sm:px-10 sm:py-6 md:grid-cols-[auto_1fr_auto]">
+    <header className="relative grid min-h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-border/70 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-10 sm:py-6 sm:pb-6 md:grid-cols-[auto_1fr_auto]">
       <Link to="/" className="flex min-w-0 items-center gap-2">
         <img
           src={logo}
@@ -71,10 +71,10 @@ export function SiteHeader() {
               type="button"
               aria-label={`City: ${city}. Change city`}
               aria-expanded={cityOpen}
-              className="flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.14em]"
+              className="flex min-h-10 items-center gap-1 rounded-full border border-border px-2 py-1.5 text-[0.6rem] font-semibold uppercase tracking-[0.1em] sm:gap-1.5 sm:px-2.5 sm:text-[0.65rem] sm:tracking-[0.14em]"
             >
               <MapPin size={14} strokeWidth={1.75} />
-              {city}
+              <span>{city}</span>
               <ChevronDown size={12} strokeWidth={1.75} className="text-muted-foreground" />
             </button>
           </PopoverTrigger>
@@ -111,7 +111,7 @@ export function SiteHeader() {
             <PopoverTrigger asChild>
               <button
                 type="button"
-                className="flex items-center gap-2 rounded-full border border-border px-3 py-1.5 text-left"
+                className="flex min-h-10 items-center gap-2 rounded-full border border-border px-2.5 py-1.5 text-left sm:px-3"
               >
                 <User size={16} strokeWidth={1.75} />
                 <span className="hidden min-w-0 flex-col leading-tight sm:flex">
@@ -170,10 +170,10 @@ export function SiteHeader() {
           <button
             type="button"
             onClick={() => setLoginOpen(true)}
-            className="flex items-center gap-2 rounded-full border border-border px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em]"
+            className="flex min-h-10 items-center gap-2 rounded-full border border-border px-2.5 py-1.5 text-xs font-semibold uppercase tracking-[0.1em] sm:px-3 sm:tracking-[0.14em]"
           >
             <User size={16} strokeWidth={1.75} />
-            Login
+            <span className="hidden sm:inline">Login</span>
           </button>
         )}
         <button
@@ -181,7 +181,7 @@ export function SiteHeader() {
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
-          className="md:hidden"
+          className="grid min-h-10 min-w-10 place-items-center rounded-full border border-transparent md:hidden"
         >
           {open ? <X size={18} strokeWidth={1.5} /> : <Menu size={18} strokeWidth={1.5} />}
         </button>
@@ -195,7 +195,7 @@ export function SiteHeader() {
 
       {open ? (
         <nav className="col-span-full border-t border-border/70 pt-3 md:hidden">
-          <ul className="flex flex-col gap-3">
+          <ul className="flex flex-col gap-1.5 pb-1">
             <li>
               <Link to="/" className="nav-link" onClick={() => setOpen(false)}>
                 Home
