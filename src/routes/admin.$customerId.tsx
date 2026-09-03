@@ -153,22 +153,24 @@ function AdminCustomerPage() {
               <div className="mt-8 space-y-6">
                 {data.people.map((person, i) => (
                   <div key={person.id} className="rounded-xl border border-border">
-                    <div className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3">
-                      <span className="text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                        {person.isSelf ? "Lead Traveller" : `Passenger ${i}`}
-                      </span>
-                      <span className="text-sm font-semibold">{person.name || "Unnamed"}</span>
-                      {person.phone ? (
-                        <span className="text-xs text-muted-foreground">
-                          +91 {person.phone} {person.phoneVerified ? "· verified" : "· unverified"}
+                    <div className="border-b border-border px-4 py-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                          {person.isSelf ? "Lead Traveller" : `Passenger ${i}`}
                         </span>
-                      ) : null}
-                      <StatusPill status={person.status} />
-                      <div className="ml-auto flex gap-2">
+                        <span className="min-w-0 truncate text-sm font-semibold">{person.name || "Unnamed"}</span>
+                        {person.phone ? (
+                          <span className="text-xs text-muted-foreground">
+                            +91 {person.phone} {person.phoneVerified ? "· verified" : "· unverified"}
+                          </span>
+                        ) : null}
+                        <StatusPill status={person.status} />
+                      </div>
+                      <div className="mt-3 flex flex-wrap gap-2 sm:ml-auto sm:mt-2 sm:justify-end">
                         <Button
                           type="button"
                           size="sm"
-                          className="btn-primary gap-1"
+                          className="btn-primary min-h-9 flex-1 gap-1 sm:flex-none"
                           disabled={busy}
                           onClick={() => setStatus(person.id, "approved")}
                         >
@@ -178,7 +180,7 @@ function AdminCustomerPage() {
                           type="button"
                           size="sm"
                           variant="outline"
-                          className="gap-1"
+                          className="min-h-9 flex-1 gap-1 sm:flex-none"
                           disabled={busy}
                           onClick={() => setStatus(person.id, "rejected")}
                         >
@@ -190,7 +192,7 @@ function AdminCustomerPage() {
                           variant="outline"
                           aria-label="Delete passenger"
                           title="Delete passenger"
-                          className="h-8 w-8 p-0 text-destructive hover:bg-destructive hover:text-destructive-foreground"
+                          className="h-9 w-9 shrink-0 p-0 text-destructive hover:bg-destructive hover:text-destructive-foreground"
                           disabled={busy}
                           onClick={() => removePerson(person.id, person.name)}
                         >
