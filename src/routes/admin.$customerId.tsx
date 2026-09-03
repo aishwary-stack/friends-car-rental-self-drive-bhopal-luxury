@@ -11,14 +11,23 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useLocalUser } from "@/lib/auth-store";
 import { isAdminPhone } from "@/lib/admin-phones";
-import { adminGetCustomer, adminSetPersonStatus, adminSetDocStatus, adminDeletePerson } from "@/lib/admin.functions";
+import {
+  adminGetCustomer,
+  adminSetPersonStatus,
+  adminSetDocStatus,
+  adminDeletePerson,
+} from "@/lib/admin.functions";
 import type { PersonDto, StatusDto } from "@/lib/people-shared";
 
 export const Route = createFileRoute("/admin/$customerId")({
   head: () => ({
     meta: [
       { title: "Customer documents — Friends Car Admin" },
-      { name: "description", content: "Review uploaded verification documents and approve or deny a Friends Car booking." },
+      {
+        name: "description",
+        content:
+          "Review uploaded verification documents and approve or deny a Friends Car booking.",
+      },
       { property: "og:title", content: "Customer documents — Friends Car Admin" },
       { property: "og:description", content: "Review and verify customer documents." },
       { property: "og:type", content: "website" },
@@ -37,7 +46,11 @@ type CustomerDetail = {
   people: PersonDto[];
 };
 
-type RowDef = { key: "id" | "id_back" | "licence" | "live" | "occupation"; title: string; detail: string };
+type RowDef = {
+  key: "id" | "id_back" | "licence" | "live" | "occupation";
+  title: string;
+  detail: string;
+};
 
 const SELF_ROWS: RowDef[] = [
   { key: "id", title: "Verification ID — Front", detail: "Aadhaar / Voter ID / Passport (front)" },
@@ -59,7 +72,9 @@ function StatusPill({ status }: { status: StatusDto }) {
     rejected: "bg-destructive text-destructive-foreground",
   };
   return (
-    <span className={`rounded-full px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.12em] ${map[status]}`}>
+    <span
+      className={`rounded-full px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.12em] ${map[status]}`}
+    >
       {status}
     </span>
   );
@@ -112,10 +127,10 @@ function AdminCustomerPage() {
     }
   };
 
-
   const removePerson = async (personId: string, name: string) => {
     if (!user) return;
-    if (!window.confirm(`Delete ${name || "this passenger"}? This removes their documents too.`)) return;
+    if (!window.confirm(`Delete ${name || "this passenger"}? This removes their documents too.`))
+      return;
     setBusy(true);
     try {
       await adminDeletePerson({ data: { adminPhone: user.phone, personId } });
@@ -133,22 +148,30 @@ function AdminCustomerPage() {
         <SiteHeader />
 
         <section className="px-5 py-9 sm:px-10 sm:py-12">
-          <Link to="/admin" className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground">
+          <Link
+            to="/admin"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground"
+          >
             <ArrowLeft size={14} strokeWidth={1.75} /> Back to all users
           </Link>
 
           {!isAdmin ? (
-            <p className="mt-6 text-sm text-muted-foreground">Sign in with an admin number to view this page.</p>
+            <p className="mt-6 text-sm text-muted-foreground">
+              Sign in with an admin number to view this page.
+            </p>
           ) : !data ? (
             <p className="mt-6 text-sm text-muted-foreground">{error ?? "Loading…"}</p>
           ) : (
             <>
               <h1 className="mt-4 text-3xl font-extrabold tracking-tight">{data.name}</h1>
               <p className="text-sm text-muted-foreground">
-                +91 {data.phone} · registered {format(new Date(data.createdAt), "dd MMM yyyy, HH:mm")}
+                +91 {data.phone} · registered{" "}
+                {format(new Date(data.createdAt), "dd MMM yyyy, HH:mm")}
               </p>
 
-              {error ? <p className="mt-4 text-xs font-semibold text-destructive">{error}</p> : null}
+              {error ? (
+                <p className="mt-4 text-xs font-semibold text-destructive">{error}</p>
+              ) : null}
 
               <div className="mt-8 space-y-6">
                 {data.people.map((person, i) => (
@@ -158,10 +181,13 @@ function AdminCustomerPage() {
                         <span className="text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                           {person.isSelf ? "Lead Traveller" : `Passenger ${i}`}
                         </span>
-                        <span className="min-w-0 truncate text-sm font-semibold">{person.name || "Unnamed"}</span>
+                        <span className="min-w-0 truncate text-sm font-semibold">
+                          {person.name || "Unnamed"}
+                        </span>
                         {person.phone ? (
                           <span className="text-xs text-muted-foreground">
-                            +91 {person.phone} {person.phoneVerified ? "· verified" : "· unverified"}
+                            +91 {person.phone}{" "}
+                            {person.phoneVerified ? "· verified" : "· unverified"}
                           </span>
                         ) : null}
                         <StatusPill status={person.status} />
@@ -174,7 +200,8 @@ function AdminCustomerPage() {
                           disabled={busy}
                           onClick={() => setStatus(person.id, "approved")}
                         >
-                          <Check size={14} strokeWidth={2} /> {person.isSelf ? "Approve Lead Traveller" : "Approve Passenger"}
+                          <Check size={14} strokeWidth={2} />{" "}
+                          {person.isSelf ? "Approve Lead Traveller" : "Approve Passenger"}
                         </Button>
                         <Button
                           type="button"
@@ -219,10 +246,15 @@ function AdminCustomerPage() {
                           {(person.isSelf ? SELF_ROWS : PASSENGER_ROWS).map((row) => {
                             const entry = person.docs[row.key];
                             return (
-                              <tr key={row.key} className="border-b border-border/70 last:border-0 align-top">
+                              <tr
+                                key={row.key}
+                                className="border-b border-border/70 last:border-0 align-top"
+                              >
                                 <td className="px-4 py-3">
                                   <p className="text-sm font-semibold">{row.title}</p>
-                                  <p className="mt-0.5 text-[0.68rem] text-muted-foreground">{row.detail}</p>
+                                  <p className="mt-0.5 text-[0.68rem] text-muted-foreground">
+                                    {row.detail}
+                                  </p>
                                 </td>
                                 <td className="px-4 py-3">
                                   <DocThumb
@@ -257,7 +289,6 @@ function AdminCustomerPage() {
                                     </Button>
                                   </div>
                                 </td>
-
                               </tr>
                             );
                           })}
@@ -267,12 +298,17 @@ function AdminCustomerPage() {
                   </div>
                 ))}
                 {!data.people.length ? (
-                  <p className="text-sm text-muted-foreground">This user has not uploaded any documents yet.</p>
+                  <p className="text-sm text-muted-foreground">
+                    This user has not uploaded any documents yet.
+                  </p>
                 ) : null}
               </div>
 
-              <AdminBookings adminPhone={user!.phone} customerPhone={data.phone} customerName={data.name} />
-
+              <AdminBookings
+                adminPhone={user!.phone}
+                customerPhone={data.phone}
+                customerName={data.name}
+              />
             </>
           )}
         </section>
@@ -283,14 +319,21 @@ function AdminCustomerPage() {
               <DialogTitle>Document preview</DialogTitle>
             </DialogHeader>
             {viewer?.startsWith("data:image") || viewer?.match(/\.(png|jpe?g|webp|gif)$/i) ? (
-              <img src={viewer} alt="Uploaded document full view" className="mx-auto max-h-[85vh] w-auto rounded-md" />
+              <img
+                src={viewer}
+                alt="Uploaded document full view"
+                className="mx-auto max-h-[85vh] w-auto rounded-md"
+              />
             ) : viewer ? (
-              <iframe src={viewer} title="Uploaded document" className="h-[80vh] w-full rounded-md" />
+              <iframe
+                src={viewer}
+                title="Uploaded document"
+                className="h-[80vh] w-full rounded-md"
+              />
             ) : null}
           </DialogContent>
         </Dialog>
       </div>
     </main>
-
   );
 }
