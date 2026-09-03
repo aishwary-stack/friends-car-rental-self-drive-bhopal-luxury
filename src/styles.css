@@ -373,7 +373,6 @@
   }
 }
 
-
 @utility category-card {
   display: block;
   border-radius: calc(var(--radius) + 2px);

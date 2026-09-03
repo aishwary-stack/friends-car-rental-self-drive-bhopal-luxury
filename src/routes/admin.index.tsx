@@ -328,7 +328,6 @@ function AdminPage() {
 
                   <div className="mt-6 hidden overflow-x-auto rounded-xl border border-border md:block">
                     <table className="w-full min-w-[720px] text-left">
-
                       <thead>
                         <tr className="border-b border-border">
                           {[

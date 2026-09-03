@@ -1,5 +1,16 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, X, User, Upload, LogOut, ClipboardList, ShieldCheck, CalendarCheck, MapPin, ChevronDown } from "lucide-react";
+import {
+  Menu,
+  X,
+  User,
+  Upload,
+  LogOut,
+  ClipboardList,
+  ShieldCheck,
+  CalendarCheck,
+  MapPin,
+  ChevronDown,
+} from "lucide-react";
 import { useState } from "react";
 
 import logo from "@/assets/logo-friends-car.png";
@@ -26,10 +37,6 @@ export function SiteHeader() {
     setCity(next);
     setCityOpen(false);
   }
-
-
-
-
 
   return (
     <header className="relative grid min-h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-border/70 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-10 sm:py-6 sm:pb-6 md:grid-cols-[auto_1fr_auto]">
@@ -63,7 +70,6 @@ export function SiteHeader() {
         </ul>
       </nav>
 
-
       <div className="flex shrink-0 items-center justify-end gap-2.5">
         <Popover open={cityOpen} onOpenChange={setCityOpen}>
           <PopoverTrigger asChild>
@@ -89,9 +95,7 @@ export function SiteHeader() {
                   type="button"
                   onClick={() => pickCity(c)}
                   className={`flex items-center gap-2 rounded-md border px-3 py-2 text-left text-xs font-semibold ${
-                    c === city
-                      ? "border-foreground/40 bg-accent"
-                      : "border-border hover:bg-accent"
+                    c === city ? "border-foreground/40 bg-accent" : "border-border hover:bg-accent"
                   }`}
                 >
                   <MapPin size={13} strokeWidth={1.75} />
@@ -190,8 +194,11 @@ export function SiteHeader() {
       <LoginDialog open={loginOpen} onOpenChange={setLoginOpen} />
       <DocumentsDialog open={docsOpen} onOpenChange={setDocsOpen} />
       <DocumentsDialog open={statusOpen} onOpenChange={setStatusOpen} mode="status" />
-      <BookingsDialog open={bookingsOpen} onOpenChange={setBookingsOpen} phone={user?.phone ?? ""} />
-
+      <BookingsDialog
+        open={bookingsOpen}
+        onOpenChange={setBookingsOpen}
+        phone={user?.phone ?? ""}
+      />
 
       {open ? (
         <nav className="col-span-full border-t border-border/70 pt-3 md:hidden">

@@ -338,7 +338,6 @@ export function AdminLedger({ adminPhone }: { adminPhone: string }) {
 
       <div className="mt-5 hidden overflow-x-auto rounded-xl border border-border md:block">
         <table className="w-full min-w-[980px] text-left">
-
           <thead>
             <tr className="border-b border-border">
               {[
