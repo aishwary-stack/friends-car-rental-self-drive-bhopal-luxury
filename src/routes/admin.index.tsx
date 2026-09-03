@@ -188,7 +188,7 @@ function AdminPage() {
 
               {tab === "ledger" ? (
                 <div className="mt-6">
-                  <AdminLedger adminPhone={user!.phone} />
+                  <AdminLedger adminPhone={user?.phone ?? ""} />
                 </div>
               ) : (
               <>

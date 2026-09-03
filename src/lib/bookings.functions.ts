@@ -314,8 +314,8 @@ export const adminPaymentLedger = createServerFn({ method: "POST" })
       .select(SELECT)
       .eq("payment_status", "paid")
       .order("created_at", { ascending: false });
-    if (data.from) q = q.gte("created_at", data.from);
-    if (data.to) q = q.lte("created_at", data.to);
+    if (data.from) q = q.gte("pickup", data.from);
+    if (data.to) q = q.lte("pickup", data.to);
     const { data: rows, error } = await q;
     if (error) throw new Error(error.message);
     return ((rows ?? []) as Row[]).map(toBooking);
