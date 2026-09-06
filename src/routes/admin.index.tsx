@@ -88,7 +88,7 @@ function AdminPage() {
   const [filter, setFilter] = useState<AdminFilter>("all");
   const [from, setFrom] = useState<Date | undefined>(undefined);
   const [to, setTo] = useState<Date | undefined>(undefined);
-  const [rows, setRows] = useState<AdminCustomerRow[]>([]);
+  const [rows, setRows] = useState<AdminCustomerRow[]>(() => cachedRows ?? []);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
