@@ -133,11 +133,27 @@ export function BookingsDialog({ open, onOpenChange, phone }: Props) {
             ) : docsVerified ? (
               <button
                 type="button"
-                className="btn-primary w-full"
-                onClick={() => alert("Payment gateway coming soon.")}
+                className="btn-primary flex w-full items-center justify-center gap-2"
+                onClick={() => {
+                  const msg = [
+                    `Hi, I'm ${detail.name || "a customer"} (${detail.phone}).`,
+                    `I'd like to pay for my booking of ${detail.carLabel}.`,
+                    `Plan: ${planLabel[detail.plan]} · ${unit(detail)}`,
+                    detail.pickup ? `Pickup: ${format(new Date(detail.pickup), "dd MMM yyyy, hh:mm a")}` : "",
+                    `Amount payable: ${inr(detail.total)}`,
+                  ]
+                    .filter(Boolean)
+                    .join("\n");
+                  const a = document.createElement("a");
+                  a.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+                  a.target = "_blank";
+                  a.rel = "noreferrer";
+                  a.click();
+                }}
               >
-                Pay Now · {inr(detail.total)}
+                <MessageCircle size={15} strokeWidth={2} /> Pay Now · {inr(detail.total)}
               </button>
+
             ) : (
               <>
                 <button
