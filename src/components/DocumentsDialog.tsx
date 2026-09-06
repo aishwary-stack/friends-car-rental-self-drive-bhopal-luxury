@@ -231,7 +231,6 @@ function PassengerPhone({
     }
   };
 
-
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Input
@@ -372,7 +371,6 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
   };
 
   const allLocked = people.length > 0 && people.every((p) => p.status === "approved");
-
 
   return (
     <>
@@ -524,7 +522,6 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
               >
                 {busy ? "Saving…" : allLocked ? "Approved · locked" : "Save and Upload Details"}
               </Button>
-
             </div>
             {saved ? (
               <p className="pt-2 text-xs font-semibold text-muted-foreground">

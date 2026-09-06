@@ -88,7 +88,6 @@ export const saveCustomerPeople = createServerFn({ method: "POST" })
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-
     const { data: customer, error: cErr } = await supabaseAdmin
       .from("customers")
       .upsert(
