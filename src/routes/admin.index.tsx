@@ -17,6 +17,7 @@ import {
   type AdminFilter,
 } from "@/lib/admin.functions";
 import { downloadCustomerPdf, type PdfCustomer } from "@/lib/customer-pdf";
+import { readCustomerCache, writeCustomerCache } from "@/lib/admin-cache";
 import { AdminLedger } from "@/components/AdminLedger";
 
 export const Route = createFileRoute("/admin/")({

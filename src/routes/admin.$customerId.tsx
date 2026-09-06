@@ -18,6 +18,7 @@ import {
   adminDeletePerson,
 } from "@/lib/admin.functions";
 import type { PersonDto, StatusDto } from "@/lib/people-shared";
+import { readCustomerCache, writeCustomerCache } from "@/lib/admin-cache";
 
 export const Route = createFileRoute("/admin/$customerId")({
   head: () => ({
@@ -84,7 +85,9 @@ function AdminCustomerPage() {
   const { customerId } = useParams({ from: "/admin/$customerId" });
   const user = useLocalUser();
   const isAdmin = isAdminPhone(user?.phone);
-  const [data, setData] = useState<CustomerDetail | null>(null);
+  const [data, setData] = useState<CustomerDetail | null>(() =>
+    readCustomerCache<CustomerDetail>(customerId),
+  );
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [viewer, setViewer] = useState<string | null>(null);
@@ -92,7 +95,10 @@ function AdminCustomerPage() {
   const load = () => {
     if (!isAdmin || !user) return;
     adminGetCustomer({ data: { adminPhone: user.phone, customerId } })
-      .then((d) => setData(d as CustomerDetail | null))
+      .then((d) => {
+        if (d) writeCustomerCache(customerId, d);
+        setData(d as CustomerDetail | null);
+      })
       .catch((e: Error) => setError(e.message));
   };
 
