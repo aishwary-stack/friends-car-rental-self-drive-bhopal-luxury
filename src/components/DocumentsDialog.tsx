@@ -303,18 +303,19 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
     }
     setBusy(true);
     try {
-      await saveCustomerPeople({
+      const res = await saveCustomerPeople({
         data: {
           phone: user.phone,
           customerName: user.name,
           people: list as unknown as PersonDto[],
         },
       });
-      const remote = await getCustomerPeople({ data: { phone: user.phone } });
+      const remote = res?.people ?? [];
       if (remote.length) {
         setPeople(remote as unknown as Person[]);
         savePeople(remote as unknown as Person[]);
       }
+
       if (markSaved) setSaved(true);
     } catch (err) {
       toast.error("Could not save documents. Please check your connection and try again.");
