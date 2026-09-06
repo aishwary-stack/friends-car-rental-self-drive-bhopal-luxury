@@ -169,15 +169,17 @@ function DocCell({
   );
 }
 
-/** Prototype OTP verification for a co-passenger's mobile number. */
+/** OTP verification for a co-passenger's mobile number. */
 function PassengerPhone({
   person,
   locked,
+  takenPhones,
   onChange,
   onVerified,
 }: {
   person: Person;
   locked: boolean;
+  takenPhones: string[];
   onChange: (phone: string) => void;
   onVerified: () => void;
 }) {
@@ -185,7 +187,9 @@ function PassengerPhone({
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const valid = person.phone.replace(/\D/g, "").length === 10;
+  const digits = person.phone.replace(/\D/g, "");
+  const duplicate = digits.length === 10 && takenPhones.includes(digits);
+  const valid = digits.length === 10 && !duplicate;
 
   if (person.phoneVerified) {
     return (
@@ -196,6 +200,10 @@ function PassengerPhone({
   }
 
   const send = async () => {
+    if (duplicate) {
+      setError("This number is already used by another traveller.");
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -222,6 +230,7 @@ function PassengerPhone({
       setBusy(false);
     }
   };
+
 
   return (
     <div className="flex flex-wrap items-center gap-2">
