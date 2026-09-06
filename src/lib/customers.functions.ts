@@ -73,6 +73,19 @@ export const saveCustomerPeople = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const phone = requirePhone(data.phone);
     const people = Array.isArray(data.people) ? data.people.slice(0, 12) : [];
+
+    // No two travellers on the same booking may share a mobile number.
+    const seen = new Set<string>([phone]);
+    for (const p of people) {
+      if (p.isSelf) continue;
+      const num = String(p.phone ?? "")
+        .replace(/\D/g, "")
+        .slice(-10);
+      if (!num) continue;
+      if (seen.has(num)) throw new Error("Each traveller must have a different mobile number.");
+      seen.add(num);
+    }
+
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: customer, error: cErr } = await supabaseAdmin

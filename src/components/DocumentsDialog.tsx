@@ -169,15 +169,17 @@ function DocCell({
   );
 }
 
-/** Prototype OTP verification for a co-passenger's mobile number. */
+/** OTP verification for a co-passenger's mobile number. */
 function PassengerPhone({
   person,
   locked,
+  takenPhones,
   onChange,
   onVerified,
 }: {
   person: Person;
   locked: boolean;
+  takenPhones: string[];
   onChange: (phone: string) => void;
   onVerified: () => void;
 }) {
@@ -185,7 +187,9 @@ function PassengerPhone({
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const valid = person.phone.replace(/\D/g, "").length === 10;
+  const digits = person.phone.replace(/\D/g, "");
+  const duplicate = digits.length === 10 && takenPhones.includes(digits);
+  const valid = digits.length === 10 && !duplicate;
 
   if (person.phoneVerified) {
     return (
@@ -196,6 +200,10 @@ function PassengerPhone({
   }
 
   const send = async () => {
+    if (duplicate) {
+      setError("This number is already used by another traveller.");
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -352,7 +360,13 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
     void persist(next, false);
   };
 
+  const unverifiedPassenger = people.some((p) => !p.isSelf && !p.phoneVerified);
+
   const save = async () => {
+    if (unverifiedPassenger) {
+      toast.error("Verify every co-passenger's mobile number with OTP before saving.");
+      return;
+    }
     await persist(people, true);
   };
 
@@ -412,10 +426,16 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
                       <PassengerPhone
                         person={person}
                         locked={locked}
+                        takenPhones={people
+                          .filter((p) => p.id !== person.id)
+                          .map((p) => p.phone.replace(/\D/g, ""))
+                          .concat((user?.phone ?? "").replace(/\D/g, ""))
+                          .filter((p) => p.length === 10)}
                         onChange={(phone) => update(person.id, (p) => ({ ...p, phone }))}
                         onVerified={() => update(person.id, (p) => ({ ...p, phoneVerified: true }))}
                       />
                     ) : null}
+
                     {!person.isSelf && !locked ? (
                       <button
                         type="button"
@@ -484,6 +504,12 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
                 type="button"
                 variant="outline"
                 className="gap-2"
+                disabled={unverifiedPassenger}
+                title={
+                  unverifiedPassenger
+                    ? "Verify the current co-passenger's mobile number first"
+                    : undefined
+                }
                 onClick={() => setPeople((list) => [...list, newPerson("")])}
               >
                 <Plus size={14} strokeWidth={1.75} /> Add passenger
@@ -491,7 +517,7 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
               <Button
                 type="button"
                 className="btn-primary sm:ml-auto"
-                disabled={busy || allLocked}
+                disabled={busy || allLocked || unverifiedPassenger}
                 onClick={save}
               >
                 {busy ? "Saving…" : allLocked ? "Approved · locked" : "Save and Upload Details"}
