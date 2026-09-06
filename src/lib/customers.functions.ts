@@ -158,5 +158,12 @@ export const saveCustomerPeople = createServerFn({ method: "POST" })
     const removed = [...existingIds].filter((id) => !keptIds.includes(id) && !lockedIds.has(id));
     if (removed.length) await supabaseAdmin.from("people").delete().in("id", removed);
 
-    return { ok: true };
+    // Return the fresh list so the client does not need a second round trip.
+    const { data: fresh } = await supabaseAdmin
+      .from("people")
+      .select("id, name, is_self, phone, phone_verified, status, position, documents(doc_key, file, status)")
+      .eq("customer_id", customer.id)
+      .order("position", { ascending: true });
+
+    return { ok: true, people: ((fresh ?? []) as PersonRow[]).map(toPerson) };
   });
