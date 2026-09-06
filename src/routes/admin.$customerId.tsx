@@ -195,7 +195,10 @@ function AdminCustomerPage() {
                             +91 {person.phone}{" "}
                             {person.phoneVerified ? "· verified" : "· unverified"}
                           </span>
-                        ) : null}
+                        ) : (
+                          <span className="text-xs text-muted-foreground">No mobile number</span>
+                        )}
+
                         <StatusPill status={person.status} />
                       </div>
                       <div className="mt-3 flex flex-wrap gap-2 sm:ml-auto sm:mt-2 sm:justify-end">
