@@ -81,6 +81,9 @@ function DatePick({
   );
 }
 
+/** Keeps the admin list instantly available when navigating back to /admin. */
+let cachedRows: AdminCustomerRow[] | null = null;
+
 function AdminPage() {
   const user = useLocalUser();
   const isAdmin = isAdminPhone(user?.phone);
