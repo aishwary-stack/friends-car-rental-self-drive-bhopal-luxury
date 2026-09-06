@@ -421,10 +421,16 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
                       <PassengerPhone
                         person={person}
                         locked={locked}
+                        takenPhones={people
+                          .filter((p) => p.id !== person.id)
+                          .map((p) => p.phone.replace(/\D/g, ""))
+                          .concat((user?.phone ?? "").replace(/\D/g, ""))
+                          .filter((p) => p.length === 10)}
                         onChange={(phone) => update(person.id, (p) => ({ ...p, phone }))}
                         onVerified={() => update(person.id, (p) => ({ ...p, phoneVerified: true }))}
                       />
                     ) : null}
+
                     {!person.isSelf && !locked ? (
                       <button
                         type="button"
