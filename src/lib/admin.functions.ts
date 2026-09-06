@@ -1,6 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 
-import { DOC_KEYS, assertAdmin, toPerson, type PersonRow, type StatusDto } from "@/lib/people-shared";
+import {
+  DOC_KEYS,
+  assertAdmin,
+  toPerson,
+  type PersonRow,
+  type StatusDto,
+} from "@/lib/people-shared";
 
 export type AdminFilter = "all" | "registered" | "uploaded" | "verified";
 
@@ -13,12 +19,13 @@ export type AdminCustomerRow = {
   people: number;
   docsUploaded: number;
   docsTotal: number;
-  contacts: number;
   state: "registered" | "uploaded" | "verified";
 };
 
 export const adminListCustomers = createServerFn({ method: "POST" })
-  .inputValidator((data: { adminPhone: string; filter?: AdminFilter; from?: string; to?: string }) => data)
+  .inputValidator(
+    (data: { adminPhone: string; filter?: AdminFilter; from?: string; to?: string }) => data,
+  )
   .handler(async ({ data }): Promise<AdminCustomerRow[]> => {
     assertAdmin(data.adminPhone);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -26,10 +33,9 @@ export const adminListCustomers = createServerFn({ method: "POST" })
     let query = supabaseAdmin
       .from("customers")
       .select(
-        "id, name, phone, created_at, city, customer_contacts(count), people(id, name, is_self, status, position, documents(doc_key, file, status))",
+        "id, name, phone, created_at, city, people(id, name, is_self, status, position, documents(doc_key, file, status))",
       )
       .order("created_at", { ascending: false });
-
 
     if (data.from) query = query.gte("created_at", data.from);
     if (data.to) query = query.lte("created_at", data.to);
@@ -67,9 +73,7 @@ export const adminListCustomers = createServerFn({ method: "POST" })
         people: people.length,
         docsUploaded: uploaded,
         docsTotal: people.length * DOC_KEYS.length,
-        contacts: (c.customer_contacts as { count: number }[] | null)?.[0]?.count ?? 0,
         state,
-
       };
     });
 
@@ -111,10 +115,14 @@ export const adminSetPersonStatus = createServerFn({ method: "POST" })
   .inputValidator((data: { adminPhone: string; personId: string; status: StatusDto }) => data)
   .handler(async ({ data }) => {
     assertAdmin(data.adminPhone);
-    if (!["pending", "approved", "rejected"].includes(data.status)) throw new Error("Invalid status");
+    if (!["pending", "approved", "rejected"].includes(data.status))
+      throw new Error("Invalid status");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    const { error } = await supabaseAdmin.from("people").update({ status: data.status }).eq("id", data.personId);
+    const { error } = await supabaseAdmin
+      .from("people")
+      .update({ status: data.status })
+      .eq("id", data.personId);
     if (error) throw new Error(error.message);
 
     const { error: docErr } = await supabaseAdmin
@@ -127,10 +135,13 @@ export const adminSetPersonStatus = createServerFn({ method: "POST" })
   });
 
 export const adminSetDocStatus = createServerFn({ method: "POST" })
-  .inputValidator((data: { adminPhone: string; personId: string; docKey: string; status: StatusDto }) => data)
+  .inputValidator(
+    (data: { adminPhone: string; personId: string; docKey: string; status: StatusDto }) => data,
+  )
   .handler(async ({ data }) => {
     assertAdmin(data.adminPhone);
-    if (!["pending", "approved", "rejected"].includes(data.status)) throw new Error("Invalid status");
+    if (!["pending", "approved", "rejected"].includes(data.status))
+      throw new Error("Invalid status");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { error } = await supabaseAdmin
@@ -143,14 +154,16 @@ export const adminSetDocStatus = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-
 export const adminDeletePerson = createServerFn({ method: "POST" })
   .inputValidator((data: { adminPhone: string; personId: string }) => data)
   .handler(async ({ data }) => {
     assertAdmin(data.adminPhone);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    const { error: docErr } = await supabaseAdmin.from("documents").delete().eq("person_id", data.personId);
+    const { error: docErr } = await supabaseAdmin
+      .from("documents")
+      .delete()
+      .eq("person_id", data.personId);
     if (docErr) throw new Error(docErr.message);
 
     const { error } = await supabaseAdmin.from("people").delete().eq("id", data.personId);
