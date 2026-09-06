@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Camera, Check, Clock, Lock, Pencil, Plus, Trash2, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 
-
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,7 +40,11 @@ const SELF_ROWS: RowDef[] = [
     title: "Verification ID — Back side",
     detail: "Back side of the same Verification ID",
   },
-  { key: "licence", title: "Driving Licence", detail: "Clear photo or scan of a valid driving licence" },
+  {
+    key: "licence",
+    title: "Driving Licence",
+    detail: "Clear photo or scan of a valid driving licence",
+  },
   {
     key: "live",
     title: "Live Picture",
@@ -72,7 +75,11 @@ function StatusPill({ status }: { status: DocStatus }) {
   const map: Record<DocStatus, { label: string; className: string; icon: typeof Check }> = {
     pending: { label: "Pending", className: "bg-muted text-muted-foreground", icon: Clock },
     approved: { label: "Approved", className: "bg-primary text-primary-foreground", icon: Check },
-    rejected: { label: "Rejected", className: "bg-destructive text-destructive-foreground", icon: X },
+    rejected: {
+      label: "Rejected",
+      className: "bg-destructive text-destructive-foreground",
+      icon: X,
+    },
   };
   const { label, className, icon: Icon } = map[status];
   return (
@@ -158,7 +165,6 @@ function DocCell({
           }}
         />
       ) : null}
-
     </div>
   );
 }
@@ -228,7 +234,13 @@ function PassengerPhone({
         onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 10))}
       />
       {!sent ? (
-        <Button type="button" size="sm" variant="outline" disabled={!valid || locked || busy} onClick={send}>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={!valid || locked || busy}
+          onClick={send}
+        >
           {busy ? "Sending…" : "Send OTP"}
         </Button>
       ) : (
@@ -253,10 +265,11 @@ function PassengerPhone({
           </button>
         </>
       )}
-      {error ? <p className="w-full text-[0.65rem] font-semibold text-destructive">{error}</p> : null}
+      {error ? (
+        <p className="w-full text-[0.65rem] font-semibold text-destructive">{error}</p>
+      ) : null}
     </div>
   );
-
 }
 
 export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) {
@@ -303,18 +316,19 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
     }
     setBusy(true);
     try {
-      await saveCustomerPeople({
+      const res = await saveCustomerPeople({
         data: {
           phone: user.phone,
           customerName: user.name,
           people: list as unknown as PersonDto[],
         },
       });
-      const remote = await getCustomerPeople({ data: { phone: user.phone } });
+      const remote = res?.people ?? [];
       if (remote.length) {
         setPeople(remote as unknown as Person[]);
         savePeople(remote as unknown as Person[]);
       }
+
       if (markSaved) setSaved(true);
     } catch (err) {
       toast.error("Could not save documents. Please check your connection and try again.");
@@ -328,7 +342,9 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
     let next: Person[] = [];
     setPeople((list) => {
       next = list.map((p) =>
-        p.id === personId ? { ...p, docs: { ...p.docs, [key]: { file, status: "pending" as DocStatus } } } : p,
+        p.id === personId
+          ? { ...p, docs: { ...p.docs, [key]: { file, status: "pending" as DocStatus } } }
+          : p,
       );
       return next;
     });
@@ -339,7 +355,6 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
   const save = async () => {
     await persist(people, true);
   };
-
 
   const allLocked = people.length > 0 && people.every((p) => p.status === "approved");
 
@@ -359,7 +374,6 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
           </p>
 
           <div className="-mx-1 flex-1 space-y-5 overflow-y-auto overscroll-contain px-1 py-1 [-webkit-overflow-scrolling:touch]">
-
             {people.map((person, i) => {
               const locked = person.status === "approved";
               const rows = person.isSelf ? SELF_ROWS : PASSENGER_ROWS;
@@ -379,7 +393,9 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
                         <button
                           type="button"
                           className="ml-auto inline-flex shrink-0 items-center gap-1 text-[0.65rem] font-semibold text-muted-foreground hover:text-destructive sm:hidden"
-                          onClick={() => setPeople((list) => list.filter((p) => p.id !== person.id))}
+                          onClick={() =>
+                            setPeople((list) => list.filter((p) => p.id !== person.id))
+                          }
                         >
                           <Trash2 size={12} strokeWidth={1.75} /> Remove
                         </button>
@@ -444,7 +460,9 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
                             person={person}
                             row={row}
                             locked={locked || person.docs[row.key].status === "approved"}
-                            onFile={async (file) => setDoc(person.id, row.key, await fileToDataUrl(file))}
+                            onFile={async (file) =>
+                              setDoc(person.id, row.key, await fileToDataUrl(file))
+                            }
                             onLive={() => setLiveFor(person.id)}
                             onClear={() => setDoc(person.id, row.key, undefined)}
                           />
@@ -460,7 +478,6 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
             })}
           </div>
 
-
           <div className="shrink-0 border-t border-border bg-background pt-3 pb-[env(safe-area-inset-bottom)]">
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <Button
@@ -471,7 +488,12 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
               >
                 <Plus size={14} strokeWidth={1.75} /> Add passenger
               </Button>
-              <Button type="button" className="btn-primary sm:ml-auto" disabled={busy || allLocked} onClick={save}>
+              <Button
+                type="button"
+                className="btn-primary sm:ml-auto"
+                disabled={busy || allLocked}
+                onClick={save}
+              >
                 {busy ? "Saving…" : allLocked ? "Approved · locked" : "Save and Upload Details"}
               </Button>
             </div>
@@ -481,7 +503,6 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
               </p>
             ) : null}
           </div>
-
         </DialogContent>
       </Dialog>
 
