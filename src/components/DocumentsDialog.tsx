@@ -506,6 +506,12 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
                 type="button"
                 variant="outline"
                 className="gap-2"
+                disabled={unverifiedPassenger}
+                title={
+                  unverifiedPassenger
+                    ? "Verify the current co-passenger's mobile number first"
+                    : undefined
+                }
                 onClick={() => setPeople((list) => [...list, newPerson("")])}
               >
                 <Plus size={14} strokeWidth={1.75} /> Add passenger
@@ -513,11 +519,12 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
               <Button
                 type="button"
                 className="btn-primary sm:ml-auto"
-                disabled={busy || allLocked}
+                disabled={busy || allLocked || unverifiedPassenger}
                 onClick={save}
               >
                 {busy ? "Saving…" : allLocked ? "Approved · locked" : "Save and Upload Details"}
               </Button>
+
             </div>
             {saved ? (
               <p className="pt-2 text-xs font-semibold text-muted-foreground">
