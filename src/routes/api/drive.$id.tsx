@@ -12,9 +12,12 @@ export const Route = createFileRoute("/api/drive/$id")({
         return new Response(res.body, {
           headers: {
             "Content-Type": res.headers.get("content-type") ?? "application/octet-stream",
-            "Cache-Control": "private, max-age=86400",
+            // Drive file ids are immutable, so the browser can keep them for a year.
+            "Cache-Control": "private, max-age=31536000, immutable",
+            ETag: `"${id}"`,
           },
         });
+
       },
     },
   },
