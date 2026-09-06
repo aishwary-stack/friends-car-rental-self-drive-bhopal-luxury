@@ -1,13 +1,23 @@
 import { createServerFn } from "@tanstack/react-start";
 
-import { DOC_KEYS, requirePhone, toPerson, type PersonDto, type PersonRow } from "@/lib/people-shared";
+import {
+  DOC_KEYS,
+  requirePhone,
+  toPerson,
+  type PersonDto,
+  type PersonRow,
+} from "@/lib/people-shared";
 
 export const registerCustomer = createServerFn({ method: "POST" })
   .inputValidator((data: { phone: string; name: string; city?: string }) => data)
   .handler(async ({ data }) => {
     const phone = requirePhone(data.phone);
-    const name = String(data.name ?? "").trim().slice(0, 80);
-    const city = ["Bhopal", "Indore", "Ujjain"].includes(String(data.city)) ? String(data.city) : "Bhopal";
+    const name = String(data.name ?? "")
+      .trim()
+      .slice(0, 80);
+    const city = ["Bhopal", "Indore", "Ujjain"].includes(String(data.city))
+      ? String(data.city)
+      : "Bhopal";
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: row, error } = await supabaseAdmin
@@ -33,7 +43,6 @@ export const lookupCustomer = createServerFn({ method: "POST" })
     return { name: (row.name as string) ?? "" };
   });
 
-
 export const getCustomerPeople = createServerFn({ method: "POST" })
   .inputValidator((data: { phone: string }) => data)
   .handler(async ({ data }): Promise<PersonDto[]> => {
@@ -49,7 +58,9 @@ export const getCustomerPeople = createServerFn({ method: "POST" })
 
     const { data: people, error } = await supabaseAdmin
       .from("people")
-      .select("id, name, is_self, phone, phone_verified, status, position, documents(doc_key, file, status)")
+      .select(
+        "id, name, is_self, phone, phone_verified, status, position, documents(doc_key, file, status)",
+      )
       .eq("customer_id", customer.id)
       .order("position", { ascending: true });
     if (error) throw new Error(error.message);
@@ -67,7 +78,10 @@ export const saveCustomerPeople = createServerFn({ method: "POST" })
     const { data: customer, error: cErr } = await supabaseAdmin
       .from("customers")
       .upsert(
-        { phone, ...(data.customerName ? { name: String(data.customerName).trim().slice(0, 80) } : {}) },
+        {
+          phone,
+          ...(data.customerName ? { name: String(data.customerName).trim().slice(0, 80) } : {}),
+        },
         { onConflict: "phone" },
       )
       .select("id")
@@ -93,9 +107,13 @@ export const saveCustomerPeople = createServerFn({ method: "POST" })
       }
       const payload = {
         customer_id: customer.id,
-        name: String(p.name ?? "").trim().slice(0, 80),
+        name: String(p.name ?? "")
+          .trim()
+          .slice(0, 80),
         is_self: Boolean(p.isSelf),
-        phone: String(p.phone ?? "").replace(/\D/g, "").slice(-10),
+        phone: String(p.phone ?? "")
+          .replace(/\D/g, "")
+          .slice(-10),
         phone_verified: Boolean(p.phoneVerified),
         position: i,
       };
@@ -139,7 +157,11 @@ export const saveCustomerPeople = createServerFn({ method: "POST" })
               `${payload.name || "customer"}-${key}-${Date.now()}`,
               `${(data.customerName || phone).toString().trim()} (${phone})`,
             );
-          } else if (incoming && !incoming.startsWith(DRIVE_PREFIX) && !incoming.startsWith("http")) {
+          } else if (
+            incoming &&
+            !incoming.startsWith(DRIVE_PREFIX) &&
+            !incoming.startsWith("http")
+          ) {
             file = incoming;
           }
           return { person_id: personId, doc_key: key, file, status: "pending" };
@@ -152,7 +174,6 @@ export const saveCustomerPeople = createServerFn({ method: "POST" })
           .upsert(rows, { onConflict: "person_id,doc_key" });
         if (error) throw new Error(error.message);
       }
-
     }
 
     const removed = [...existingIds].filter((id) => !keptIds.includes(id) && !lockedIds.has(id));
@@ -161,7 +182,9 @@ export const saveCustomerPeople = createServerFn({ method: "POST" })
     // Return the fresh list so the client does not need a second round trip.
     const { data: fresh } = await supabaseAdmin
       .from("people")
-      .select("id, name, is_self, phone, phone_verified, status, position, documents(doc_key, file, status)")
+      .select(
+        "id, name, is_self, phone, phone_verified, status, position, documents(doc_key, file, status)",
+      )
       .eq("customer_id", customer.id)
       .order("position", { ascending: true });
 

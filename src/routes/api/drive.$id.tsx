@@ -17,7 +17,6 @@ export const Route = createFileRoute("/api/drive/$id")({
             ETag: `"${id}"`,
           },
         });
-
       },
     },
   },

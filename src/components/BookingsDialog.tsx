@@ -18,7 +18,11 @@ type Props = {
 const planLabel = { hour: "Per Hour", day: "Per Day", km: "Per KMs" } as const;
 
 const unit = (b: BookingDto) =>
-  b.plan === "hour" ? `${b.hours} hrs` : b.plan === "day" ? `${b.days} day${b.days === 1 ? "" : "s"}` : `${b.kms} kms`;
+  b.plan === "hour"
+    ? `${b.hours} hrs`
+    : b.plan === "day"
+      ? `${b.days} day${b.days === 1 ? "" : "s"}`
+      : `${b.kms} kms`;
 
 function Pill({ tone, children }: { tone: "ok" | "wait"; children: React.ReactNode }) {
   return (
@@ -52,7 +56,7 @@ export function BookingsDialog({ open, onOpenChange, phone }: Props) {
       .finally(() => setLoading(false));
   }, [open, phone]);
 
-  const detail = selected ? bookings.find((b) => b.id === selected.id) ?? selected : null;
+  const detail = selected ? (bookings.find((b) => b.id === selected.id) ?? selected) : null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -76,7 +80,8 @@ export function BookingsDialog({ open, onOpenChange, phone }: Props) {
             <div>
               <p className="text-lg font-extrabold tracking-tight">{detail.carLabel}</p>
               <p className="text-[0.65rem] uppercase tracking-[0.14em] text-muted-foreground">
-                {planLabel[detail.plan]} · {unit(detail)} · booked {format(new Date(detail.createdAt), "dd MMM yyyy")}
+                {planLabel[detail.plan]} · {unit(detail)} · booked{" "}
+                {format(new Date(detail.createdAt), "dd MMM yyyy")}
               </p>
             </div>
 
@@ -84,7 +89,9 @@ export function BookingsDialog({ open, onOpenChange, phone }: Props) {
               <span className="text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                 Doc verification
               </span>
-              <Pill tone={docsVerified ? "ok" : "wait"}>{docsVerified ? "Verified" : "Pending"}</Pill>
+              <Pill tone={docsVerified ? "ok" : "wait"}>
+                {docsVerified ? "Verified" : "Pending"}
+              </Pill>
               <span className="ml-2 text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                 Payment
               </span>
@@ -97,13 +104,17 @@ export function BookingsDialog({ open, onOpenChange, phone }: Props) {
               {detail.pickup ? (
                 <div className="flex justify-between py-1.5">
                   <span className="text-muted-foreground">Pickup</span>
-                  <span className="font-semibold">{format(new Date(detail.pickup), "dd MMM yyyy, hh:mm a")}</span>
+                  <span className="font-semibold">
+                    {format(new Date(detail.pickup), "dd MMM yyyy, hh:mm a")}
+                  </span>
                 </div>
               ) : null}
               {detail.ret ? (
                 <div className="flex justify-between py-1.5">
                   <span className="text-muted-foreground">Return</span>
-                  <span className="font-semibold">{format(new Date(detail.ret), "dd MMM yyyy, hh:mm a")}</span>
+                  <span className="font-semibold">
+                    {format(new Date(detail.ret), "dd MMM yyyy, hh:mm a")}
+                  </span>
                 </div>
               ) : null}
               <div className="flex justify-between py-1.5">
@@ -122,7 +133,9 @@ export function BookingsDialog({ open, onOpenChange, phone }: Props) {
 
             {detail.paymentStatus === "paid" ? (
               <>
-                <p className="text-xs font-semibold text-muted-foreground">This booking is fully paid.</p>
+                <p className="text-xs font-semibold text-muted-foreground">
+                  This booking is fully paid.
+                </p>
                 <TripPanel
                   booking={detail}
                   onUpdated={(b) => {
@@ -140,7 +153,9 @@ export function BookingsDialog({ open, onOpenChange, phone }: Props) {
                     `Hi, I'm ${detail.name || "a customer"} (${detail.phone}).`,
                     `I'd like to pay for my booking of ${detail.carLabel}.`,
                     `Plan: ${planLabel[detail.plan]} · ${unit(detail)}`,
-                    detail.pickup ? `Pickup: ${format(new Date(detail.pickup), "dd MMM yyyy, hh:mm a")}` : "",
+                    detail.pickup
+                      ? `Pickup: ${format(new Date(detail.pickup), "dd MMM yyyy, hh:mm a")}`
+                      : "",
                     `Amount payable: ${inr(detail.total)}`,
                   ]
                     .filter(Boolean)
@@ -154,7 +169,6 @@ export function BookingsDialog({ open, onOpenChange, phone }: Props) {
               >
                 <MessageCircle size={15} strokeWidth={2} /> Pay Now · {inr(detail.total)}
               </button>
-
             ) : (
               <>
                 <button
@@ -201,7 +215,9 @@ export function BookingsDialog({ open, onOpenChange, phone }: Props) {
                   </div>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <span className="text-[0.68rem] text-muted-foreground">
-                      {b.pickup ? format(new Date(b.pickup), "dd MMM yyyy, hh:mm a") : format(new Date(b.createdAt), "dd MMM yyyy")}
+                      {b.pickup
+                        ? format(new Date(b.pickup), "dd MMM yyyy, hh:mm a")
+                        : format(new Date(b.createdAt), "dd MMM yyyy")}
                     </span>
                     <Pill tone={b.paymentStatus === "paid" ? "ok" : "wait"}>
                       {b.paymentStatus === "paid" ? "Paid" : "Unpaid"}
