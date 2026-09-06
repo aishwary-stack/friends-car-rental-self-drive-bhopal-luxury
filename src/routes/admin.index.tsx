@@ -157,7 +157,6 @@ function AdminPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAdmin, user?.phone]);
 
-
   return (
     <main className="flex min-h-screen flex-col bg-background">
       <div className="site-card w-full flex-1">
