@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { format } from "date-fns";
-import { ArrowLeft, ChevronRight, Lock, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ChevronRight, Lock, MessageCircle, ShieldCheck } from "lucide-react";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DocumentsDialog } from "@/components/DocumentsDialog";
 import { TripPanel } from "@/components/TripPanel";
 import { listMyBookings, type BookingDto } from "@/lib/bookings.functions";
+import { WHATSAPP_NUMBER } from "@/lib/links";
 import { inr } from "@/lib/pricing";
 
 type Props = {
