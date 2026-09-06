@@ -361,11 +361,18 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
     void persist(next, false);
   };
 
+  const unverifiedPassenger = people.some((p) => !p.isSelf && !p.phoneVerified);
+
   const save = async () => {
+    if (unverifiedPassenger) {
+      toast.error("Verify every co-passenger's mobile number with OTP before saving.");
+      return;
+    }
     await persist(people, true);
   };
 
   const allLocked = people.length > 0 && people.every((p) => p.status === "approved");
+
 
   return (
     <>
