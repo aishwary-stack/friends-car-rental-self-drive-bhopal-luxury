@@ -127,28 +127,32 @@ export const saveCustomerPeople = createServerFn({ method: "POST" })
 
       const { uploadDocumentToDrive, DRIVE_PREFIX } = await import("@/lib/drive.server");
 
-      for (const key of DOC_KEYS) {
-        if (approvedDocs.has(key)) continue;
-        const incoming = p.docs?.[key]?.file ?? null;
-        let file: string | null = incoming;
-        if (incoming?.startsWith("data:")) {
-          // Store the actual document in Google Drive; keep only a pointer in the database.
-          file = await uploadDocumentToDrive(
-            incoming,
-            `${payload.name || "customer"}-${key}-${Date.now()}`,
-            `${(data.customerName || phone).toString().trim()} (${phone})`,
-          );
-        } else if (incoming && !incoming.startsWith(DRIVE_PREFIX) && !incoming.startsWith("http")) {
-          file = incoming;
-        }
+      // Upload every changed document in parallel, then write them in one batch.
+      const rows = await Promise.all(
+        DOC_KEYS.filter((key) => !approvedDocs.has(key)).map(async (key) => {
+          const incoming = p.docs?.[key]?.file ?? null;
+          let file: string | null = incoming;
+          if (incoming?.startsWith("data:")) {
+            // Store the actual document in Google Drive; keep only a pointer in the database.
+            file = await uploadDocumentToDrive(
+              incoming,
+              `${payload.name || "customer"}-${key}-${Date.now()}`,
+              `${(data.customerName || phone).toString().trim()} (${phone})`,
+            );
+          } else if (incoming && !incoming.startsWith(DRIVE_PREFIX) && !incoming.startsWith("http")) {
+            file = incoming;
+          }
+          return { person_id: personId, doc_key: key, file, status: "pending" };
+        }),
+      );
+
+      if (rows.length) {
         const { error } = await supabaseAdmin
           .from("documents")
-          .upsert(
-            { person_id: personId, doc_key: key, file, status: "pending" },
-            { onConflict: "person_id,doc_key" },
-          );
+          .upsert(rows, { onConflict: "person_id,doc_key" });
         if (error) throw new Error(error.message);
       }
+
     }
 
     const removed = [...existingIds].filter((id) => !keptIds.includes(id) && !lockedIds.has(id));
