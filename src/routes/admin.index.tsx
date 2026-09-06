@@ -17,6 +17,7 @@ import {
   type AdminFilter,
 } from "@/lib/admin.functions";
 import { downloadCustomerPdf, type PdfCustomer } from "@/lib/customer-pdf";
+import { readCustomerCache, writeCustomerCache } from "@/lib/admin-cache";
 import { AdminLedger } from "@/components/AdminLedger";
 
 export const Route = createFileRoute("/admin/")({
@@ -138,6 +139,13 @@ function AdminPage() {
       );
     });
   }, [rows, search, filter, range]);
+
+  const prefetchCustomer = (id: string) => {
+    if (!user || readCustomerCache(id)) return;
+    adminGetCustomer({ data: { adminPhone: user.phone, customerId: id } })
+      .then((d) => d && writeCustomerCache(id, d))
+      .catch(() => undefined);
+  };
 
   const load = () => {
     if (!isAdmin || !user) return;
@@ -278,6 +286,8 @@ function AdminPage() {
                             <Link
                               to="/admin/$customerId"
                               params={{ customerId: r.id }}
+                              onMouseEnter={() => prefetchCustomer(r.id)}
+                              onTouchStart={() => prefetchCustomer(r.id)}
                               className="block truncate text-base font-semibold underline-offset-4 hover:underline"
                             >
                               {r.name}
@@ -363,6 +373,8 @@ function AdminPage() {
                               <Link
                                 to="/admin/$customerId"
                                 params={{ customerId: r.id }}
+                                onMouseEnter={() => prefetchCustomer(r.id)}
+                                onTouchStart={() => prefetchCustomer(r.id)}
                                 className="text-sm font-semibold underline-offset-4 hover:underline"
                               >
                                 {r.name}
