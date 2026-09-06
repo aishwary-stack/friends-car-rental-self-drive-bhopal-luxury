@@ -112,17 +112,6 @@ function AdminPage() {
     }
   };
 
-  const visibleRows = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return rows;
-    const digits = q.replace(/\D/g, "");
-    return rows.filter(
-      (r) =>
-        r.name.toLowerCase().includes(q) ||
-        (digits ? r.phone.includes(digits) : r.phone.includes(q)),
-    );
-  }, [rows, search]);
-
   const range = useMemo(() => {
     const start = from ? new Date(from) : undefined;
     if (start) start.setHours(0, 0, 0, 0);
@@ -131,19 +120,31 @@ function AdminPage() {
     return { start, end };
   }, [from, to]);
 
+  const visibleRows = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const digits = q.replace(/\D/g, "");
+    return rows.filter((r) => {
+      if (filter !== "all" && r.state !== filter) return false;
+      const created = new Date(r.createdAt).getTime();
+      if (range.start && created < range.start.getTime()) return false;
+      if (range.end && created > range.end.getTime()) return false;
+      if (!q) return true;
+      return (
+        r.name.toLowerCase().includes(q) ||
+        (digits ? r.phone.includes(digits) : r.phone.includes(q))
+      );
+    });
+  }, [rows, search, filter, range]);
+
   const load = () => {
     if (!isAdmin || !user) return;
-    setLoading(true);
+    if (!cachedRows) setLoading(true);
     setError(null);
-    adminListCustomers({
-      data: {
-        adminPhone: user.phone,
-        filter,
-        ...(range.start ? { from: range.start.toISOString() } : {}),
-        ...(range.end ? { to: range.end.toISOString() } : {}),
-      },
-    })
-      .then(setRows)
+    adminListCustomers({ data: { adminPhone: user.phone } })
+      .then((res) => {
+        cachedRows = res;
+        setRows(res);
+      })
       .catch((e: Error) => setError(e.message))
       .finally(() => setLoading(false));
   };
@@ -151,7 +152,8 @@ function AdminPage() {
   useEffect(() => {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAdmin, user?.phone, filter, range.start?.getTime(), range.end?.getTime()]);
+  }, [isAdmin, user?.phone]);
+
 
   return (
     <main className="flex min-h-screen flex-col bg-background">
