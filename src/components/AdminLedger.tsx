@@ -57,8 +57,6 @@ export function AdminLedger({ adminPhone }: { adminPhone: string }) {
   const [rows, setRows] = useState<BookingDto[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [mode, setMode] = useState<"range" | "month">("range");
   const [from, setFrom] = useState<Date | undefined>(undefined);
   const [to, setTo] = useState<Date | undefined>(undefined);
@@ -120,6 +118,8 @@ export function AdminLedger({ adminPhone }: { adminPhone: string }) {
       "Quantity",
       "Total amount paid",
       "Additional cost",
+      "Additional cost details",
+      "Security deposit",
       "Refunded security amount",
     ];
     const lines = [head.map(csvCell).join(",")];
@@ -138,6 +138,11 @@ export function AdminLedger({ adminPhone }: { adminPhone: string }) {
               : `${b.kms} kms`,
           b.total,
           b.additionalCost,
+          b.charges
+            .filter((c) => c.kind === "extra")
+            .map((c) => `${c.description}: ${c.amount}`)
+            .join(" | "),
+          b.deposit,
           refund(b),
         ]
           .map(csvCell)

@@ -316,9 +316,7 @@ export const saveTripStage = createServerFn({ method: "POST" })
     return toBooking(row as Row);
   });
 
-type Db = Awaited<
-  typeof import("@/integrations/supabase/client.server")
->["supabaseAdmin"];
+type Db = Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];
 
 /** Recalculate additional_cost from the charge history and return the fresh booking. */
 async function syncExtras(db: Db, bookingId: string): Promise<BookingDto> {
@@ -342,18 +340,15 @@ async function syncExtras(db: Db, bookingId: string): Promise<BookingDto> {
 /** Admin: add one additional cost entry (damage / extra time) with a description. */
 export const adminAddBookingCharge = createServerFn({ method: "POST" })
   .inputValidator(
-    (data: {
-      adminPhone: string;
-      bookingId: string;
-      amount: number;
-      description: string;
-    }) => data,
+    (data: { adminPhone: string; bookingId: string; amount: number; description: string }) => data,
   )
   .handler(async ({ data }): Promise<BookingDto> => {
     assertAdmin(data.adminPhone);
     const amount = Math.round(Number(data.amount));
     if (!Number.isFinite(amount) || amount === 0) throw new Error("Enter an amount");
-    const description = String(data.description ?? "").trim().slice(0, 200);
+    const description = String(data.description ?? "")
+      .trim()
+      .slice(0, 200);
     if (!description) throw new Error("Add a short description for this charge");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("booking_charges" as never).insert({
@@ -384,14 +379,15 @@ export const adminDeleteBookingCharge = createServerFn({ method: "POST" })
 /** Admin: change the refundable security deposit with a reason, keeping the total in sync. */
 export const adminSetBookingDeposit = createServerFn({ method: "POST" })
   .inputValidator(
-    (data: { adminPhone: string; bookingId: string; deposit: number; description: string }) =>
-      data,
+    (data: { adminPhone: string; bookingId: string; deposit: number; description: string }) => data,
   )
   .handler(async ({ data }): Promise<BookingDto> => {
     assertAdmin(data.adminPhone);
     const deposit = Math.max(0, Math.round(Number(data.deposit)));
     if (!Number.isFinite(deposit)) throw new Error("Invalid deposit amount");
-    const description = String(data.description ?? "").trim().slice(0, 200);
+    const description = String(data.description ?? "")
+      .trim()
+      .slice(0, 200);
     if (!description) throw new Error("Add a short description for this change");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
