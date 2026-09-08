@@ -1,17 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { format } from "date-fns";
-import { CalendarDays, Check, Download, RefreshCw } from "lucide-react";
+import { CalendarDays, Download, RefreshCw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import {
-  adminPaymentLedger,
-  adminSetBookingExtra,
-  type BookingDto,
-} from "@/lib/bookings.functions";
-import { inr, SECURITY_DEPOSIT } from "@/lib/pricing";
+import { ChargeEditor, refundOf } from "@/components/ChargeEditor";
+import { adminPaymentLedger, type BookingDto } from "@/lib/bookings.functions";
+import { inr } from "@/lib/pricing";
 
 const planLabel = { hour: "Per hour", day: "Per day", km: "Per km" } as const;
 
@@ -61,8 +57,6 @@ export function AdminLedger({ adminPhone }: { adminPhone: string }) {
   const [rows, setRows] = useState<BookingDto[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [mode, setMode] = useState<"range" | "month">("range");
   const [from, setFrom] = useState<Date | undefined>(undefined);
   const [to, setTo] = useState<Date | undefined>(undefined);
@@ -110,28 +104,9 @@ export function AdminLedger({ adminPhone }: { adminPhone: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [adminPhone, range.start?.getTime(), range.end?.getTime()]);
 
-  const saveExtra = async (b: BookingDto) => {
-    const value = Number(drafts[b.id]);
-    if (!Number.isFinite(value) || value < 0) return;
-    setBusy(true);
-    try {
-      await adminSetBookingExtra({
-        data: { adminPhone, bookingId: b.id, additionalCost: Math.round(value) },
-      });
-      setDrafts((d) => {
-        const next = { ...d };
-        delete next[b.id];
-        return next;
-      });
-      load();
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  };
+  const patch = (b: BookingDto) => setRows((prev) => prev.map((r) => (r.id === b.id ? b : r)));
 
-  const refund = (b: BookingDto) => Math.max(0, SECURITY_DEPOSIT - b.additionalCost);
+  const refund = refundOf;
 
   const exportCsv = () => {
     const head = [
@@ -143,6 +118,8 @@ export function AdminLedger({ adminPhone }: { adminPhone: string }) {
       "Quantity",
       "Total amount paid",
       "Additional cost",
+      "Additional cost details",
+      "Security deposit",
       "Refunded security amount",
     ];
     const lines = [head.map(csvCell).join(",")];
@@ -161,6 +138,11 @@ export function AdminLedger({ adminPhone }: { adminPhone: string }) {
               : `${b.kms} kms`,
           b.total,
           b.additionalCost,
+          b.charges
+            .filter((c) => c.kind === "extra")
+            .map((c) => `${c.description}: ${c.amount}`)
+            .join(" | "),
+          b.deposit,
           refund(b),
         ]
           .map(csvCell)
@@ -292,30 +274,17 @@ export function AdminLedger({ adminPhone }: { adminPhone: string }) {
                 </dd>
               </div>
               <div>
-                <dt className="text-muted-foreground">Refunded security</dt>
-                <dd className="font-semibold">{inr(refund(b))}</dd>
+                <dt className="text-muted-foreground">Refund details</dt>
+                <dd className="font-semibold">
+                  {inr(b.deposit)} − {inr(b.additionalCost)} = {inr(refund(b))}
+                </dd>
               </div>
             </dl>
-            <div className="mt-3 flex items-center gap-2">
-              <span className="text-xs text-muted-foreground">Additional cost</span>
-              <Input
-                type="number"
-                inputMode="numeric"
-                className="h-9 flex-1"
-                value={drafts[b.id] ?? String(b.additionalCost)}
-                onChange={(e) => setDrafts((d) => ({ ...d, [b.id]: e.target.value }))}
-              />
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                aria-label="Save additional cost"
-                className="h-9 w-9 shrink-0 p-0"
-                disabled={busy}
-                onClick={() => saveExtra(b)}
-              >
-                <Check size={14} strokeWidth={2} />
-              </Button>
+            <div className="mt-3 border-t border-border pt-3">
+              <p className="mb-2 text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                Additional cost
+              </p>
+              <ChargeEditor adminPhone={adminPhone} booking={b} onUpdated={patch} withDeposit />
             </div>
           </div>
         ))}
@@ -347,8 +316,8 @@ export function AdminLedger({ adminPhone }: { adminPhone: string }) {
                 "Car",
                 "Per what",
                 "Total paid",
-                "Additional cost",
-                "Refunded security",
+                "Additional cost & deposit",
+                "Refund details",
               ].map((h) => (
                 <th
                   key={h}
@@ -377,28 +346,14 @@ export function AdminLedger({ adminPhone }: { adminPhone: string }) {
                       : `${b.kms} kms`}
                 </td>
                 <td className="px-4 py-3 text-sm font-extrabold">{inr(b.total)}</td>
-                <td className="px-4 py-3">
-                  <div className="flex items-center gap-1">
-                    <Input
-                      type="number"
-                      className="h-8 w-24"
-                      value={drafts[b.id] ?? String(b.additionalCost)}
-                      onChange={(e) => setDrafts((d) => ({ ...d, [b.id]: e.target.value }))}
-                    />
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      aria-label="Save additional cost"
-                      className="h-8 w-8 p-0"
-                      disabled={busy}
-                      onClick={() => saveExtra(b)}
-                    >
-                      <Check size={13} strokeWidth={2} />
-                    </Button>
-                  </div>
+                <td className="min-w-[22rem] px-4 py-3">
+                  <ChargeEditor adminPhone={adminPhone} booking={b} onUpdated={patch} withDeposit />
                 </td>
-                <td className="px-4 py-3 text-sm font-semibold">{inr(refund(b))}</td>
+                <td className="px-4 py-3 text-sm font-semibold">
+                  {inr(b.deposit)} − {inr(b.additionalCost)}
+                  <br />
+                  <span className="font-extrabold">{inr(refund(b))}</span>
+                </td>
               </tr>
             ))}
             {!rows.length && !loading ? (

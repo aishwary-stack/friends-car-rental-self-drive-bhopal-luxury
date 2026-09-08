@@ -125,10 +125,29 @@ export function BookingsDialog({ open, onOpenChange, phone }: Props) {
                 <span className="text-muted-foreground">Refundable security deposit</span>
                 <span className="font-semibold">{inr(detail.deposit)}</span>
               </div>
+              {detail.charges
+                .filter((c) => c.kind === "extra")
+                .map((c) => (
+                  <div key={c.id} className="flex justify-between py-1.5">
+                    <span className="text-muted-foreground">Additional · {c.description}</span>
+                    <span className="font-semibold">{inr(c.amount)}</span>
+                  </div>
+                ))}
               <div className="mt-2 flex justify-between border-t border-border pt-3 text-base font-extrabold">
                 <span>Total</span>
                 <span>{inr(detail.total)}</span>
               </div>
+              <div className="mt-2 flex justify-between border-t border-border pt-3 text-xs">
+                <span className="text-muted-foreground">
+                  Refund on return ({inr(detail.deposit)} − {inr(detail.additionalCost)})
+                </span>
+                <span className="font-extrabold">
+                  {inr(Math.max(0, detail.deposit - detail.additionalCost))}
+                </span>
+              </div>
+              {detail.depositNote ? (
+                <p className="mt-1 text-[0.65rem] text-muted-foreground">{detail.depositNote}</p>
+              ) : null}
             </div>
 
             {detail.paymentStatus === "paid" ? (

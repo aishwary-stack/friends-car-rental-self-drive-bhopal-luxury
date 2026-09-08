@@ -4,6 +4,7 @@ import { Camera, CheckCircle2, Gauge, Video } from "lucide-react";
 import { toast } from "sonner";
 
 import { saveTripStage, type BookingDto } from "@/lib/bookings.functions";
+import { docSrc } from "@/lib/doc-url";
 
 const MAX_BYTES = 24 * 1024 * 1024;
 
@@ -152,7 +153,12 @@ function StageForm({
           className="w-full bg-transparent text-sm font-semibold outline-none"
         />
       </div>
-      <button type="button" className="btn-primary w-full disabled:opacity-50" disabled={!ready || busy} onClick={submit}>
+      <button
+        type="button"
+        className="btn-primary w-full disabled:opacity-50"
+        disabled={!ready || busy}
+        onClick={submit}
+      >
         {busy ? "Saving…" : stage === "start" ? "Start Journey" : "End Journey"}
       </button>
       {!ready ? (
@@ -164,45 +170,60 @@ function StageForm({
   );
 }
 
-export function TripPanel({ booking, onUpdated }: { booking: BookingDto; onUpdated: (b: BookingDto) => void }) {
+export function TripPanel({
+  booking,
+  onUpdated,
+}: {
+  booking: BookingDto;
+  onUpdated: (b: BookingDto) => void;
+}) {
   if (booking.paymentStatus !== "paid") return null;
 
   const started = booking.startedAt;
   const ended = booking.endedAt;
 
   const totalMins =
-    started && ended ? Math.max(0, Math.round((new Date(ended).getTime() - new Date(started).getTime()) / 60000)) : null;
-  const totalKms = ended && booking.endOdo !== null ? Math.max(0, booking.endOdo - (booking.startOdo ?? 0)) : null;
+    started && ended
+      ? Math.max(0, Math.round((new Date(ended).getTime() - new Date(started).getTime()) / 60000))
+      : null;
+  const totalKms =
+    ended && booking.endOdo !== null ? Math.max(0, booking.endOdo - (booking.startOdo ?? 0)) : null;
 
   return (
     <div className="space-y-3 rounded-xl border border-border p-4">
-      <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Trip</p>
+      <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+        Trip
+      </p>
 
       {!started ? (
         <StageForm stage="start" booking={booking} onSaved={onUpdated} />
       ) : (
         <>
           <p className="flex items-center gap-2 text-sm font-semibold">
-            <CheckCircle2 size={15} strokeWidth={2} /> Started {format(new Date(started), "dd MMM, hh:mm a")} ·{" "}
-            {booking.startOdo ?? 0} kms
+            <CheckCircle2 size={15} strokeWidth={2} /> Started{" "}
+            {format(new Date(started), "dd MMM, hh:mm a")} · {booking.startOdo ?? 0} kms
           </p>
           {!ended ? (
             <StageForm stage="end" booking={booking} onSaved={onUpdated} />
           ) : (
             <>
               <p className="flex items-center gap-2 text-sm font-semibold">
-                <CheckCircle2 size={15} strokeWidth={2} /> Ended {format(new Date(ended), "dd MMM, hh:mm a")} ·{" "}
-                {booking.endOdo ?? 0} kms
+                <CheckCircle2 size={15} strokeWidth={2} /> Ended{" "}
+                {format(new Date(ended), "dd MMM, hh:mm a")} · {booking.endOdo ?? 0} kms
               </p>
               <div className="mt-2 grid grid-cols-2 gap-3 border-t border-border pt-3 text-sm">
                 <div>
-                  <p className="text-[0.6rem] uppercase tracking-[0.14em] text-muted-foreground">Total time</p>
+                  <p className="text-[0.6rem] uppercase tracking-[0.14em] text-muted-foreground">
+                    Total time
+                  </p>
                   <p className="font-extrabold">
                     {Math.floor((totalMins ?? 0) / 60)}h {(totalMins ?? 0) % 60}m
                   </p>
                 </div>
                 <div>
-                  <p className="text-[0.6rem] uppercase tracking-[0.14em] text-muted-foreground">Total kms</p>
+                  <p className="text-[0.6rem] uppercase tracking-[0.14em] text-muted-foreground">
+                    Total kms
+                  </p>
                   <p className="font-extrabold">{totalKms ?? 0} kms</p>
                 </div>
               </div>
@@ -210,6 +231,41 @@ export function TripPanel({ booking, onUpdated }: { booking: BookingDto; onUpdat
           )}
         </>
       )}
+
+      <TripEvidence booking={booking} />
+    </div>
+  );
+}
+
+/** Lets the customer re-watch what they uploaded at pickup and return. */
+function TripEvidence({ booking }: { booking: BookingDto }) {
+  const items = [
+    { label: "Pickup video", file: booking.startVideo },
+    { label: "Pickup odometer photo", file: booking.startOdoPhoto },
+    { label: "Return video", file: booking.endVideo },
+    { label: "Return odometer photo", file: booking.endOdoPhoto },
+  ].filter((i) => Boolean(i.file));
+
+  if (!items.length) return null;
+
+  return (
+    <div className="border-t border-border pt-3">
+      <p className="text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+        Your uploads
+      </p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {items.map((i) => (
+          <a
+            key={i.label}
+            href={docSrc(i.file)}
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-full border border-border px-3 py-1.5 text-[0.7rem] font-semibold hover:bg-muted"
+          >
+            {i.label}
+          </a>
+        ))}
+      </div>
     </div>
   );
 }

@@ -2,6 +2,14 @@ import { createServerFn } from "@tanstack/react-start";
 
 import { assertAdmin, normalizePhone, requirePhone } from "@/lib/people-shared";
 
+export type ChargeDto = {
+  id: string;
+  kind: "extra" | "deposit";
+  amount: number;
+  description: string;
+  createdAt: string;
+};
+
 export type BookingDto = {
   id: string;
   phone: string;
@@ -30,6 +38,8 @@ export type BookingDto = {
   endOdoPhoto: string | null;
   endOdo: number | null;
   endedAt: string | null;
+  depositNote: string;
+  charges: ChargeDto[];
 };
 
 type Row = Record<string, unknown>;
@@ -64,11 +74,21 @@ function toBooking(r: Row): BookingDto {
     endOdoPhoto: (r["end_odo_photo"] as string | null) ?? null,
     endOdo: r["end_odo"] === null || r["end_odo"] === undefined ? null : Number(r["end_odo"]),
     endedAt: (r["ended_at"] as string | null) ?? null,
+    depositNote: String(r["deposit_note"] ?? ""),
+    charges: (Array.isArray(r["booking_charges"]) ? (r["booking_charges"] as Row[]) : [])
+      .map((c) => ({
+        id: String(c["id"]),
+        kind: (c["kind"] as ChargeDto["kind"]) ?? "extra",
+        amount: Number(c["amount"] ?? 0),
+        description: String(c["description"] ?? ""),
+        createdAt: String(c["created_at"] ?? new Date().toISOString()),
+      }))
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
   };
 }
 
 const SELECT =
-  "id, phone, name, vehicle_id, car_label, plan, pickup, ret, hours, kms, days, base, gst, deposit, total, additional_cost, payment_status, created_by_admin, created_at, start_video, start_odo_photo, start_odo, started_at, end_video, end_odo_photo, end_odo, ended_at";
+  "id, phone, name, vehicle_id, car_label, plan, pickup, ret, hours, kms, days, base, gst, deposit, total, additional_cost, payment_status, created_by_admin, created_at, start_video, start_odo_photo, start_odo, started_at, end_video, end_odo_photo, end_odo, ended_at, deposit_note, booking_charges(id, kind, amount, description, created_at)";
 
 type BookingInput = {
   phone: string;
@@ -296,22 +316,108 @@ export const saveTripStage = createServerFn({ method: "POST" })
     return toBooking(row as Row);
   });
 
-/** Admin: record additional cost (damage / extra time) on a booking. */
-export const adminSetBookingExtra = createServerFn({ method: "POST" })
-  .inputValidator((data: { adminPhone: string; bookingId: string; additionalCost: number }) => data)
+type Db = Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];
+
+/** Recalculate additional_cost from the charge history and return the fresh booking. */
+async function syncExtras(db: Db, bookingId: string): Promise<BookingDto> {
+  const { data: charges } = await db
+    .from("booking_charges" as never)
+    .select("amount, kind")
+    .eq("booking_id", bookingId);
+  const total = ((charges ?? []) as Row[])
+    .filter((c) => c["kind"] !== "deposit")
+    .reduce((sum, c) => sum + Number(c["amount"] ?? 0), 0);
+  const { data: row, error } = await db
+    .from("bookings")
+    .update({ additional_cost: Math.max(0, Math.round(total)) } as never)
+    .eq("id", bookingId)
+    .select(SELECT)
+    .single();
+  if (error) throw new Error(error.message);
+  return toBooking(row as Row);
+}
+
+/** Admin: add one additional cost entry (damage / extra time) with a description. */
+export const adminAddBookingCharge = createServerFn({ method: "POST" })
+  .inputValidator(
+    (data: { adminPhone: string; bookingId: string; amount: number; description: string }) => data,
+  )
   .handler(async ({ data }): Promise<BookingDto> => {
     assertAdmin(data.adminPhone);
-    const additional = Math.max(0, Math.round(Number(data.additionalCost)));
-    if (!Number.isFinite(additional)) throw new Error("Invalid amount");
+    const amount = Math.round(Number(data.amount));
+    if (!Number.isFinite(amount) || amount === 0) throw new Error("Enter an amount");
+    const description = String(data.description ?? "")
+      .trim()
+      .slice(0, 200);
+    if (!description) throw new Error("Add a short description for this charge");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: row, error } = await supabaseAdmin
-      .from("bookings")
-      .update({ additional_cost: additional } as never)
-      .eq("id", data.bookingId)
-      .select(SELECT)
-      .single();
+    const { error } = await supabaseAdmin.from("booking_charges" as never).insert({
+      booking_id: data.bookingId,
+      kind: "extra",
+      amount,
+      description,
+      created_by: data.adminPhone,
+    } as never);
     if (error) throw new Error(error.message);
-    return toBooking(row as Row);
+    return syncExtras(supabaseAdmin, data.bookingId);
+  });
+
+/** Admin: remove one additional cost entry. */
+export const adminDeleteBookingCharge = createServerFn({ method: "POST" })
+  .inputValidator((data: { adminPhone: string; bookingId: string; chargeId: string }) => data)
+  .handler(async ({ data }): Promise<BookingDto> => {
+    assertAdmin(data.adminPhone);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("booking_charges" as never)
+      .delete()
+      .eq("id", data.chargeId);
+    if (error) throw new Error(error.message);
+    return syncExtras(supabaseAdmin, data.bookingId);
+  });
+
+/** Admin: change the refundable security deposit with a reason, keeping the total in sync. */
+export const adminSetBookingDeposit = createServerFn({ method: "POST" })
+  .inputValidator(
+    (data: { adminPhone: string; bookingId: string; deposit: number; description: string }) => data,
+  )
+  .handler(async ({ data }): Promise<BookingDto> => {
+    assertAdmin(data.adminPhone);
+    const deposit = Math.max(0, Math.round(Number(data.deposit)));
+    if (!Number.isFinite(deposit)) throw new Error("Invalid deposit amount");
+    const description = String(data.description ?? "")
+      .trim()
+      .slice(0, 200);
+    if (!description) throw new Error("Add a short description for this change");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: existing, error: readErr } = await supabaseAdmin
+      .from("bookings")
+      .select(SELECT)
+      .eq("id", data.bookingId)
+      .single();
+    if (readErr || !existing) throw new Error("Booking not found");
+    const current = toBooking(existing as Row);
+
+    const { error } = await supabaseAdmin
+      .from("bookings")
+      .update({
+        deposit,
+        deposit_note: description,
+        total: current.base + deposit,
+      } as never)
+      .eq("id", data.bookingId);
+    if (error) throw new Error(error.message);
+
+    await supabaseAdmin.from("booking_charges" as never).insert({
+      booking_id: data.bookingId,
+      kind: "deposit",
+      amount: deposit,
+      description,
+      created_by: data.adminPhone,
+    } as never);
+
+    return syncExtras(supabaseAdmin, data.bookingId);
   });
 
 /** Admin: payment ledger — only bookings that are paid. */
