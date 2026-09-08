@@ -20,7 +20,8 @@ const CITY_BACKGROUNDS: Record<City, { desktop: string; mobile: string }> = {
 };
 
 const CITY_AREAS: Record<City, string> = {
-  Bhopal: "MP Nagar, Arera Colony, Kolar Road, Hoshangabad Road, Bairagarh and Ayodhya Bypass included",
+  Bhopal:
+    "MP Nagar, Arera Colony, Kolar Road, Hoshangabad Road, Bairagarh and Ayodhya Bypass included",
   Indore: "Vijay Nagar, Palasia, Rau, AB Road, Rajwada and Airport Road included",
   Ujjain: "Mahakal Temple area, Nanakheda, Freeganj, Indore Road and Dewas Road included",
 };
@@ -89,10 +90,7 @@ export const Route = createFileRoute("/")({
               closes: "23:00",
             },
           ],
-          sameAs: [
-            "https://www.instagram.com/friendscarindia",
-            "https://wa.me/919111555325",
-          ],
+          sameAs: ["https://www.instagram.com/friendscarindia", "https://wa.me/919111555325"],
         }),
       },
       {
@@ -108,7 +106,6 @@ export const Route = createFileRoute("/")({
   }),
   component: Index,
 });
-
 
 function Index() {
   const city = useCity();
@@ -140,14 +137,13 @@ function Index() {
             Self Drive Car Rental in {city}
           </h1>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-            Friends Car gives you the keys — no driver, no hourly haggling. Hatchbacks, sedans and SUVs
-            in petrol, diesel and CNG, manual or automatic, on daily, weekly and monthly plans across
-            {" "}{city} with doorstep delivery on request.
+            Friends Car gives you the keys — no driver, no hourly haggling. Hatchbacks, sedans and
+            SUVs in petrol, diesel and CNG, manual or automatic, on daily, weekly and monthly plans
+            across {city} with doorstep delivery on request.
           </p>
         </div>
 
         <HeroCarousel vehicles={featuredVehicles} />
-
 
         <section className="border-t border-border/70 px-5 py-9 sm:px-10 sm:py-12">
           <div className="mb-6 flex items-end justify-between gap-3">
@@ -205,7 +201,9 @@ function Index() {
           </h2>
           <div className="mt-5 grid gap-6 md:grid-cols-3">
             <div>
-              <h3 className="text-sm font-bold tracking-tight">Drive it yourself, on your own plan</h3>
+              <h3 className="text-sm font-bold tracking-tight">
+                Drive it yourself, on your own plan
+              </h3>
               <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
                 Book by the day, the week or the month. Pick up from our office, or ask for doorstep
                 delivery anywhere in {city} — {CITY_AREAS[city]}.
@@ -214,8 +212,8 @@ function Index() {
             <div>
               <h3 className="text-sm font-bold tracking-tight">A car for every trip</h3>
               <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                CNG hatchbacks for daily city running, sedans for airport and railway station runs, and
-                SUVs with sunroof for weekend drives to Bhimbetka, Sanchi, Pachmarhi, Indore and
+                CNG hatchbacks for daily city running, sedans for airport and railway station runs,
+                and SUVs with sunroof for weekend drives to Bhimbetka, Sanchi, Pachmarhi, Indore and
                 Jabalpur. Manual and automatic options across the fleet.
               </p>
             </div>
@@ -239,27 +237,31 @@ function Index() {
               </dt>
               <dd className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
                 A valid Indian driving licence, one government photo ID (Aadhaar, Voter ID or
-                passport), a live photo and an occupation proof such as a student or work ID. You can
-                upload all of these in your Friends Car account before pickup.
+                passport), a live photo and an occupation proof such as a student or work ID. You
+                can upload all of these in your Friends Car account before pickup.
               </dd>
             </div>
             <div>
               <dt className="text-sm font-bold tracking-tight">Where can I pick up the car?</dt>
               <dd className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                From our office at Plot No. 9, Golf Link Colony, Lalghati Square, Bhopal (M.P.) 462030 —
-                minutes from Raja Bhoj Airport. Doorstep delivery and pickup across {city} can be
-                arranged on request.
+                From our office at Plot No. 9, Golf Link Colony, Lalghati Square, Bhopal (M.P.)
+                462030 — minutes from Raja Bhoj Airport. Doorstep delivery and pickup across {city}{" "}
+                can be arranged on request.
               </dd>
             </div>
             <div>
-              <dt className="text-sm font-bold tracking-tight">Is there a minimum rental duration?</dt>
+              <dt className="text-sm font-bold tracking-tight">
+                Is there a minimum rental duration?
+              </dt>
               <dd className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                Bookings start from a single day, and weekly and monthly plans bring the per-day rate
-                down. Choose your pickup and return date and time while booking.
+                Bookings start from a single day, and weekly and monthly plans bring the per-day
+                rate down. Choose your pickup and return date and time while booking.
               </dd>
             </div>
             <div>
-              <dt className="text-sm font-bold tracking-tight">Can I take the car outside {city}?</dt>
+              <dt className="text-sm font-bold tracking-tight">
+                Can I take the car outside {city}?
+              </dt>
               <dd className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
                 Yes — outstation trips across Madhya Pradesh are allowed. Tell us your route while
                 booking so we can confirm the kilometre plan that suits the trip.
@@ -268,7 +270,6 @@ function Index() {
           </dl>
         </section>
       </div>
-
 
       <div className="relative z-10">
         <SiteFooter />
