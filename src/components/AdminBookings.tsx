@@ -5,7 +5,13 @@ import { Check, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ChargeEditor } from "@/components/ChargeEditor";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { vehicles } from "@/data/vehicles";
 import {
   adminCreateBooking,
@@ -50,7 +56,9 @@ export function AdminBookings({ adminPhone, customerPhone, customerName }: Props
     if (!Number.isFinite(value) || value < 0) return;
     setBusy(true);
     try {
-      await adminSetBookingTotal({ data: { adminPhone, bookingId: b.id, total: Math.round(value) } });
+      await adminSetBookingTotal({
+        data: { adminPhone, bookingId: b.id, total: Math.round(value) },
+      });
       setDrafts((d) => {
         const next = { ...d };
         delete next[b.id];
@@ -68,7 +76,11 @@ export function AdminBookings({ adminPhone, customerPhone, customerName }: Props
     setBusy(true);
     try {
       await adminSetBookingPayment({
-        data: { adminPhone, bookingId: b.id, status: b.paymentStatus === "paid" ? "unpaid" : "paid" },
+        data: {
+          adminPhone,
+          bookingId: b.id,
+          status: b.paymentStatus === "paid" ? "unpaid" : "paid",
+        },
       });
       load();
     } catch (e) {
@@ -137,12 +149,18 @@ export function AdminBookings({ adminPhone, customerPhone, customerName }: Props
               <span className="text-sm font-semibold">{b.carLabel}</span>
               <span className="text-[0.65rem] uppercase tracking-[0.14em] text-muted-foreground">
                 {planLabel[b.plan]} ·{" "}
-                {b.plan === "hour" ? `${b.hours} hrs` : b.plan === "day" ? `${b.days} days` : `${b.kms} kms`}
+                {b.plan === "hour"
+                  ? `${b.hours} hrs`
+                  : b.plan === "day"
+                    ? `${b.days} days`
+                    : `${b.kms} kms`}
                 {b.createdByAdmin ? " · added by admin" : ""}
               </span>
               <span
                 className={`rounded-full px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.12em] ${
-                  b.paymentStatus === "paid" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+                  b.paymentStatus === "paid"
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted text-muted-foreground"
                 }`}
               >
                 {b.paymentStatus}
@@ -164,10 +182,23 @@ export function AdminBookings({ adminPhone, customerPhone, customerName }: Props
                 value={drafts[b.id] ?? String(b.total)}
                 onChange={(e) => setDrafts((d) => ({ ...d, [b.id]: e.target.value }))}
               />
-              <Button type="button" size="sm" className="btn-primary h-8 gap-1" disabled={busy} onClick={() => saveTotal(b)}>
+              <Button
+                type="button"
+                size="sm"
+                className="btn-primary h-8 gap-1"
+                disabled={busy}
+                onClick={() => saveTotal(b)}
+              >
                 <Check size={13} strokeWidth={2} /> Save
               </Button>
-              <Button type="button" size="sm" variant="outline" className="h-8" disabled={busy} onClick={() => togglePaid(b)}>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="h-8"
+                disabled={busy}
+                onClick={() => togglePaid(b)}
+              >
                 Mark {b.paymentStatus === "paid" ? "unpaid" : "paid"}
               </Button>
               <Button
@@ -188,12 +219,16 @@ export function AdminBookings({ adminPhone, customerPhone, customerName }: Props
                 adminPhone={adminPhone}
                 booking={b}
                 withDeposit
-                onUpdated={(next) => setRows((prev) => prev.map((r) => (r.id === next.id ? next : r)))}
+                onUpdated={(next) =>
+                  setRows((prev) => prev.map((r) => (r.id === next.id ? next : r)))
+                }
               />
             </div>
           </div>
         ))}
-        {!rows.length ? <p className="text-sm text-muted-foreground">No bookings for this customer yet.</p> : null}
+        {!rows.length ? (
+          <p className="text-sm text-muted-foreground">No bookings for this customer yet.</p>
+        ) : null}
       </div>
 
       <div className="mt-6 rounded-xl border border-border p-4">
@@ -237,7 +272,12 @@ export function AdminBookings({ adminPhone, customerPhone, customerName }: Props
         <p className="mt-2 text-[0.68rem] text-muted-foreground">
           The ₹3,000 refundable deposit is added automatically to the total.
         </p>
-        <Button type="button" className="btn-primary mt-3" disabled={busy || !price} onClick={create}>
+        <Button
+          type="button"
+          className="btn-primary mt-3"
+          disabled={busy || !price}
+          onClick={create}
+        >
           Add booking
         </Button>
       </div>
