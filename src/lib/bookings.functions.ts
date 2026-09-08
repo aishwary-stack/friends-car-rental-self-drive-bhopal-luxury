@@ -38,6 +38,8 @@ export type BookingDto = {
   endOdoPhoto: string | null;
   endOdo: number | null;
   endedAt: string | null;
+  depositNote: string;
+  charges: ChargeDto[];
 };
 
 type Row = Record<string, unknown>;
