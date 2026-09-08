@@ -119,18 +119,18 @@ function Index() {
           Mobile (portrait) image on small screens, desktop image from sm up. */}
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat sm:hidden"
-        style={{ backgroundImage: `url(${bg.mobile})` }}
+        className="pointer-events-none fixed inset-x-0 top-0 z-0 bg-cover bg-center bg-no-repeat sm:hidden"
+        style={{ backgroundImage: `url(${bg.mobile})`, height: "100lvh" }}
       />
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-0 z-0 hidden bg-cover bg-center bg-no-repeat sm:block"
-        style={{ backgroundImage: `url(${bg.desktop})` }}
+        className="pointer-events-none fixed inset-x-0 top-0 z-0 hidden bg-cover bg-center bg-no-repeat sm:block"
+        style={{ backgroundImage: `url(${bg.desktop})`, height: "100lvh" }}
       />
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-0 z-0"
-        style={{ background: "oklch(0.99 0 0 / 0.35)" }}
+        className="pointer-events-none fixed inset-x-0 top-0 z-0"
+        style={{ background: "oklch(0.99 0 0 / 0.35)", height: "100lvh" }}
       />
       <div className="home-site-card site-card relative z-10 w-full flex-1">
         <SiteHeader />
