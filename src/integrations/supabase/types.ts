@@ -14,6 +14,44 @@ export type Database = {
   }
   public: {
     Tables: {
+      booking_charges: {
+        Row: {
+          amount: number
+          booking_id: string
+          created_at: string
+          created_by: string
+          description: string
+          id: string
+          kind: string
+        }
+        Insert: {
+          amount?: number
+          booking_id: string
+          created_at?: string
+          created_by?: string
+          description?: string
+          id?: string
+          kind?: string
+        }
+        Update: {
+          amount?: number
+          booking_id?: string
+          created_at?: string
+          created_by?: string
+          description?: string
+          id?: string
+          kind?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_charges_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bookings: {
         Row: {
           additional_cost: number
@@ -23,6 +61,7 @@ export type Database = {
           created_by_admin: boolean
           days: number
           deposit: number
+          deposit_note: string
           end_odo: number | null
           end_odo_photo: string | null
           end_video: string | null
@@ -53,6 +92,7 @@ export type Database = {
           created_by_admin?: boolean
           days?: number
           deposit?: number
+          deposit_note?: string
           end_odo?: number | null
           end_odo_photo?: string | null
           end_video?: string | null
@@ -83,6 +123,7 @@ export type Database = {
           created_by_admin?: boolean
           days?: number
           deposit?: number
+          deposit_note?: string
           end_odo?: number | null
           end_odo_photo?: string | null
           end_video?: string | null
