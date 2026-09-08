@@ -2,6 +2,14 @@ import { createServerFn } from "@tanstack/react-start";
 
 import { assertAdmin, normalizePhone, requirePhone } from "@/lib/people-shared";
 
+export type ChargeDto = {
+  id: string;
+  kind: "extra" | "deposit";
+  amount: number;
+  description: string;
+  createdAt: string;
+};
+
 export type BookingDto = {
   id: string;
   phone: string;
