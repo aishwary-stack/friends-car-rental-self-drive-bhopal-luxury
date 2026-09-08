@@ -1,17 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { format } from "date-fns";
-import { CalendarDays, Check, Download, RefreshCw } from "lucide-react";
+import { CalendarDays, Download, RefreshCw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import {
-  adminPaymentLedger,
-  adminSetBookingExtra,
-  type BookingDto,
-} from "@/lib/bookings.functions";
-import { inr, SECURITY_DEPOSIT } from "@/lib/pricing";
+import { ChargeEditor, refundOf } from "@/components/ChargeEditor";
+import { adminPaymentLedger, type BookingDto } from "@/lib/bookings.functions";
+import { inr } from "@/lib/pricing";
 
 const planLabel = { hour: "Per hour", day: "Per day", km: "Per km" } as const;
 
