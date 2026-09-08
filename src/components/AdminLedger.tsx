@@ -311,8 +311,8 @@ export function AdminLedger({ adminPhone }: { adminPhone: string }) {
                 "Car",
                 "Per what",
                 "Total paid",
-                "Additional cost",
-                "Refunded security",
+                "Additional cost & deposit",
+                "Refund details",
               ].map((h) => (
                 <th
                   key={h}
