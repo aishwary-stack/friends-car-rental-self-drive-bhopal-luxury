@@ -210,6 +210,41 @@ export function TripPanel({ booking, onUpdated }: { booking: BookingDto; onUpdat
           )}
         </>
       )}
+
+      <TripEvidence booking={booking} />
+    </div>
+  );
+}
+
+/** Lets the customer re-watch what they uploaded at pickup and return. */
+function TripEvidence({ booking }: { booking: BookingDto }) {
+  const items = [
+    { label: "Pickup video", file: booking.startVideo },
+    { label: "Pickup odometer photo", file: booking.startOdoPhoto },
+    { label: "Return video", file: booking.endVideo },
+    { label: "Return odometer photo", file: booking.endOdoPhoto },
+  ].filter((i) => Boolean(i.file));
+
+  if (!items.length) return null;
+
+  return (
+    <div className="border-t border-border pt-3">
+      <p className="text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+        Your uploads
+      </p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {items.map((i) => (
+          <a
+            key={i.label}
+            href={docSrc(i.file)}
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-full border border-border px-3 py-1.5 text-[0.7rem] font-semibold hover:bg-muted"
+          >
+            {i.label}
+          </a>
+        ))}
+      </div>
     </div>
   );
 }
