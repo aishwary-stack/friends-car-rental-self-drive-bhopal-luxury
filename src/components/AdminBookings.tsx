@@ -181,6 +181,15 @@ export function AdminBookings({ adminPhone, customerPhone, customerName }: Props
                 <Trash2 size={13} strokeWidth={2} />
               </Button>
             </div>
+
+            <div className="mt-3 border-t border-border pt-3">
+              <ChargeEditor
+                adminPhone={adminPhone}
+                booking={b}
+                withDeposit
+                onUpdated={(next) => setRows((prev) => prev.map((r) => (r.id === next.id ? next : r)))}
+              />
+            </div>
           </div>
         ))}
         {!rows.length ? <p className="text-sm text-muted-foreground">No bookings for this customer yet.</p> : null}
