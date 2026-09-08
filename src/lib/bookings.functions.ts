@@ -74,11 +74,21 @@ function toBooking(r: Row): BookingDto {
     endOdoPhoto: (r["end_odo_photo"] as string | null) ?? null,
     endOdo: r["end_odo"] === null || r["end_odo"] === undefined ? null : Number(r["end_odo"]),
     endedAt: (r["ended_at"] as string | null) ?? null,
+    depositNote: String(r["deposit_note"] ?? ""),
+    charges: (Array.isArray(r["booking_charges"]) ? (r["booking_charges"] as Row[]) : [])
+      .map((c) => ({
+        id: String(c["id"]),
+        kind: (c["kind"] as ChargeDto["kind"]) ?? "extra",
+        amount: Number(c["amount"] ?? 0),
+        description: String(c["description"] ?? ""),
+        createdAt: String(c["created_at"] ?? new Date().toISOString()),
+      }))
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
   };
 }
 
 const SELECT =
-  "id, phone, name, vehicle_id, car_label, plan, pickup, ret, hours, kms, days, base, gst, deposit, total, additional_cost, payment_status, created_by_admin, created_at, start_video, start_odo_photo, start_odo, started_at, end_video, end_odo_photo, end_odo, ended_at";
+  "id, phone, name, vehicle_id, car_label, plan, pickup, ret, hours, kms, days, base, gst, deposit, total, additional_cost, payment_status, created_by_admin, created_at, start_video, start_odo_photo, start_odo, started_at, end_video, end_odo_photo, end_odo, ended_at, deposit_note, booking_charges(id, kind, amount, description, created_at)";
 
 type BookingInput = {
   phone: string;
