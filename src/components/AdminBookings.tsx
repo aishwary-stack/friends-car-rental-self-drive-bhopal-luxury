@@ -4,6 +4,7 @@ import { Check, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ChargeEditor } from "@/components/ChargeEditor";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { vehicles } from "@/data/vehicles";
 import {
