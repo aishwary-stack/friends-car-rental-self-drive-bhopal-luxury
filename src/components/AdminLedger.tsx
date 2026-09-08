@@ -269,30 +269,17 @@ export function AdminLedger({ adminPhone }: { adminPhone: string }) {
                 </dd>
               </div>
               <div>
-                <dt className="text-muted-foreground">Refunded security</dt>
-                <dd className="font-semibold">{inr(refund(b))}</dd>
+                <dt className="text-muted-foreground">Refund details</dt>
+                <dd className="font-semibold">
+                  {inr(b.deposit)} − {inr(b.additionalCost)} = {inr(refund(b))}
+                </dd>
               </div>
             </dl>
-            <div className="mt-3 flex items-center gap-2">
-              <span className="text-xs text-muted-foreground">Additional cost</span>
-              <Input
-                type="number"
-                inputMode="numeric"
-                className="h-9 flex-1"
-                value={drafts[b.id] ?? String(b.additionalCost)}
-                onChange={(e) => setDrafts((d) => ({ ...d, [b.id]: e.target.value }))}
-              />
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                aria-label="Save additional cost"
-                className="h-9 w-9 shrink-0 p-0"
-                disabled={busy}
-                onClick={() => saveExtra(b)}
-              >
-                <Check size={14} strokeWidth={2} />
-              </Button>
+            <div className="mt-3 border-t border-border pt-3">
+              <p className="mb-2 text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                Additional cost
+              </p>
+              <ChargeEditor adminPhone={adminPhone} booking={b} onUpdated={patch} withDeposit />
             </div>
           </div>
         ))}
