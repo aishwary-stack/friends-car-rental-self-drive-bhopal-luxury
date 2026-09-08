@@ -341,28 +341,14 @@ export function AdminLedger({ adminPhone }: { adminPhone: string }) {
                       : `${b.kms} kms`}
                 </td>
                 <td className="px-4 py-3 text-sm font-extrabold">{inr(b.total)}</td>
-                <td className="px-4 py-3">
-                  <div className="flex items-center gap-1">
-                    <Input
-                      type="number"
-                      className="h-8 w-24"
-                      value={drafts[b.id] ?? String(b.additionalCost)}
-                      onChange={(e) => setDrafts((d) => ({ ...d, [b.id]: e.target.value }))}
-                    />
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      aria-label="Save additional cost"
-                      className="h-8 w-8 p-0"
-                      disabled={busy}
-                      onClick={() => saveExtra(b)}
-                    >
-                      <Check size={13} strokeWidth={2} />
-                    </Button>
-                  </div>
+                <td className="min-w-[22rem] px-4 py-3">
+                  <ChargeEditor adminPhone={adminPhone} booking={b} onUpdated={patch} withDeposit />
                 </td>
-                <td className="px-4 py-3 text-sm font-semibold">{inr(refund(b))}</td>
+                <td className="px-4 py-3 text-sm font-semibold">
+                  {inr(b.deposit)} − {inr(b.additionalCost)}
+                  <br />
+                  <span className="font-extrabold">{inr(refund(b))}</span>
+                </td>
               </tr>
             ))}
             {!rows.length && !loading ? (
