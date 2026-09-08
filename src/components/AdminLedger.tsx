@@ -106,28 +106,9 @@ export function AdminLedger({ adminPhone }: { adminPhone: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [adminPhone, range.start?.getTime(), range.end?.getTime()]);
 
-  const saveExtra = async (b: BookingDto) => {
-    const value = Number(drafts[b.id]);
-    if (!Number.isFinite(value) || value < 0) return;
-    setBusy(true);
-    try {
-      await adminSetBookingExtra({
-        data: { adminPhone, bookingId: b.id, additionalCost: Math.round(value) },
-      });
-      setDrafts((d) => {
-        const next = { ...d };
-        delete next[b.id];
-        return next;
-      });
-      load();
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  };
+  const patch = (b: BookingDto) => setRows((prev) => prev.map((r) => (r.id === b.id ? b : r)));
 
-  const refund = (b: BookingDto) => Math.max(0, SECURITY_DEPOSIT - b.additionalCost);
+  const refund = refundOf;
 
   const exportCsv = () => {
     const head = [
