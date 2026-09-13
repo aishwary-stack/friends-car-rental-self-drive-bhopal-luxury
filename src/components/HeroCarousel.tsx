@@ -27,6 +27,8 @@ type Props = {
 
 export function HeroCarousel({ vehicles, onDark = false }: Props) {
   const [index, setIndex] = useState(0);
+  const [previousIndex, setPreviousIndex] = useState<number | null>(null);
+  const [transitionDirection, setTransitionDirection] = useState<"next" | "previous">("next");
   const touchRef = useRef<{ x: number; y: number } | null>(null);
   const [bookingOpen, setBookingOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
@@ -46,9 +48,13 @@ export function HeroCarousel({ vehicles, onDark = false }: Props) {
   const go = useCallback(
     (next: number) => {
       if (count === 0) return;
-      setIndex(((next % count) + count) % count);
+      const normalized = ((next % count) + count) % count;
+      if (normalized === index) return;
+      setPreviousIndex(index);
+      setTransitionDirection(next > index ? "next" : "previous");
+      setIndex(normalized);
     },
-    [count],
+    [count, index],
   );
 
   useEffect(() => {
@@ -157,14 +163,27 @@ export function HeroCarousel({ vehicles, onDark = false }: Props) {
         </p>
         <p className="hero-title mt-2 uppercase">{slide.name}</p>
 
-        <div className="relative -mt-[10%] sm:-mt-[7%]">
+        <div className="car-cube-stage relative -mt-[10%] sm:-mt-[7%]">
+          {previousIndex !== null && vehicles[previousIndex] ? (
+            <img
+              src={vehicles[previousIndex].image}
+              alt=""
+              aria-hidden
+              width={1536}
+              height={1024}
+              className={`car-cube-face car-cube-out-${transitionDirection} absolute inset-0 mx-auto w-full max-w-[720px]`}
+            />
+          ) : null}
           <img
-            key={slide.id}
+            key={`${slide.id}-${transitionDirection}`}
             src={slide.image}
             alt={`${slide.brand} ${slide.name} ${slide.fuel} ${slide.transmission} rental car`}
             width={1536}
             height={1024}
-            className="car-image mx-auto w-full max-w-[720px]"
+            onAnimationEnd={() => setPreviousIndex(null)}
+            className={`car-cube-face mx-auto w-full max-w-[720px] ${
+              previousIndex === null ? "" : `car-cube-in-${transitionDirection}`
+            }`}
           />
         </div>
 
