@@ -27,8 +27,6 @@ type Props = {
 
 export function HeroCarousel({ vehicles, onDark = false }: Props) {
   const [index, setIndex] = useState(0);
-  const [previousIndex, setPreviousIndex] = useState<number | null>(null);
-  const [transitionDirection, setTransitionDirection] = useState<"next" | "previous">("next");
   const touchRef = useRef<{ x: number; y: number } | null>(null);
   const [bookingOpen, setBookingOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
@@ -48,13 +46,9 @@ export function HeroCarousel({ vehicles, onDark = false }: Props) {
   const go = useCallback(
     (next: number) => {
       if (count === 0) return;
-      const normalized = ((next % count) + count) % count;
-      if (normalized === index) return;
-      setPreviousIndex(index);
-      setTransitionDirection(next > index ? "next" : "previous");
-      setIndex(normalized);
+      setIndex(((next % count) + count) % count);
     },
-    [count, index],
+    [count],
   );
 
   useEffect(() => {
@@ -163,27 +157,14 @@ export function HeroCarousel({ vehicles, onDark = false }: Props) {
         </p>
         <p className="hero-title mt-2 uppercase">{slide.name}</p>
 
-        <div className="car-cube-stage relative -mt-[10%] sm:-mt-[7%]">
-          {previousIndex !== null && vehicles[previousIndex] ? (
-            <img
-              src={vehicles[previousIndex].image}
-              alt=""
-              aria-hidden
-              width={1536}
-              height={1024}
-              className={`car-cube-face car-cube-out-${transitionDirection} absolute inset-0 mx-auto w-full max-w-[720px]`}
-            />
-          ) : null}
+        <div className="relative -mt-[10%] sm:-mt-[7%]">
           <img
-            key={`${slide.id}-${transitionDirection}`}
+            key={slide.id}
             src={slide.image}
             alt={`${slide.brand} ${slide.name} ${slide.fuel} ${slide.transmission} rental car`}
             width={1536}
             height={1024}
-            onAnimationEnd={() => setPreviousIndex(null)}
-            className={`car-cube-face mx-auto w-full max-w-[720px] ${
-              previousIndex === null ? "" : `car-cube-in-${transitionDirection}`
-            }`}
+            className="car-image mx-auto w-full max-w-[720px]"
           />
         </div>
 
