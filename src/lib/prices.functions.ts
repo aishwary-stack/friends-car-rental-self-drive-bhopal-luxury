@@ -1,7 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
 
-import { assertAdmin } from "@/lib/people-shared";
-
 export const adminSetCarPrice = createServerFn({ method: "POST" })
   .inputValidator(
     (data: {
@@ -13,7 +11,8 @@ export const adminSetCarPrice = createServerFn({ method: "POST" })
     }) => data,
   )
   .handler(async ({ data }) => {
-    assertAdmin(data.adminPhone);
+    const { requireAdminPhone } = await import("@/lib/session.server");
+    requireAdminPhone();
     const vehicleId = String(data.vehicleId ?? "").trim().slice(0, 60);
     const price = Math.max(0, Math.round(Number(data.price)));
     if (!vehicleId || !Number.isFinite(price)) throw new Error("Invalid price");

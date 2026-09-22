@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 
-import { assertAdmin, requirePhone } from "@/lib/people-shared";
+import { requirePhone } from "@/lib/people-shared";
 
 export type ContactDto = { name: string; phone: string };
 
@@ -39,7 +39,8 @@ export const saveCustomerContacts = createServerFn({ method: "POST" })
 export const adminListContacts = createServerFn({ method: "POST" })
   .inputValidator((data: { adminPhone: string; customerId: string }) => data)
   .handler(async ({ data }): Promise<ContactDto[]> => {
-    assertAdmin(data.adminPhone);
+    const { requireAdminPhone } = await import("@/lib/session.server");
+    requireAdminPhone();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rows, error } = await supabaseAdmin
       .from("customer_contacts")

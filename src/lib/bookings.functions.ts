@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 
-import { assertAdmin, normalizePhone, requirePhone } from "@/lib/people-shared";
+import { normalizePhone, requirePhone } from "@/lib/people-shared";
 
 export type ChargeDto = {
   id: string;
@@ -134,7 +134,8 @@ function payload(data: BookingInput, phone: string, createdByAdmin: boolean) {
 export const createBooking = createServerFn({ method: "POST" })
   .inputValidator((data: BookingInput) => data)
   .handler(async ({ data }): Promise<BookingDto> => {
-    const phone = requirePhone(data.phone);
+    const { requireCustomerPhone } = await import("@/lib/session.server");
+    const phone = requireCustomerPhone();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error } = await supabaseAdmin
       .from("bookings")
@@ -148,8 +149,9 @@ export const createBooking = createServerFn({ method: "POST" })
 /** Customer-side: bookings + whether their documents are verified. */
 export const listMyBookings = createServerFn({ method: "POST" })
   .inputValidator((data: { phone: string }) => data)
-  .handler(async ({ data }): Promise<{ bookings: BookingDto[]; docsVerified: boolean }> => {
-    const phone = requirePhone(data.phone);
+  .handler(async (): Promise<{ bookings: BookingDto[]; docsVerified: boolean }> => {
+    const { requireCustomerPhone } = await import("@/lib/session.server");
+    const phone = requireCustomerPhone();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const [{ data: rows }, { data: customer }] = await Promise.all([
@@ -178,7 +180,8 @@ export const listMyBookings = createServerFn({ method: "POST" })
 export const adminListBookings = createServerFn({ method: "POST" })
   .inputValidator((data: { adminPhone: string; phone: string }) => data)
   .handler(async ({ data }): Promise<BookingDto[]> => {
-    assertAdmin(data.adminPhone);
+    const { requireAdminPhone } = await import("@/lib/session.server");
+    const adminPhone = requireAdminPhone();
     const phone = normalizePhone(data.phone);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rows, error } = await supabaseAdmin
@@ -194,7 +197,8 @@ export const adminListBookings = createServerFn({ method: "POST" })
 export const adminSetBookingTotal = createServerFn({ method: "POST" })
   .inputValidator((data: { adminPhone: string; bookingId: string; total: number }) => data)
   .handler(async ({ data }): Promise<BookingDto> => {
-    assertAdmin(data.adminPhone);
+    const { requireAdminPhone } = await import("@/lib/session.server");
+    const adminPhone = requireAdminPhone();
     const total = Math.max(0, Math.round(Number(data.total)));
     if (!Number.isFinite(total)) throw new Error("Invalid amount");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -214,7 +218,8 @@ export const adminSetBookingPayment = createServerFn({ method: "POST" })
     (data: { adminPhone: string; bookingId: string; status: "paid" | "unpaid" }) => data,
   )
   .handler(async ({ data }): Promise<BookingDto> => {
-    assertAdmin(data.adminPhone);
+    const { requireAdminPhone } = await import("@/lib/session.server");
+    const adminPhone = requireAdminPhone();
     const status = data.status === "paid" ? "paid" : "unpaid";
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error } = await supabaseAdmin
@@ -231,7 +236,8 @@ export const adminSetBookingPayment = createServerFn({ method: "POST" })
 export const adminCreateBooking = createServerFn({ method: "POST" })
   .inputValidator((data: BookingInput & { adminPhone: string }) => data)
   .handler(async ({ data }): Promise<BookingDto> => {
-    assertAdmin(data.adminPhone);
+    const { requireAdminPhone } = await import("@/lib/session.server");
+    requireAdminPhone();
     const phone = requirePhone(data.phone);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error } = await supabaseAdmin
@@ -247,7 +253,8 @@ export const adminCreateBooking = createServerFn({ method: "POST" })
 export const adminDeleteBooking = createServerFn({ method: "POST" })
   .inputValidator((data: { adminPhone: string; bookingId: string }) => data)
   .handler(async ({ data }) => {
-    assertAdmin(data.adminPhone);
+    const { requireAdminPhone } = await import("@/lib/session.server");
+    const adminPhone = requireAdminPhone();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("bookings").delete().eq("id", data.bookingId);
     if (error) throw new Error(error.message);
@@ -267,7 +274,8 @@ export const saveTripStage = createServerFn({ method: "POST" })
     }) => data,
   )
   .handler(async ({ data }): Promise<BookingDto> => {
-    const phone = requirePhone(data.phone);
+    const { requireCustomerPhone } = await import("@/lib/session.server");
+    const phone = requireCustomerPhone();
     const stage = data.stage === "end" ? "end" : "start";
     const odo = Math.max(0, Math.round(Number(data.odo)));
     if (!Number.isFinite(odo)) throw new Error("Enter a valid odometer reading");
@@ -343,7 +351,8 @@ export const adminAddBookingCharge = createServerFn({ method: "POST" })
     (data: { adminPhone: string; bookingId: string; amount: number; description: string }) => data,
   )
   .handler(async ({ data }): Promise<BookingDto> => {
-    assertAdmin(data.adminPhone);
+    const { requireAdminPhone } = await import("@/lib/session.server");
+    const adminPhone = requireAdminPhone();
     const amount = Math.round(Number(data.amount));
     if (!Number.isFinite(amount) || amount === 0) throw new Error("Enter an amount");
     const description = String(data.description ?? "")
@@ -356,7 +365,7 @@ export const adminAddBookingCharge = createServerFn({ method: "POST" })
       kind: "extra",
       amount,
       description,
-      created_by: data.adminPhone,
+      created_by: adminPhone,
     } as never);
     if (error) throw new Error(error.message);
     return syncExtras(supabaseAdmin, data.bookingId);
@@ -366,7 +375,8 @@ export const adminAddBookingCharge = createServerFn({ method: "POST" })
 export const adminDeleteBookingCharge = createServerFn({ method: "POST" })
   .inputValidator((data: { adminPhone: string; bookingId: string; chargeId: string }) => data)
   .handler(async ({ data }): Promise<BookingDto> => {
-    assertAdmin(data.adminPhone);
+    const { requireAdminPhone } = await import("@/lib/session.server");
+    const adminPhone = requireAdminPhone();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin
       .from("booking_charges" as never)
@@ -382,7 +392,8 @@ export const adminSetBookingDeposit = createServerFn({ method: "POST" })
     (data: { adminPhone: string; bookingId: string; deposit: number; description: string }) => data,
   )
   .handler(async ({ data }): Promise<BookingDto> => {
-    assertAdmin(data.adminPhone);
+    const { requireAdminPhone } = await import("@/lib/session.server");
+    const adminPhone = requireAdminPhone();
     const deposit = Math.max(0, Math.round(Number(data.deposit)));
     if (!Number.isFinite(deposit)) throw new Error("Invalid deposit amount");
     const description = String(data.description ?? "")
@@ -414,7 +425,7 @@ export const adminSetBookingDeposit = createServerFn({ method: "POST" })
       kind: "deposit",
       amount: deposit,
       description,
-      created_by: data.adminPhone,
+      created_by: adminPhone,
     } as never);
 
     return syncExtras(supabaseAdmin, data.bookingId);
@@ -424,7 +435,8 @@ export const adminSetBookingDeposit = createServerFn({ method: "POST" })
 export const adminPaymentLedger = createServerFn({ method: "POST" })
   .inputValidator((data: { adminPhone: string; from?: string; to?: string }) => data)
   .handler(async ({ data }): Promise<BookingDto[]> => {
-    assertAdmin(data.adminPhone);
+    const { requireAdminPhone } = await import("@/lib/session.server");
+    const adminPhone = requireAdminPhone();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     let q = supabaseAdmin
       .from("bookings")
