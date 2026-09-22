@@ -38,7 +38,7 @@ export const sendOtp = createServerFn({ method: "POST" })
   });
 
 export const verifyOtp = createServerFn({ method: "POST" })
-  .inputValidator((data: { phone: string; code: string }) => data)
+  .inputValidator((data: { phone: string; code: string; purpose?: "login" | "passenger" }) => data)
   .handler(async ({ data }): Promise<{ ok: boolean; error?: string }> => {
     const phone = normalizePhone(data.phone);
     const code = String(data.code ?? "").replace(/\D/g, "").slice(0, 6);
