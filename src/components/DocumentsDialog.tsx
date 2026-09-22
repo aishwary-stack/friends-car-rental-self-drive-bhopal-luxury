@@ -6,7 +6,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DocThumb } from "@/components/DocThumb";
-import { LiveCapture } from "@/components/LiveCapture";
 import { useLocalUser } from "@/lib/auth-store";
 import {
   fileToDataUrl,
@@ -282,7 +281,6 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
   const user = useLocalUser();
   const stored = usePeople();
   const [people, setPeople] = useState<Person[]>([]);
-  const [liveFor, setLiveFor] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -481,7 +479,6 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
                             onFile={async (file) =>
                               setDoc(person.id, row.key, await fileToDataUrl(file))
                             }
-                            onLive={() => setLiveFor(person.id)}
                             onClear={() => setDoc(person.id, row.key, undefined)}
                           />
                         </div>
@@ -529,14 +526,6 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
           </div>
         </DialogContent>
       </Dialog>
-
-      <LiveCapture
-        open={!!liveFor}
-        onOpenChange={(v) => !v && setLiveFor(null)}
-        onCapture={(dataUrl) => {
-          if (liveFor) setDoc(liveFor, "live", dataUrl);
-        }}
-      />
     </>
   );
 }
