@@ -218,7 +218,7 @@ function PassengerPhone({
     setBusy(true);
     setError(null);
     try {
-      const res = await verifyOtp({ data: { phone: person.phone, code } });
+      const res = await verifyOtp({ data: { phone: person.phone, code, purpose: "passenger" } });
       if (!res.ok) setError(res.error ?? "Incorrect OTP.");
       else onVerified();
     } catch {

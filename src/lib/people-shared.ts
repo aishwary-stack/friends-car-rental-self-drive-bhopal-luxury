@@ -1,5 +1,3 @@
-import { ADMIN_PHONES } from "@/lib/admin-phones";
-
 export type DocKeyDto = "id" | "id_back" | "licence" | "live" | "occupation";
 export type StatusDto = "pending" | "approved" | "rejected";
 
@@ -34,10 +32,6 @@ export function requirePhone(input: unknown): string {
   const phone = normalizePhone(input);
   if (phone.length !== 10) throw new Error("Invalid phone number");
   return phone;
-}
-
-export function assertAdmin(phone: unknown) {
-  if (!ADMIN_PHONES.includes(normalizePhone(phone))) throw new Error("Not authorised");
 }
 
 export function toPerson(p: PersonRow): PersonDto {

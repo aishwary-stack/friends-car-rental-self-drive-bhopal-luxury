@@ -2,7 +2,6 @@ import { createServerFn } from "@tanstack/react-start";
 
 import {
   DOC_KEYS,
-  requirePhone,
   toPerson,
   type PersonDto,
   type PersonRow,
@@ -11,7 +10,8 @@ import {
 export const registerCustomer = createServerFn({ method: "POST" })
   .inputValidator((data: { phone: string; name: string; city?: string }) => data)
   .handler(async ({ data }) => {
-    const phone = requirePhone(data.phone);
+    const { requireCustomerPhone } = await import("@/lib/session.server");
+    const phone = requireCustomerPhone();
     const name = String(data.name ?? "")
       .trim()
       .slice(0, 80);
@@ -31,8 +31,9 @@ export const registerCustomer = createServerFn({ method: "POST" })
 
 export const lookupCustomer = createServerFn({ method: "POST" })
   .inputValidator((data: { phone: string }) => data)
-  .handler(async ({ data }): Promise<{ name: string } | null> => {
-    const phone = requirePhone(data.phone);
+  .handler(async (): Promise<{ name: string } | null> => {
+    const { requireCustomerPhone } = await import("@/lib/session.server");
+    const phone = requireCustomerPhone();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row } = await supabaseAdmin
       .from("customers")
@@ -45,8 +46,9 @@ export const lookupCustomer = createServerFn({ method: "POST" })
 
 export const getCustomerPeople = createServerFn({ method: "POST" })
   .inputValidator((data: { phone: string }) => data)
-  .handler(async ({ data }): Promise<PersonDto[]> => {
-    const phone = requirePhone(data.phone);
+  .handler(async (): Promise<PersonDto[]> => {
+    const { requireCustomerPhone } = await import("@/lib/session.server");
+    const phone = requireCustomerPhone();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: customer } = await supabaseAdmin
@@ -71,7 +73,8 @@ export const getCustomerPeople = createServerFn({ method: "POST" })
 export const saveCustomerPeople = createServerFn({ method: "POST" })
   .inputValidator((data: { phone: string; customerName?: string; people: PersonDto[] }) => data)
   .handler(async ({ data }) => {
-    const phone = requirePhone(data.phone);
+    const { requireCustomerPhone } = await import("@/lib/session.server");
+    const phone = requireCustomerPhone();
     const people = Array.isArray(data.people) ? data.people.slice(0, 12) : [];
 
     // No two travellers on the same booking may share a mobile number.

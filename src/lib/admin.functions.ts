@@ -2,7 +2,6 @@ import { createServerFn } from "@tanstack/react-start";
 
 import {
   DOC_KEYS,
-  assertAdmin,
   toPerson,
   type PersonRow,
   type StatusDto,
@@ -27,7 +26,8 @@ export const adminListCustomers = createServerFn({ method: "POST" })
     (data: { adminPhone: string; filter?: AdminFilter; from?: string; to?: string }) => data,
   )
   .handler(async ({ data }): Promise<AdminCustomerRow[]> => {
-    assertAdmin(data.adminPhone);
+    const { requireAdminPhone } = await import("@/lib/session.server");
+    requireAdminPhone();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     let query = supabaseAdmin
@@ -84,7 +84,8 @@ export const adminListCustomers = createServerFn({ method: "POST" })
 export const adminGetCustomer = createServerFn({ method: "POST" })
   .inputValidator((data: { adminPhone: string; customerId: string }) => data)
   .handler(async ({ data }) => {
-    assertAdmin(data.adminPhone);
+    const { requireAdminPhone } = await import("@/lib/session.server");
+    requireAdminPhone();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: customer, error } = await supabaseAdmin
@@ -114,7 +115,8 @@ export const adminGetCustomer = createServerFn({ method: "POST" })
 export const adminSetPersonStatus = createServerFn({ method: "POST" })
   .inputValidator((data: { adminPhone: string; personId: string; status: StatusDto }) => data)
   .handler(async ({ data }) => {
-    assertAdmin(data.adminPhone);
+    const { requireAdminPhone } = await import("@/lib/session.server");
+    requireAdminPhone();
     if (!["pending", "approved", "rejected"].includes(data.status))
       throw new Error("Invalid status");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -139,7 +141,8 @@ export const adminSetDocStatus = createServerFn({ method: "POST" })
     (data: { adminPhone: string; personId: string; docKey: string; status: StatusDto }) => data,
   )
   .handler(async ({ data }) => {
-    assertAdmin(data.adminPhone);
+    const { requireAdminPhone } = await import("@/lib/session.server");
+    requireAdminPhone();
     if (!["pending", "approved", "rejected"].includes(data.status))
       throw new Error("Invalid status");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -157,7 +160,8 @@ export const adminSetDocStatus = createServerFn({ method: "POST" })
 export const adminDeletePerson = createServerFn({ method: "POST" })
   .inputValidator((data: { adminPhone: string; personId: string }) => data)
   .handler(async ({ data }) => {
-    assertAdmin(data.adminPhone);
+    const { requireAdminPhone } = await import("@/lib/session.server");
+    requireAdminPhone();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { error: docErr } = await supabaseAdmin

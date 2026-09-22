@@ -20,6 +20,7 @@ import { DocumentsDialog } from "@/components/DocumentsDialog";
 import { BookingsDialog } from "@/components/BookingsDialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useLocalUser, signOutLocal } from "@/lib/auth-store";
+import { signOutSession } from "@/lib/otp.functions";
 import { isAdminPhone } from "@/lib/admin-phones";
 import { CITIES, setCity, useCity, type City } from "@/lib/city-store";
 
@@ -162,7 +163,10 @@ export function SiteHeader() {
               ) : null}
               <button
                 type="button"
-                onClick={signOutLocal}
+                onClick={() => {
+                  void signOutSession().catch(() => undefined);
+                  signOutLocal();
+                }}
                 className="mt-2 flex w-full items-center gap-2 rounded-md px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground"
               >
                 <LogOut size={14} strokeWidth={1.75} />
