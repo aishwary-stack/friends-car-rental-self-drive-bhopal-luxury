@@ -17,6 +17,8 @@ export type Person = {
 
 const KEY = "friendscar.docs";
 
+const EMPTY: Person[] = [];
+
 const listeners = new Set<() => void>();
 let current: Person[] | null = null;
 let hydrated = false;
@@ -75,9 +77,9 @@ export function usePeople(): Person[] {
         current = read();
         hydrated = true;
       }
-      return current ?? [];
+      return current ?? EMPTY;
     },
-    () => [],
+    () => EMPTY,
   );
 }
 

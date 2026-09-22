@@ -6,7 +6,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DocThumb } from "@/components/DocThumb";
-import { LiveCapture } from "@/components/LiveCapture";
 import { useLocalUser } from "@/lib/auth-store";
 import {
   fileToDataUrl,
@@ -97,18 +96,17 @@ function DocCell({
   row,
   locked,
   onFile,
-  onLive,
   onClear,
 }: {
   person: Person;
   row: RowDef;
   locked: boolean;
   onFile: (file: File) => void;
-  onLive: () => void;
   onClear: () => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const entry = person.docs[row.key];
+  const pick = () => inputRef.current?.click();
 
   return (
     <div className="flex flex-col gap-2">
@@ -119,7 +117,7 @@ function DocCell({
             <div className="flex flex-col gap-1">
               <button
                 type="button"
-                onClick={() => (row.liveOnly ? onLive() : inputRef.current?.click())}
+                onClick={pick}
                 className="inline-flex items-center gap-1 text-[0.65rem] font-semibold text-muted-foreground hover:text-foreground"
               >
                 <Pencil size={12} strokeWidth={1.75} /> Replace
@@ -136,27 +134,26 @@ function DocCell({
         </div>
       ) : locked ? (
         <span className="text-xs text-muted-foreground">Not uploaded</span>
-      ) : row.liveOnly ? (
-        <Button type="button" variant="outline" size="sm" className="w-fit gap-2" onClick={onLive}>
-          <Camera size={14} strokeWidth={1.75} /> Click live picture
-        </Button>
       ) : (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="w-fit gap-2"
-          onClick={() => inputRef.current?.click()}
-        >
-          <Upload size={14} strokeWidth={1.75} /> Upload / Click
+        <Button type="button" variant="outline" size="sm" className="w-fit gap-2" onClick={pick}>
+          {row.liveOnly ? (
+            <>
+              <Camera size={14} strokeWidth={1.75} /> Click live picture
+            </>
+          ) : (
+            <>
+              <Upload size={14} strokeWidth={1.75} /> Upload / Click
+            </>
+          )}
         </Button>
       )}
 
-      {!row.liveOnly && !locked ? (
+      {!locked ? (
         <input
           ref={inputRef}
           type="file"
-          accept="image/*,application/pdf"
+          accept={row.liveOnly ? "image/*" : "image/*,application/pdf"}
+          {...(row.liveOnly ? { capture: "user" as const } : {})}
           className="hidden"
           onChange={(e) => {
             const file = e.target.files?.[0];
@@ -284,7 +281,6 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
   const user = useLocalUser();
   const stored = usePeople();
   const [people, setPeople] = useState<Person[]>([]);
-  const [liveFor, setLiveFor] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -483,7 +479,6 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
                             onFile={async (file) =>
                               setDoc(person.id, row.key, await fileToDataUrl(file))
                             }
-                            onLive={() => setLiveFor(person.id)}
                             onClear={() => setDoc(person.id, row.key, undefined)}
                           />
                         </div>
@@ -531,14 +526,6 @@ export function DocumentsDialog({ open, onOpenChange, mode = "upload" }: Props) 
           </div>
         </DialogContent>
       </Dialog>
-
-      <LiveCapture
-        open={!!liveFor}
-        onOpenChange={(v) => !v && setLiveFor(null)}
-        onCapture={(dataUrl) => {
-          if (liveFor) setDoc(liveFor, "live", dataUrl);
-        }}
-      />
     </>
   );
 }
