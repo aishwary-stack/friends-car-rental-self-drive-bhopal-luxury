@@ -73,5 +73,19 @@ export const verifyOtp = createServerFn({ method: "POST" })
       .update({ consumed_at: new Date().toISOString() })
       .eq("id", row.id);
 
+    // Only a login verifies the caller's own number; verifying a co-traveller's
+    // number must never hand the browser a session for that number.
+    if ((data.purpose ?? "login") === "login") {
+      const { issueSession } = await import("@/lib/session.server");
+      issueSession(phone);
+    }
+
     return { ok: true };
   });
+
+/** Drop the signed session cookie (used by the header sign-out button). */
+export const signOutSession = createServerFn({ method: "POST" }).handler(async () => {
+  const { clearSession } = await import("@/lib/session.server");
+  clearSession();
+  return { ok: true };
+});
