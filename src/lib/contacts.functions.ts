@@ -1,13 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 
-import { requirePhone } from "@/lib/people-shared";
-
 export type ContactDto = { name: string; phone: string };
 
 export const saveCustomerContacts = createServerFn({ method: "POST" })
   .inputValidator((data: { phone: string; contacts: ContactDto[] }) => data)
   .handler(async ({ data }) => {
-    const phone = requirePhone(data.phone);
+    const { requireCustomerPhone } = await import("@/lib/session.server");
+    const phone = requireCustomerPhone();
     const list = (Array.isArray(data.contacts) ? data.contacts : [])
       .slice(0, 3000)
       .map((c) => ({
