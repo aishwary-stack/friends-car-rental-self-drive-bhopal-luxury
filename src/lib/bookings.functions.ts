@@ -130,6 +130,52 @@ function payload(data: BookingInput, phone: string, createdByAdmin: boolean) {
   };
 }
 
+/**
+ * Recompute every monetary field from the authoritative rate card so the
+ * amounts a browser sends are never trusted.
+ */
+async function pricedPayload(data: BookingInput, phone: string, createdByAdmin: boolean) {
+  const { vehicleById } = await import("@/data/vehicles");
+  const { planBase, receipt } = await import("@/lib/pricing");
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+  const vehicleId = String(data.vehicleId ?? "").slice(0, 60);
+  const vehicle = vehicleById(vehicleId);
+  if (!vehicle) throw new Error("Unknown car");
+
+  const { data: override } = await supabaseAdmin
+    .from("car_prices")
+    .select("price, per_hour, per_km")
+    .eq("vehicle_id", vehicleId)
+    .maybeSingle();
+
+  const basePrice = Number(override?.price ?? vehicle.price);
+  const plan = data.plan === "hour" || data.plan === "km" ? data.plan : "day";
+  const int = (v: unknown) => Math.max(0, Math.round(Number(v ?? 0) || 0));
+  const hours = plan === "hour" ? int(data.hours) : 0;
+  const kms = plan === "km" ? int(data.kms) : 0;
+  const days = plan === "day" ? int(data.days) : 0;
+
+  const base = planBase(basePrice, plan, hours, kms, days, {
+    perHour: override?.per_hour ?? null,
+    perKm: override?.per_km ?? null,
+  });
+  const bill = receipt(base);
+
+  return {
+    ...payload(data, phone, createdByAdmin),
+    vehicle_id: vehicleId,
+    plan,
+    hours,
+    kms,
+    days,
+    base: bill.base,
+    gst: bill.gst,
+    deposit: bill.deposit,
+    total: bill.total,
+  };
+}
+
 /** Customer-side: store a booking made from the booking dialog. */
 export const createBooking = createServerFn({ method: "POST" })
   .inputValidator((data: BookingInput) => data)
@@ -139,7 +185,7 @@ export const createBooking = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error } = await supabaseAdmin
       .from("bookings")
-      .insert(payload(data, phone, false))
+      .insert(await pricedPayload(data, phone, false))
       .select(SELECT)
       .single();
     if (error) throw new Error(error.message);

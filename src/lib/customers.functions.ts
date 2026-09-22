@@ -153,19 +153,23 @@ export const saveCustomerPeople = createServerFn({ method: "POST" })
       // Approved documents are locked — only pending/rejected ones can be changed.
       const { data: existingDocs } = await supabaseAdmin
         .from("documents")
-        .select("doc_key, status")
+        .select("doc_key, status, file")
         .eq("person_id", personId);
       const approvedDocs = new Set(
         (existingDocs ?? []).filter((d) => d.status === "approved").map((d) => d.doc_key as string),
       );
+      const storedFiles = new Map(
+        (existingDocs ?? []).map((d) => [d.doc_key as string, (d.file as string | null) ?? null]),
+      );
 
-      const { uploadDocumentToDrive, DRIVE_PREFIX } = await import("@/lib/drive.server");
+      const { uploadDocumentToDrive } = await import("@/lib/drive.server");
 
       // Upload every changed document in parallel, then write them in one batch.
       const rows = await Promise.all(
         DOC_KEYS.filter((key) => !approvedDocs.has(key)).map(async (key) => {
           const incoming = p.docs?.[key]?.file ?? null;
-          let file: string | null = incoming;
+          const stored = storedFiles.get(key) ?? null;
+          let file: string | null = stored;
           if (incoming?.startsWith("data:")) {
             // Store the actual document in Google Drive; keep only a pointer in the database.
             file = await uploadDocumentToDrive(
@@ -173,13 +177,12 @@ export const saveCustomerPeople = createServerFn({ method: "POST" })
               `${payload.name || "customer"}-${key}-${Date.now()}`,
               `${(data.customerName || phone).toString().trim()} (${phone})`,
             );
-          } else if (
-            incoming &&
-            !incoming.startsWith(DRIVE_PREFIX) &&
-            !incoming.startsWith("http")
-          ) {
-            file = incoming;
+          } else if (!incoming) {
+            // The customer removed the document.
+            file = null;
           }
+          // Any other client-supplied value (a drive:/http pointer) is ignored:
+          // only what this server uploaded for this exact row may be referenced.
           return { person_id: personId, doc_key: key, file, status: "pending" };
         }),
       );
