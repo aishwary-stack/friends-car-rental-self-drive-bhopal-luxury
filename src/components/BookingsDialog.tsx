@@ -1,13 +1,30 @@
 import { useEffect, useState } from "react";
 import { format } from "date-fns";
-import { ArrowLeft, ChevronRight, Lock, MessageCircle, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ChevronRight, CreditCard, Lock, ShieldCheck } from "lucide-react";
+import { toast } from "sonner";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DocumentsDialog } from "@/components/DocumentsDialog";
 import { TripPanel } from "@/components/TripPanel";
 import { listMyBookings, type BookingDto } from "@/lib/bookings.functions";
-import { WHATSAPP_NUMBER } from "@/lib/links";
+import { createRazorpayOrder, verifyRazorpayPayment } from "@/lib/payments.functions";
 import { inr } from "@/lib/pricing";
+
+let checkoutPromise: Promise<void> | null = null;
+function loadCheckout() {
+  if ((window as unknown as { Razorpay?: unknown }).Razorpay) return Promise.resolve();
+  checkoutPromise ??= new Promise<void>((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "https://checkout.razorpay.com/v1/checkout.js";
+    s.onload = () => resolve();
+    s.onerror = () => {
+      checkoutPromise = null;
+      reject(new Error("Could not load payment window"));
+    };
+    document.body.appendChild(s);
+  });
+  return checkoutPromise;
+}
 
 type Props = {
   open: boolean;
@@ -55,6 +72,55 @@ export function BookingsDialog({ open, onOpenChange, phone }: Props) {
       .catch(() => undefined)
       .finally(() => setLoading(false));
   }, [open, phone]);
+
+  const [paying, setPaying] = useState(false);
+
+  const pay = async (b: BookingDto) => {
+    setPaying(true);
+    try {
+      await loadCheckout();
+      const o = await createRazorpayOrder({ data: { bookingId: b.id } });
+      const Rzp = (window as unknown as { Razorpay: new (opts: object) => { open: () => void } })
+        .Razorpay;
+      new Rzp({
+        key: o.keyId,
+        order_id: o.orderId,
+        amount: o.amount,
+        currency: o.currency,
+        name: "Friends Car",
+        description: o.description,
+        prefill: { name: o.name, contact: `+91${o.phone}` },
+        theme: { color: "#111111" },
+        handler: async (r: {
+          razorpay_order_id: string;
+          razorpay_payment_id: string;
+          razorpay_signature: string;
+        }) => {
+          try {
+            await verifyRazorpayPayment({
+              data: {
+                bookingId: b.id,
+                orderId: r.razorpay_order_id,
+                paymentId: r.razorpay_payment_id,
+                signature: r.razorpay_signature,
+              },
+            });
+            const next = { ...b, paymentStatus: "paid" as const };
+            setBookings((prev) => prev.map((x) => (x.id === b.id ? next : x)));
+            setSelected(next);
+            toast.success("Payment successful");
+          } catch (e) {
+            toast.error((e as Error).message);
+          }
+        },
+        modal: { ondismiss: () => setPaying(false) },
+      }).open();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setPaying(false);
+    }
+  };
 
   const detail = selected ? (bookings.find((b) => b.id === selected.id) ?? selected) : null;
 
@@ -166,27 +232,12 @@ export function BookingsDialog({ open, onOpenChange, phone }: Props) {
             ) : docsVerified ? (
               <button
                 type="button"
-                className="btn-primary flex w-full items-center justify-center gap-2"
-                onClick={() => {
-                  const msg = [
-                    `Hi, I'm ${detail.name || "a customer"} (${detail.phone}).`,
-                    `I'd like to pay for my booking of ${detail.carLabel}.`,
-                    `Plan: ${planLabel[detail.plan]} · ${unit(detail)}`,
-                    detail.pickup
-                      ? `Pickup: ${format(new Date(detail.pickup), "dd MMM yyyy, hh:mm a")}`
-                      : "",
-                    `Amount payable: ${inr(detail.total)}`,
-                  ]
-                    .filter(Boolean)
-                    .join("\n");
-                  const a = document.createElement("a");
-                  a.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
-                  a.target = "_blank";
-                  a.rel = "noreferrer";
-                  a.click();
-                }}
+                disabled={paying}
+                className="btn-primary flex w-full items-center justify-center gap-2 disabled:opacity-60"
+                onClick={() => pay(detail)}
               >
-                <MessageCircle size={15} strokeWidth={2} /> Pay Now · {inr(detail.total)}
+                <CreditCard size={15} strokeWidth={2} />
+                {paying ? "Opening payment…" : `Pay Now · ${inr(detail.total)}`}
               </button>
             ) : (
               <>
