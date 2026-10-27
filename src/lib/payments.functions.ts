@@ -26,7 +26,7 @@ export const createRazorpayOrder = createServerFn({ method: "POST" })
   .inputValidator((data: { bookingId: string }) => data)
   .handler(async ({ data }) => {
     const { requireCustomerPhone } = await import("@/lib/session.server");
-    const phone = requireCustomerPhone();
+    const phone = await requireCustomerPhone();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: booking } = await supabaseAdmin
@@ -85,7 +85,7 @@ export const verifyRazorpayPayment = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const { requireCustomerPhone } = await import("@/lib/session.server");
-    const phone = requireCustomerPhone();
+    const phone = await requireCustomerPhone();
     const auth = rzpAuth();
 
     const expected = await hmacHex(auth.secret, `${data.orderId}|${data.paymentId}`);

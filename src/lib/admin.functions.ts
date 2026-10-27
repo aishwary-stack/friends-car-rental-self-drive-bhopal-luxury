@@ -27,7 +27,7 @@ export const adminListCustomers = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }): Promise<AdminCustomerRow[]> => {
     const { requireAdminPhone } = await import("@/lib/session.server");
-    requireAdminPhone();
+    await requireAdminPhone();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     let query = supabaseAdmin
@@ -85,7 +85,7 @@ export const adminGetCustomer = createServerFn({ method: "POST" })
   .inputValidator((data: { adminPhone: string; customerId: string }) => data)
   .handler(async ({ data }) => {
     const { requireAdminPhone } = await import("@/lib/session.server");
-    requireAdminPhone();
+    await requireAdminPhone();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: customer, error } = await supabaseAdmin
@@ -116,7 +116,7 @@ export const adminSetPersonStatus = createServerFn({ method: "POST" })
   .inputValidator((data: { adminPhone: string; personId: string; status: StatusDto }) => data)
   .handler(async ({ data }) => {
     const { requireAdminPhone } = await import("@/lib/session.server");
-    requireAdminPhone();
+    await requireAdminPhone();
     if (!["pending", "approved", "rejected"].includes(data.status))
       throw new Error("Invalid status");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -142,7 +142,7 @@ export const adminSetDocStatus = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const { requireAdminPhone } = await import("@/lib/session.server");
-    requireAdminPhone();
+    await requireAdminPhone();
     if (!["pending", "approved", "rejected"].includes(data.status))
       throw new Error("Invalid status");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -161,7 +161,7 @@ export const adminDeletePerson = createServerFn({ method: "POST" })
   .inputValidator((data: { adminPhone: string; personId: string }) => data)
   .handler(async ({ data }) => {
     const { requireAdminPhone } = await import("@/lib/session.server");
-    requireAdminPhone();
+    await requireAdminPhone();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { error: docErr } = await supabaseAdmin

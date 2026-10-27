@@ -6,8 +6,8 @@ import { createFileRoute } from "@tanstack/react-router";
  */
 async function mayRead(id: string): Promise<boolean> {
   const { isAdminSession, sessionPhone } = await import("@/lib/session.server");
-  if (isAdminSession()) return true;
-  const phone = sessionPhone();
+  if (await isAdminSession()) return true;
+  const phone = await sessionPhone();
   if (!phone) return false;
 
   const pointer = `drive:${id}`;
