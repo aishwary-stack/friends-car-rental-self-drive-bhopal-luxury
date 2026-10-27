@@ -38,13 +38,11 @@ async function mayRead(id: string): Promise<boolean> {
   // Trip media (car video / odometer photo) stored on the caller's bookings.
   const { data: trips } = await supabaseAdmin
     .from("bookings")
-    .select("id")
-    .eq("phone", phone)
-    .or(
-      `start_video.eq.${pointer},start_odo_photo.eq.${pointer},end_video.eq.${pointer},end_odo_photo.eq.${pointer}`,
-    )
-    .limit(1);
-  return Boolean(trips?.length);
+    .select("start_video, start_odo_photo, end_video, end_odo_photo")
+    .eq("phone", phone);
+  return (trips ?? []).some((t) =>
+    [t.start_video, t.start_odo_photo, t.end_video, t.end_odo_photo].includes(pointer),
+  );
 }
 
 export const Route = createFileRoute("/api/drive/$id")({
@@ -52,7 +50,8 @@ export const Route = createFileRoute("/api/drive/$id")({
     handlers: {
       GET: async ({ params }) => {
         const id = params.id;
-        if (!id || id.length > 200) return new Response("Bad request", { status: 400 });
+        if (!id || id.length > 200 || !/^[A-Za-z0-9_-]+$/.test(id))
+          return new Response("Bad request", { status: 400 });
         if (!(await mayRead(id))) return new Response("Not found", { status: 404 });
 
         const { fetchDriveFile } = await import("@/lib/drive.server");

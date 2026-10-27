@@ -162,7 +162,7 @@ export const saveCustomerPeople = createServerFn({ method: "POST" })
         (existingDocs ?? []).map((d) => [d.doc_key as string, (d.file as string | null) ?? null]),
       );
 
-      const { uploadDocumentToDrive } = await import("@/lib/drive.server");
+      const { uploadDocumentToDrive, DOCUMENT_POLICY } = await import("@/lib/drive.server");
 
       // Upload every changed document in parallel, then write them in one batch.
       const rows = await Promise.all(
@@ -176,6 +176,7 @@ export const saveCustomerPeople = createServerFn({ method: "POST" })
               incoming,
               `${payload.name || "customer"}-${key}-${Date.now()}`,
               `${(data.customerName || phone).toString().trim()} (${phone})`,
+              DOCUMENT_POLICY,
             );
           } else if (!incoming) {
             // The customer removed the document.

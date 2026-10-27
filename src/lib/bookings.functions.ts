@@ -346,12 +346,12 @@ export const saveTripStage = createServerFn({ method: "POST" })
         throw new Error("Return reading is lower than start reading");
     }
 
-    const { uploadDocumentToDrive } = await import("@/lib/drive.server");
+    const { uploadDocumentToDrive, VIDEO_POLICY, PHOTO_POLICY } = await import("@/lib/drive.server");
     const stamp = Date.now();
     const folder = `${current.name || phone} (${phone})`;
     const [video, odoPhoto] = await Promise.all([
-      uploadDocumentToDrive(data.video, `${data.bookingId}-${stage}-video-${stamp}`, folder),
-      uploadDocumentToDrive(data.odoPhoto, `${data.bookingId}-${stage}-odometer-${stamp}`, folder),
+      uploadDocumentToDrive(data.video, `${data.bookingId}-${stage}-video-${stamp}`, folder, VIDEO_POLICY),
+      uploadDocumentToDrive(data.odoPhoto, `${data.bookingId}-${stage}-odometer-${stamp}`, folder, PHOTO_POLICY),
     ]);
 
     const now = new Date().toISOString();
