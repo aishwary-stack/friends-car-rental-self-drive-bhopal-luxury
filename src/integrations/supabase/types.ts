@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_sessions: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          phone: string
+          revoked_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          expires_at: string
+          id?: string
+          phone: string
+          revoked_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          phone?: string
+          revoked_at?: string | null
+        }
+        Relationships: []
+      }
       booking_charges: {
         Row: {
           amount: number
@@ -275,6 +299,7 @@ export type Database = {
       otp_codes: {
         Row: {
           attempts: number
+          client_nonce: string | null
           code: string
           consumed_at: string | null
           created_at: string
@@ -284,6 +309,7 @@ export type Database = {
         }
         Insert: {
           attempts?: number
+          client_nonce?: string | null
           code: string
           consumed_at?: string | null
           created_at?: string
@@ -293,6 +319,7 @@ export type Database = {
         }
         Update: {
           attempts?: number
+          client_nonce?: string | null
           code?: string
           consumed_at?: string | null
           created_at?: string
