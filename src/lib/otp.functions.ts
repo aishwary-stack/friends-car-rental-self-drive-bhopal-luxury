@@ -1,6 +1,21 @@
 import { createServerFn } from "@tanstack/react-start";
 import { deliverOtp, normalizePhone } from "@/lib/otp.server";
 
+const NONCE_COOKIE = "fc_otp";
+
+async function sha256(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function randomCode(): string {
+  const buf = new Uint32Array(1);
+  crypto.getRandomValues(buf);
+  return String(100000 + (buf[0]! % 900000));
+}
+
 export const sendOtp = createServerFn({ method: "POST" })
   .inputValidator((data: { phone: string }) => data)
   .handler(async ({ data }): Promise<{ ok: boolean; error?: string }> => {
@@ -19,7 +34,7 @@ export const sendOtp = createServerFn({ method: "POST" })
       .gte("created_at", since);
     if ((count ?? 0) >= 5) return { ok: false, error: "Too many OTP requests. Please try again later." };
 
-    const code = String(Math.floor(100000 + Math.random() * 900000));
+    const code = randomCode();
     try {
       const delivery = await deliverOtp(phone, code, apiKey);
       if (!delivery.ok) return { ok: false, error: "The SMS provider did not accept this OTP. Please try again." };
@@ -27,9 +42,20 @@ export const sendOtp = createServerFn({ method: "POST" })
       return { ok: false, error: "Could not reach the SMS service. Please try again." };
     }
 
+    // Bind this code to the requesting browser so strangers can't burn its attempts.
+    const nonce = crypto.randomUUID();
+    const { setCookie } = await import("@tanstack/react-start/server");
+    setCookie(NONCE_COOKIE, nonce, {
+      httpOnly: true,
+      secure: true,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 10 * 60,
+    });
     const { error } = await supabaseAdmin.from("otp_codes").insert({
       phone,
       code,
+      client_nonce: await sha256(nonce),
       expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
     });
     if (error) return { ok: false, error: "Could not start verification. Please try again." };
@@ -44,11 +70,16 @@ export const verifyOtp = createServerFn({ method: "POST" })
     const code = String(data.code ?? "").replace(/\D/g, "").slice(0, 6);
     if (code.length < 4) return { ok: false, error: "Enter the OTP sent to your number." };
 
+    const { getCookie } = await import("@tanstack/react-start/server");
+    const nonce = getCookie(NONCE_COOKIE);
+    if (!nonce) return { ok: false, error: "Please request a new OTP." };
+
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row } = await supabaseAdmin
       .from("otp_codes")
       .select("id, code, expires_at, attempts, consumed_at")
       .eq("phone", phone)
+      .eq("client_nonce", await sha256(nonce))
       .is("consumed_at", null)
       .order("created_at", { ascending: false })
       .limit(1)
@@ -77,7 +108,7 @@ export const verifyOtp = createServerFn({ method: "POST" })
     // number must never hand the browser a session for that number.
     if ((data.purpose ?? "login") === "login") {
       const { issueSession } = await import("@/lib/session.server");
-      issueSession(phone);
+      await issueSession(phone);
     }
 
     return { ok: true };
@@ -86,6 +117,6 @@ export const verifyOtp = createServerFn({ method: "POST" })
 /** Drop the signed session cookie (used by the header sign-out button). */
 export const signOutSession = createServerFn({ method: "POST" }).handler(async () => {
   const { clearSession } = await import("@/lib/session.server");
-  clearSession();
+  await clearSession();
   return { ok: true };
 });

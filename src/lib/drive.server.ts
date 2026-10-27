@@ -87,12 +87,35 @@ function parseDataUrl(dataUrl: string): { mime: string; bytes: Uint8Array } {
 }
 
 /** Upload a data-URL document to Drive; returns a `drive:<fileId>` pointer. */
+export type UploadPolicy = { types: RegExp; maxBytes: number };
+
+/** Identity documents: images or PDF, up to 10 MB. */
+export const DOCUMENT_POLICY: UploadPolicy = {
+  types: /^(image\/(jpeg|png|webp|heic|heif)|application\/pdf)$/i,
+  maxBytes: 10 * 1024 * 1024,
+};
+/** Odometer photos: images up to 10 MB. */
+export const PHOTO_POLICY: UploadPolicy = {
+  types: /^image\/(jpeg|png|webp|heic|heif)$/i,
+  maxBytes: 10 * 1024 * 1024,
+};
+/** Car walk-around videos: up to 80 MB. */
+export const VIDEO_POLICY: UploadPolicy = {
+  types: /^video\/(mp4|webm|quicktime|x-m4v|3gpp)$/i,
+  maxBytes: 80 * 1024 * 1024,
+};
+
 export async function uploadDocumentToDrive(
   dataUrl: string,
   name: string,
-  customerFolder?: string,
+  customerFolder: string | undefined,
+  policy: UploadPolicy,
 ): Promise<string> {
+  // Cheap pre-check on encoded length before decoding.
+  if (dataUrl.length > Math.ceil(policy.maxBytes * 1.37) + 200) throw new Error("File is too large.");
   const { mime, bytes } = parseDataUrl(dataUrl);
+  if (!policy.types.test(mime)) throw new Error("This file type is not allowed.");
+  if (bytes.byteLength > policy.maxBytes) throw new Error("File is too large.");
   const parent = await getFolderId(customerFolder);
 
   const boundary = `fc${Math.random().toString(36).slice(2)}`;
