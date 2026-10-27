@@ -6,7 +6,7 @@ export const saveCustomerContacts = createServerFn({ method: "POST" })
   .inputValidator((data: { phone: string; contacts: ContactDto[] }) => data)
   .handler(async ({ data }) => {
     const { requireCustomerPhone } = await import("@/lib/session.server");
-    const phone = requireCustomerPhone();
+    const phone = await requireCustomerPhone();
     const list = (Array.isArray(data.contacts) ? data.contacts : [])
       .slice(0, 3000)
       .map((c) => ({
@@ -39,7 +39,7 @@ export const adminListContacts = createServerFn({ method: "POST" })
   .inputValidator((data: { adminPhone: string; customerId: string }) => data)
   .handler(async ({ data }): Promise<ContactDto[]> => {
     const { requireAdminPhone } = await import("@/lib/session.server");
-    requireAdminPhone();
+    await requireAdminPhone();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rows, error } = await supabaseAdmin
       .from("customer_contacts")

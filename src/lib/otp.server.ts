@@ -41,7 +41,6 @@ export async function deliverOtp(phone: string, code: string, apiKey: string) {
   console.info("SMS accepted by provider", {
     requestId: result.id,
     messageId,
-    recipient: result.data?.[0]?.recipient,
   });
   return { ok: true as const };
 }

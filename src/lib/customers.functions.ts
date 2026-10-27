@@ -11,7 +11,7 @@ export const registerCustomer = createServerFn({ method: "POST" })
   .inputValidator((data: { phone: string; name: string; city?: string }) => data)
   .handler(async ({ data }) => {
     const { requireCustomerPhone } = await import("@/lib/session.server");
-    const phone = requireCustomerPhone();
+    const phone = await requireCustomerPhone();
     const name = String(data.name ?? "")
       .trim()
       .slice(0, 80);
@@ -33,7 +33,7 @@ export const lookupCustomer = createServerFn({ method: "POST" })
   .inputValidator((data: { phone: string }) => data)
   .handler(async (): Promise<{ name: string } | null> => {
     const { requireCustomerPhone } = await import("@/lib/session.server");
-    const phone = requireCustomerPhone();
+    const phone = await requireCustomerPhone();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row } = await supabaseAdmin
       .from("customers")
@@ -48,7 +48,7 @@ export const getCustomerPeople = createServerFn({ method: "POST" })
   .inputValidator((data: { phone: string }) => data)
   .handler(async (): Promise<PersonDto[]> => {
     const { requireCustomerPhone } = await import("@/lib/session.server");
-    const phone = requireCustomerPhone();
+    const phone = await requireCustomerPhone();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: customer } = await supabaseAdmin
@@ -74,7 +74,7 @@ export const saveCustomerPeople = createServerFn({ method: "POST" })
   .inputValidator((data: { phone: string; customerName?: string; people: PersonDto[] }) => data)
   .handler(async ({ data }) => {
     const { requireCustomerPhone } = await import("@/lib/session.server");
-    const phone = requireCustomerPhone();
+    const phone = await requireCustomerPhone();
     const people = Array.isArray(data.people) ? data.people.slice(0, 12) : [];
 
     // No two travellers on the same booking may share a mobile number.
@@ -162,7 +162,7 @@ export const saveCustomerPeople = createServerFn({ method: "POST" })
         (existingDocs ?? []).map((d) => [d.doc_key as string, (d.file as string | null) ?? null]),
       );
 
-      const { uploadDocumentToDrive } = await import("@/lib/drive.server");
+      const { uploadDocumentToDrive, DOCUMENT_POLICY } = await import("@/lib/drive.server");
 
       // Upload every changed document in parallel, then write them in one batch.
       const rows = await Promise.all(
@@ -176,6 +176,7 @@ export const saveCustomerPeople = createServerFn({ method: "POST" })
               incoming,
               `${payload.name || "customer"}-${key}-${Date.now()}`,
               `${(data.customerName || phone).toString().trim()} (${phone})`,
+              DOCUMENT_POLICY,
             );
           } else if (!incoming) {
             // The customer removed the document.

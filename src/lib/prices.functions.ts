@@ -12,7 +12,7 @@ export const adminSetCarPrice = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const { requireAdminPhone } = await import("@/lib/session.server");
-    requireAdminPhone();
+    await requireAdminPhone();
     const vehicleId = String(data.vehicleId ?? "").trim().slice(0, 60);
     const price = Math.max(0, Math.round(Number(data.price)));
     if (!vehicleId || !Number.isFinite(price)) throw new Error("Invalid price");

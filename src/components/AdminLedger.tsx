@@ -51,7 +51,12 @@ const monthOptions = () => {
   return out;
 };
 
-const csvCell = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
+const csvCell = (v: string | number) => {
+  let text = String(v);
+  // Neutralise spreadsheet formulas in text cells (numbers are left as-is).
+  if (typeof v === "string" && /^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+  return `"${text.replace(/"/g, '""')}"`;
+};
 
 export function AdminLedger({ adminPhone }: { adminPhone: string }) {
   const [rows, setRows] = useState<BookingDto[]>([]);

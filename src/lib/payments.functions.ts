@@ -26,7 +26,7 @@ export const createRazorpayOrder = createServerFn({ method: "POST" })
   .inputValidator((data: { bookingId: string }) => data)
   .handler(async ({ data }) => {
     const { requireCustomerPhone } = await import("@/lib/session.server");
-    const phone = requireCustomerPhone();
+    const phone = await requireCustomerPhone();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: booking } = await supabaseAdmin
@@ -85,7 +85,7 @@ export const verifyRazorpayPayment = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const { requireCustomerPhone } = await import("@/lib/session.server");
-    const phone = requireCustomerPhone();
+    const phone = await requireCustomerPhone();
     const auth = rzpAuth();
 
     const expected = await hmacHex(auth.secret, `${data.orderId}|${data.paymentId}`);
@@ -100,7 +100,38 @@ export const verifyRazorpayPayment = createServerFn({ method: "POST" })
       throw new Error("Payment does not match booking");
     }
 
+    // Confirm with Razorpay itself that this payment was captured for this order
+    // and for the booking's full amount — never trust the client's checkout result.
+    const payRes = await fetch(
+      `https://api.razorpay.com/v1/payments/${encodeURIComponent(data.paymentId)}`,
+      { headers: { Authorization: auth.header } },
+    );
+    if (!payRes.ok) throw new Error("Payment verification failed");
+    const payment = (await payRes.json()) as {
+      status?: string;
+      order_id?: string;
+      amount?: number;
+      currency?: string;
+    };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: booking } = await supabaseAdmin
+      .from("bookings")
+      .select("total, payment_status")
+      .eq("id", data.bookingId)
+      .eq("phone", phone)
+      .maybeSingle();
+    if (!booking) throw new Error("Booking not found");
+    const expectedAmount = Math.round(Number(booking.total)) * 100;
+    if (
+      payment.status !== "captured" ||
+      payment.order_id !== data.orderId ||
+      payment.amount !== expectedAmount ||
+      payment.currency !== "INR" ||
+      order.status !== "paid"
+    ) {
+      throw new Error("Payment not confirmed");
+    }
+
     const { error } = await supabaseAdmin
       .from("bookings")
       .update({ payment_status: "paid" })
