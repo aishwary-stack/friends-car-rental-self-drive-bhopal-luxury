@@ -4,7 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { HeroCarousel } from "@/components/HeroCarousel";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { categories, featuredVehicles, vehicleById } from "@/data/vehicles";
+import { categories, featuredVehicles, vehicleById, vehicles } from "@/data/vehicles";
 import bhopalBg from "@/assets/bhopal-bg.jpg.asset.json";
 import bhopalBgMobile from "@/assets/bhopal-bg-mobile.jpg.asset.json";
 import indoreBg from "@/assets/indore-bg.png.asset.json";
@@ -268,6 +268,15 @@ function Index() {
               </dd>
             </div>
           </dl>
+
+          <h2 className="mt-10 text-sm font-bold tracking-tight">All self drive cars in {city}</h2>
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
+            {vehicles.map((v) => (
+              <Link key={v.id} to="/cars/$id" params={{ id: v.id }} className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                {v.brand} {v.name}{v.note ? ` (${v.note})` : ""}
+              </Link>
+            ))}
+          </div>
         </section>
       </div>
 
