@@ -8,7 +8,12 @@ import { docSrc } from "@/lib/doc-url";
 
 const MAX_BYTES = 24 * 1024 * 1024;
 
-function readFile(file: File): Promise<string> {
+async function readFile(file: File): Promise<string> {
+  // Photos are downscaled so they upload in a fraction of the time.
+  if (file.type.startsWith("image/")) {
+    const { fileToDataUrl } = await import("@/lib/docs-store");
+    return fileToDataUrl(file, 1600);
+  }
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
