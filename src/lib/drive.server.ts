@@ -69,7 +69,19 @@ async function findOrCreateFolder(name: string, parent?: string): Promise<string
   return folder.id;
 }
 
+const inflight = new Map<string, Promise<string>>();
 async function getFolderId(customerFolder?: string): Promise<string> {
+  // Share one lookup between parallel uploads so duplicate folders aren't created.
+  const key = customerFolder ?? "";
+  let pending = inflight.get(key);
+  if (!pending) {
+    pending = getFolderIdUncached(customerFolder).finally(() => inflight.delete(key));
+    inflight.set(key, pending);
+  }
+  return pending;
+}
+
+async function getFolderIdUncached(customerFolder?: string): Promise<string> {
   const root = await findOrCreateFolder(FOLDER_NAME);
   if (!customerFolder) return root;
   return findOrCreateFolder(customerFolder.replace(/[\\/]/g, "-").slice(0, 90), root);
